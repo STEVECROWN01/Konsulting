@@ -1,23 +1,68 @@
+import Head from 'next/head';
+import Header from '../components/header';
+import Hero from '../components/hero';
+import Conviction from '../components/conviction';
+import Expertises from '../components/expertises';
+import Publics from '../components/publics';
+import Methode from '../components/methode';
+import Apropos from '../components/apropos';
+import Preuves from '../components/preuves';
+import FaqCta from '../components/faq';
+import Footer from '../components/footer';
+
+const SITE_URL = 'https://lkonsulting.vercel.app/';
+
 export default function Home() {
-  const style = {
-    main: {
-      minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      margin: 0, background: '#0a0a0a', color: '#f5f5f5',
-      fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-      textAlign: 'center',
-    },
-    wrap: { padding: '2rem' },
-    h1: { fontSize: 'clamp(2rem, 6vw, 3.5rem)', letterSpacing: '0.02em', margin: '0 0 0.75rem', fontWeight: 600 },
-    bar: { width: 64, height: 3, background: '#f5f5f5', margin: '1.5rem auto', borderRadius: 2, opacity: 0.35 },
-    p: { color: '#a3a3a3', fontSize: '1.05rem', margin: 0 },
-  };
   return (
-    <main style={style.main}>
-      <div style={style.wrap}>
-        <h1 style={style.h1}>Konsulting</h1>
-        <div style={style.bar} />
-        <p style={style.p}>Site en préparation — Coming soon</p>
-      </div>
-    </main>
+    <>
+      <Head>
+        <title>LK Konsulting — Formation &amp; accompagnement professionnel | Claude Elkaim</title>
+        <meta
+          name="description"
+          content="Formateur indépendant certifié, Claude Elkaim accompagne entreprises, organismes de formation et établissements d’enseignement : management, hôtellerie, formation de formateurs, soft skills et intelligence artificielle. Pégomas, Côte d’Azur, France entière."
+        />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="LK Konsulting" />
+        <meta property="og:locale" content="fr_FR" />
+        <meta
+          property="og:title"
+          content="LK Konsulting — Formation &amp; accompagnement professionnel | Claude Elkaim"
+        />
+        <meta
+          property="og:description"
+          content="Faire progresser les compétences. Faire évoluer les pratiques. Faire grandir les professionnels. Management, hôtellerie, formation de formateurs, soft skills et intelligence artificielle."
+        />
+        <meta property="og:url" content={SITE_URL} />
+        <meta property="og:image" content={`${SITE_URL}assets/images/og-image.jpg`} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta
+          name="twitter:title"
+          content="LK Konsulting — Formation &amp; accompagnement professionnel | Claude Elkaim"
+        />
+        <meta
+          name="twitter:description"
+          content="Formateur indépendant certifié : management, hôtellerie, formation de formateurs, soft skills et intelligence artificielle."
+        />
+        <meta name="twitter:image" content={`${SITE_URL}assets/images/og-image.jpg`} />
+      </Head>
+
+      <a className="skip-link" href="#contenu">Aller au contenu</a>
+      <Header />
+
+      <main id="contenu">
+        <Hero />
+        <Conviction />
+        <Expertises />
+        <Publics />
+        <Methode />
+        <Apropos />
+        <Preuves />
+        <FaqCta />
+      </main>
+
+      <Footer />
+    </>
   );
 }
