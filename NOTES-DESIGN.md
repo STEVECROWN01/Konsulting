@@ -2,7 +2,7 @@
 
 Ce document trace l'exploration des deux ressources imposées par la mission
 et la façon dont chacune a été **réellement exploitée** (pas seulement
-installée) pour améliorer l'interface de LK Konsulting. La règle constante :
+installée) pour améliorer l'interface de Konsulting. La règle constante :
 la cohérence globale prime sur la démonstration technique.
 
 ---
@@ -168,7 +168,32 @@ seule la chromie change.
 
 ---
 
-## 7. Crédits
+## 7. Identité provisoire — site de démonstration (20 décembre 2026)
+
+Le site est une proposition présentée à un prospect : tant que son accord
+sur les informations personnelles n'est pas donné, **aucune donnée réelle
+n'est publiée**. La charte bichromie noir/blanc est conservée (elle reste
+la base visuelle validée), mais toute l'identité devient provisoire :
+
+| Élément | État provisoire |
+|---|---|
+| Logo | Monogramme fictif **« K »** — première lettre de « Konsulting » — composé dans la police du site (Fraunces 600), bichromie blanc sur noir. Le fichier client `logo-lk.png` est **retiré du dépôt**. Favicons et `og-image.jpg` régénérés. |
+| Nom affiché | « Marc Durand » — fictif |
+| E-mail | `contact@exemple.fr` — fictif |
+| Localisation | Ramenée à « Côte d’Azur » : la commune précise n’est plus publiée |
+| Réseaux | Liens LinkedIn (profil personnel et page société) et YouTube retirés : ce sont les comptes réels du prospect |
+| Témoignages | Recommandations authentiques conservées ; seul le prénom du formateur est remplacé par celui de l’identité fictive, la formulation d’origine est inchangée |
+
+`lib/brand.js` est la **source unique** de cette identité provisoire
+(nom, e-mail, localisation, intitulé) : la mise au réel consistera à
+modifier ce fichier et à régénérer les images de marque
+(script d'atelier `gen_logo_fictif.py`). La section 6 ci-dessus reste
+documentée à titre historique : elle décrit le logo officiel fourni par
+le client, retiré dans l'attente de l'accord sur sa publication.
+
+---
+
+## 8. Crédits
 
 - **21st.dev** (YC-backed) — catalogue communautaire exploré :
   composants Number Ticker (Dillion Verma / Magic UI), Liquid Glass Button

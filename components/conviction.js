@@ -1,5 +1,6 @@
 import Reveal from './reveal';
 import ParallaxImg from './parallax-img';
+import { BRAND } from '../lib/brand';
 
 export default function Conviction() {
   return (
@@ -33,7 +34,7 @@ export default function Conviction() {
             adapter les méthodes et relier les apprentissages aux situations concrètes.
           </Reveal>
           <Reveal as="p" delay={190}>
-            Aujourd’hui, avec LK Konsulting, je mets cette expérience au service des
+            Aujourd’hui, avec {BRAND}, je mets cette expérience au service des
             entreprises, des organismes de formation et des établissements d’enseignement.
           </Reveal>
           <Reveal className="highlight" delay={230}>

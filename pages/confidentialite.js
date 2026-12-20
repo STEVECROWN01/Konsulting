@@ -1,10 +1,11 @@
 import LegalPage from '../components/legal';
+import { BRAND, EMAIL } from '../lib/brand';
 
 export default function Confidentialite() {
   return (
     <LegalPage
       title="Politique de confidentialité"
-      description="Politique de confidentialité du site LK Konsulting — Claude Elkaim."
+      description={`Politique de confidentialité du site ${BRAND}.`}
     >
       <h2>Données collectées</h2>
       <p>
@@ -19,7 +20,7 @@ export default function Confidentialite() {
       <h2>Contact</h2>
       <p>
         Pour toute question relative à cette politique :{' '}
-        <a href="mailto:claude.elkaim@lk-konsulting.com">claude.elkaim@lk-konsulting.com</a>.
+        <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
       </p>
     </LegalPage>
   );

@@ -1,14 +1,17 @@
-# Sources des images — LK Konsulting
+# Sources des images — Konsulting
 
-## Logo officiel
+## Logo provisoire (fictif)
 
-Le monogramme **ΛK** (blanc sur noir, bichromie stricte #FFFFFF / #000000)
-provient du fichier fourni par le client le 20 décembre 2026
-(`logo-lk.png`, 200 × 200). Il est utilisé tel quel, sans retouche, dans
-l'en-tête, le pied de page et (recadré aux proportions exactes du
-monogramme, sur fond noir pur avec marge de 12 %) dans les favicons
-(`favicon.ico`, `favicon-32.png`, `apple-touch-icon.png`, `favicon-512.png`)
-et l'image Open Graph `og-image.jpg`.
+Le monogramme **K** (blanc sur noir, bichromie stricte #FFFFFF / #000000)
+est un logo **fictif et provisoire** : première lettre de « Konsulting »,
+composé dans la police du site (Fraunces, graisse 600 — celle du wordmark).
+Il ne s'agit pas du logo du prospect : aucune information personnelle
+n'étant encore validée, le vrai logo reste à intégrer après accord.
+
+Fichiers générés le 20 décembre 2026 : `logo-k.png` (en-tête et pied de
+page), favicons (`favicon.ico`, `favicon-32.png`, `apple-touch-icon.png`,
+`favicon-512.png`) et image Open Graph `og-image.jpg` (composition monochrome
+recomposée autour du K).
 
 ## Photographies
 
@@ -35,8 +38,8 @@ attribution appréciée mais non obligatoire.
 | Méthode — 04 Agir | methode-04-agir.webp | 3183197 | https://www.pexels.com/photo/3183197/ |
 | Marque blanche | marque-blanche-partenariat.webp | 6340793 | https://www.pexels.com/photo/6340793/ |
 | À propos | apropos-mentorat.webp | 3861566 | https://www.pexels.com/photo/3861566/ |
-| Open Graph (partage réseaux) | og-image.jpg | — | Composition monochrome (noir pur, monogramme ΛK, titres blancs) générée à partir du logo client — voir section « Logo officiel » |
+| Open Graph (partage réseaux) | og-image.jpg | — | Composition monochrome (noir pur, monogramme K fictif, titres blancs et gris) générée avec les polices du site — voir section « Logo provisoire » |
 
 Les images ont été retaillées, recadrées et converties en WebP pour optimiser
-le chargement. Aucune photographie personnelle de Claude Elkaim n'est utilisée
+le chargement. Aucune photographie personnelle du formateur n'est utilisée
 sur le site : sa photographie reste à intégrer après validation.

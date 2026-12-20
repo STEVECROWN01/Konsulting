@@ -1,5 +1,6 @@
 import Reveal from './reveal';
 import CountUp from './count-up';
+import { BRAND, FOUNDER, ROLE, BASE } from '../lib/brand';
 
 /**
  * Repères chiffrés du bandeau de confiance.
@@ -8,7 +9,7 @@ import CountUp from './count-up';
  */
 const STATS = [
   { count: 20, suffix: '+', unit: 'ans', label: 'D’expérience en management hôtelier.' },
-  { value: '2018', label: 'Création de LK Konsulting et lancement de mon activité indépendante de formation.' },
+  { value: '2018', label: `Création de ${BRAND} et lancement de mon activité indépendante de formation.` },
   { count: 4, suffix: '', unit: 'ans', label: 'D’enseignement à l’École hôtelière de Nice.' },
   { count: 185, suffix: '', unit: 'personnes formées · 8 organismes', label: 'Bilan présenté pour l’année 2023.' },
 ];
@@ -19,7 +20,7 @@ export default function Hero() {
       <section className="hero" id="top">
         <div className="container hero-grid">
           <div className="hero-copy">
-            <p className="eyebrow">LK Konsulting · Formation &amp; accompagnement professionnel</p>
+            <p className="eyebrow">{BRAND} · Formation &amp; accompagnement professionnel</p>
 
             <h1 className="hero-title">
               Faire <em>progresser</em> les compétences. Faire <em>évoluer</em> les pratiques. Faire <em>grandir</em> les professionnels.
@@ -38,8 +39,8 @@ export default function Hero() {
             </p>
 
             <div className="hero-identity">
-              <p className="hero-name">Claude Elkaim</p>
-              <p className="hero-role">Formateur indépendant certifié · Fondateur de LK Konsulting</p>
+              <p className="hero-name">{FOUNDER}</p>
+              <p className="hero-role">{ROLE} · Fondateur de {BRAND}</p>
             </div>
 
             <ul className="hero-facts">
@@ -52,8 +53,8 @@ export default function Hero() {
                 <span>Formateur indépendant</span>
               </li>
               <li>
-                <strong>Pégomas · Côte d’Azur</strong>
-                <span>France entière</span>
+                <strong>{BASE}</strong>
+                <span>Interventions dans toute la France</span>
               </li>
             </ul>
 

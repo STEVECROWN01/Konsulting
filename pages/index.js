@@ -1,4 +1,5 @@
 import Head from 'next/head';
+import { BRAND, FOUNDER, ROLE, BASE } from '../lib/brand';
 import Header from '../components/header';
 import Hero from '../components/hero';
 import Conviction from '../components/conviction';
@@ -16,17 +17,17 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>LK Konsulting — Formation &amp; accompagnement professionnel | Claude Elkaim</title>
+        <title>{`${BRAND} — Formation & accompagnement professionnel | ${FOUNDER}`}</title>
         <meta
           name="description"
-          content="Formateur indépendant certifié, Claude Elkaim accompagne entreprises, organismes de formation et établissements d’enseignement : management, hôtellerie, formation de formateurs, soft skills et intelligence artificielle. Pégomas, Côte d’Azur, France entière."
+          content={`${ROLE}, ${FOUNDER} accompagne entreprises, organismes de formation et établissements d’enseignement : management, hôtellerie, formation de formateurs, soft skills et intelligence artificielle. ${BASE}, France entière.`}
         />
         <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="LK Konsulting" />
+        <meta property="og:site_name" content={BRAND} />
         <meta property="og:locale" content="fr_FR" />
         <meta
           property="og:title"
-          content="LK Konsulting — Formation &amp; accompagnement professionnel | Claude Elkaim"
+          content={`${BRAND} — Formation & accompagnement professionnel | ${FOUNDER}`}
         />
         <meta
           property="og:description"
@@ -39,7 +40,7 @@ export default function Home() {
         <meta name="twitter:card" content="summary_large_image" />
         <meta
           name="twitter:title"
-          content="LK Konsulting — Formation &amp; accompagnement professionnel | Claude Elkaim"
+          content={`${BRAND} — Formation & accompagnement professionnel | ${FOUNDER}`}
         />
         <meta
           name="twitter:description"

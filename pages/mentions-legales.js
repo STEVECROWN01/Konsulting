@@ -1,16 +1,17 @@
 import LegalPage from '../components/legal';
+import { BRAND, FOUNDER, ROLE, EMAIL, BASE } from '../lib/brand';
 
 export default function MentionsLegales() {
   return (
     <LegalPage
       title="Mentions légales"
-      description="Mentions légales du site LK Konsulting — Claude Elkaim, formateur indépendant certifié."
+      description={`Mentions légales du site ${BRAND}.`}
     >
       <h2>Éditeur du site</h2>
       <p>
-        Claude Elkaim — LK Konsulting, formateur indépendant certifié.<br />
-        Pégomas, Provence-Alpes-Côte d’Azur, France.<br />
-        Contact : <a href="mailto:claude.elkaim@lk-konsulting.com">claude.elkaim@lk-konsulting.com</a>
+        {FOUNDER} — {BRAND}, {ROLE}.<br />
+        {BASE}, Provence-Alpes-Côte d’Azur, France.<br />
+        Contact : <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
       </p>
       <h2>Hébergement</h2>
       <p>
@@ -27,6 +28,11 @@ export default function MentionsLegales() {
       <p>
         Les informations réglementaires complémentaires (numéro SIRET et statut
         administratif) seront ajoutées après validation par l’éditeur.
+      </p>
+      <p>
+        Les informations d’identité affichées sur ce site de démonstration (nom,
+        e-mail, localisation) sont provisoires et seront finalisées avec
+        l’éditeur.
       </p>
     </LegalPage>
   );

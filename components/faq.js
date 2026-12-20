@@ -1,9 +1,10 @@
 import Reveal from './reveal';
+import { BRAND, BASE, EMAIL } from '../lib/brand';
 
 const FAQ = [
   {
     q: 'Où intervenez-vous ?',
-    a: 'Je suis basé à Pégomas, entre Cannes et Grasse. J’interviens principalement sur la Côte d’Azur, mais je réalise également des missions de formation dans toute la France.',
+    a: `Je suis basé sur la ${BASE}. J’interviens principalement en région PACA, mais je réalise également des missions de formation dans toute la France.`,
   },
   {
     q: 'Travaillez-vous avec les entreprises ?',
@@ -26,8 +27,6 @@ const FAQ = [
     a: 'Écrivez-moi directement par e-mail en me présentant votre besoin, votre public et vos éventuelles contraintes. Nous convenons ensuite ensemble d’un créneau pour un premier échange.',
   },
 ];
-
-const EMAIL = 'claude.elkaim@lk-konsulting.com';
 
 export default function FaqCta() {
   return (
@@ -67,10 +66,10 @@ export default function FaqCta() {
             Parlons de votre besoin. Construisons une réponse adaptée.
           </Reveal>
           <Reveal className="cta-actions" delay={190}>
-            <a className="btn btn-solid" href={`mailto:${EMAIL}?subject=${encodeURIComponent('Demande de rendez-vous — LK Konsulting')}`}>
+            <a className="btn btn-solid" href={`mailto:${EMAIL}?subject=${encodeURIComponent(`Demande de rendez-vous — ${BRAND}`)}`}>
               Prendre rendez-vous
             </a>
-            <a className="btn btn-glass" href={`mailto:${EMAIL}?subject=${encodeURIComponent('Projet de formation — LK Konsulting')}`}>
+            <a className="btn btn-glass" href={`mailto:${EMAIL}?subject=${encodeURIComponent(`Projet de formation — ${BRAND}`)}`}>
               Présenter mon projet par e-mail
             </a>
           </Reveal>

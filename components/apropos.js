@@ -1,5 +1,6 @@
 import Reveal from './reveal';
 import ParallaxImg from './parallax-img';
+import { BRAND, FOUNDER } from '../lib/brand';
 
 const REFERENCES = [
   {
@@ -43,7 +44,7 @@ export default function Apropos() {
               l’expérience apprend.
             </Reveal>
             <Reveal as="p" className="lead" delay={70}>
-              Je suis Claude Elkaim, formateur indépendant et fondateur de LK Konsulting.
+              Je suis {FOUNDER}, formateur indépendant et fondateur de {BRAND}.
             </Reveal>
             <Reveal as="p" delay={110}>
               Mon parcours professionnel s’est d’abord construit dans l’univers de
@@ -57,7 +58,7 @@ export default function Apropos() {
             </Reveal>
             <Reveal as="p" delay={190}>
               Cette expérience m’a naturellement conduit vers la formation professionnelle.
-              En 2018, j’ai lancé LK Konsulting afin de mettre mon expérience et mes
+              En 2018, j’ai lancé {BRAND} afin de mettre mon expérience et mes
               compétences au service des entreprises, des organismes de formation et des
               établissements d’enseignement.
             </Reveal>
@@ -112,7 +113,7 @@ export default function Apropos() {
             Les références institutionnelles et les collaborations présentées ici
             correspondent à des expériences ou contributions professionnelles documentées.
             Elles ne signifient pas nécessairement que toutes ces structures sont des clients
-            directs de LK Konsulting.
+            directs de {BRAND}.
           </Reveal>
         </div>
       </section>

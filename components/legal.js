@@ -2,6 +2,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import Header from './header';
 import Footer from './footer';
+import { BRAND } from '../lib/brand';
 
 /**
  * Gabarit minimal commun aux pages légales.
@@ -10,7 +11,7 @@ export default function LegalPage({ title, description, children }) {
   return (
     <>
       <Head>
-        <title>{title} — LK Konsulting</title>
+        <title>{title} — {BRAND}</title>
         <meta name="description" content={description} />
         <meta name="robots" content="noindex, follow" />
       </Head>

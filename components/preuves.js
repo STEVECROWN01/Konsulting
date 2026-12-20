@@ -1,13 +1,17 @@
 import Reveal from './reveal';
+import { FIRST_NAME } from '../lib/brand';
 
+// Recommandations authentiques (LinkedIn) : le prénom du formateur a été
+// remplacé par le prénom fictif de l'identité provisoire — le reste de la
+// formulation d'origine est conservé à l'identique.
 const QUOTES = [
   {
-    text: 'J’ai particulièrement apprécié la disponibilité et la qualité de l’accompagnement de Claude tout pendant ma formation. Son professionnalisme, ses conseils et ses encouragements m’ont permis de progresser, de prendre confiance et de développer de nouvelles compétences.',
+    text: `J’ai particulièrement apprécié la disponibilité et la qualité de l’accompagnement de ${FIRST_NAME} tout pendant ma formation. Son professionnalisme, ses conseils et ses encouragements m’ont permis de progresser, de prendre confiance et de développer de nouvelles compétences.`,
     author: 'Nencie Pelletier',
     source: 'Recommandation publiée sur LinkedIn.',
   },
   {
-    text: 'Claude a été un formateur formidable […] à l’écoute, agréable, rigoureux, il a su s’adapter, accompagner le groupe en variant les méthodes d’apprentissage pour tenir son auditoire.',
+    text: `${FIRST_NAME} a été un formateur formidable […] à l’écoute, agréable, rigoureux, il a su s’adapter, accompagner le groupe en variant les méthodes d’apprentissage pour tenir son auditoire.`,
     author: 'Grégory Le Carré',
     source: 'Recommandation publiée sur LinkedIn.',
   },
@@ -43,20 +47,6 @@ export default function Preuves() {
               </Reveal>
             ))}
           </div>
-
-          <Reveal as="p" className="section-note">
-            D’autres recommandations sont consultables sur mon profil LinkedIn.
-          </Reveal>
-          <Reveal delay={60}>
-            <a
-              className="arrow-link"
-              href="https://fr.linkedin.com/in/claude-elkaim-formateur-hotellerie-management-ia-soft-skills-fpa"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Voir les recommandations
-            </a>
-          </Reveal>
         </div>
       </section>
 
@@ -80,16 +70,6 @@ export default function Preuves() {
             {THEMES.map((t) => (
               <li key={t} className="theme-item">{t}</li>
             ))}
-          </Reveal>
-          <Reveal delay={120}>
-            <a
-              className="btn btn-line"
-              href="https://fr.linkedin.com/in/claude-elkaim-formateur-hotellerie-management-ia-soft-skills-fpa/recent-activity/all/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Retrouver mes publications sur LinkedIn
-            </a>
           </Reveal>
         </div>
       </section>

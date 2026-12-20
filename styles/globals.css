@@ -1,8 +1,8 @@
 /* ==========================================================================
-   LK KONSULTING — Feuille de style globale
-   Identité : bichromie stricte du logo officiel ΛK — blanc pur #FFFFFF
-   sur noir pur #000000 ; seuls des gris neutres (mélanges du noir et du
-   blanc) complètent la gamme. Aucune teinte chaude.
+   KONSULTING — Feuille de style globale
+   Identité : bichromie stricte — blanc pur #FFFFFF sur noir pur #000000 ;
+   seuls des gris neutres (mélanges du noir et du blanc) complètent la gamme.
+   Aucune teinte chaude.
    Typographie : Fraunces (titres) + Inter (textes), via next/font.
    ========================================================================== */
 
@@ -289,7 +289,7 @@ a { color: inherit; }
 }
 
 .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; }
-/* Monogramme ΛK du logo officiel (fichier client, bichromie #000/#FFF). */
+/* Logo provisoire fictif « K » (monogramme Fraunces, bichromie #000/#FFF). */
 .brand-logo {
   display: block;
   width: 34px;

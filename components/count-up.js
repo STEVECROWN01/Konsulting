@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
  * Compteur animé « Number Ticker ».
  * D'après le composant Number Ticker du catalogue communautaire 21st.dev
  * (Dillion Verma / Magic UI, https://21st.dev — usage libre), adapté à
- * l'identité de LK Konsulting : une seule passe, 1,4 s, courbe expo-out
+ * l'identité de Konsulting : une seule passe, 1,4 s, courbe expo-out
  * de la page, chiffres tabulaires pour éviter tout tremblement de
  * largeur pendant la montée.
  *
