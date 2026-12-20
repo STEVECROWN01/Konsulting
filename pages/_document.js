@@ -37,6 +37,9 @@ export default function Document() {
         <meta name="theme-color" content="#23201b" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="canonical" href={SITE_URL} />
+        <script
+          dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }}
+        />
         <link
           rel="preload"
           as="image"

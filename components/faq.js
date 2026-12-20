@@ -23,7 +23,7 @@ const FAQ = [
   },
   {
     q: 'Comment organiser un premier échange ?',
-    a: 'Vous pouvez réserver un créneau de rendez-vous depuis mon calendrier ou me contacter directement par e-mail.',
+    a: 'Écrivez-moi directement par e-mail en me présentant votre besoin, votre public et vos éventuelles contraintes. Nous convenons ensuite ensemble d’un créneau pour un premier échange.',
   },
 ];
 

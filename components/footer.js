@@ -48,14 +48,23 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">
+                <a
+                  href="https://fr.linkedin.com/in/claude-elkaim-formateur-hotellerie-management-ia-soft-skills-fpa"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   LinkedIn : Claude Elkaim
                 </a>
               </li>
               <li>
-                <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram</a>
-                {' · '}
-                <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook</a>
+                <a href="https://www.linkedin.com/company/lk-konsulting" target="_blank" rel="noopener noreferrer">
+                  LinkedIn : LK Konsulting
+                </a>
+              </li>
+              <li>
+                <a href="https://www.youtube.com/@claude.elkaim" target="_blank" rel="noopener noreferrer">
+                  YouTube : Claude E — LK Konsulting
+                </a>
               </li>
             </ul>
           </div>

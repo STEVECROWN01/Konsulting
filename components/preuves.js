@@ -50,7 +50,7 @@ export default function Preuves() {
           <Reveal delay={60}>
             <a
               className="arrow-link"
-              href="https://www.linkedin.com/"
+              href="https://fr.linkedin.com/in/claude-elkaim-formateur-hotellerie-management-ia-soft-skills-fpa"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -84,7 +84,7 @@ export default function Preuves() {
           <Reveal delay={120}>
             <a
               className="btn btn-line"
-              href="https://www.linkedin.com/"
+              href="https://fr.linkedin.com/in/claude-elkaim-formateur-hotellerie-management-ia-soft-skills-fpa/recent-activity/all/"
               target="_blank"
               rel="noopener noreferrer"
             >

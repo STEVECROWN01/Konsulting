@@ -33,44 +33,51 @@ export default function Header() {
   }, [open]);
 
   return (
-    <header className={`site-header ${scrolled ? 'is-scrolled' : ''} ${open ? 'is-open' : ''}`}>
-      <div className="container header-inner">
-        <a href="#top" className="brand" aria-label="LK Konsulting — revenir en haut de la page">
-          <span className="brand-mark">LK</span>
-          <span className="brand-name">Konsulting</span>
-        </a>
-
-        <nav id="nav-menu" className="site-nav" aria-label="Navigation principale">
-          <ul className="nav-list">
-            {LINKS.map((l) => (
-              <li key={l.href}>
-                <a href={l.href} onClick={() => setOpen(false)}>
-                  {l.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <a
-            href="#contact"
-            className="btn btn-solid btn-nav"
-            onClick={() => setOpen(false)}
-          >
-            Échanger sur votre projet
+    <>
+      <header className={`site-header ${scrolled ? 'is-scrolled' : ''} ${open ? 'is-open' : ''}`}>
+        <div className="container header-inner">
+          <a href="#top" className="brand" aria-label="LK Konsulting — revenir en haut de la page">
+            <span className="brand-mark">LK</span>
+            <span className="brand-name">Konsulting</span>
           </a>
-        </nav>
 
-        <button
-          type="button"
-          className="nav-toggle"
-          aria-expanded={open}
-          aria-controls="nav-menu"
-          aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
-          onClick={() => setOpen((v) => !v)}
-        >
-          <span className="nav-toggle-bar" aria-hidden="true" />
-          <span className="nav-toggle-bar" aria-hidden="true" />
-        </button>
-      </div>
-    </header>
+          <nav id="nav-menu" className="site-nav" aria-label="Navigation principale">
+            <ul className="nav-list">
+              {LINKS.map((l) => (
+                <li key={l.href}>
+                  <a href={l.href} onClick={() => setOpen(false)}>
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a
+              href="#contact"
+              className="btn btn-solid btn-nav"
+              onClick={() => setOpen(false)}
+            >
+              Échanger sur votre projet
+            </a>
+          </nav>
+
+          <button
+            type="button"
+            className="nav-toggle"
+            aria-expanded={open}
+            aria-controls="nav-menu"
+            aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
+            onClick={() => setOpen((v) => !v)}
+          >
+            <span className="nav-toggle-bar" aria-hidden="true" />
+            <span className="nav-toggle-bar" aria-hidden="true" />
+          </button>
+        </div>
+      </header>
+      <div
+        className={`nav-overlay${open ? ' is-visible' : ''}`}
+        onClick={() => setOpen(false)}
+        aria-hidden="true"
+      />
+    </>
   );
 }

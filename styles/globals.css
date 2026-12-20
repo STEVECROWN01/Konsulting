@@ -11,7 +11,7 @@
   --card: #fffefb;
   --ink: #23201b;
   --ink-soft: #5d5548;
-  --ink-faint: #857b6c;
+  --ink-faint: #71675a;
   --line: #e2dacb;
   --bronze: #7e5a24;
   --bronze-deep: #644715;
@@ -266,6 +266,19 @@ a { color: inherit; }
 }
 .nav-list a:hover { color: var(--ink); }
 .nav-list a:hover::after { transform: scaleX(1); }
+
+/* Voile d'assombrissement derrière le menu mobile ouvert (fermeture au clic) */
+.nav-overlay {
+  position: fixed;
+  inset: 72px 0 0 0;
+  z-index: 95;
+  background: rgba(35, 32, 27, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.nav-overlay.is-visible { opacity: 1; pointer-events: auto; }
+@media (min-width: 921px) { .nav-overlay { display: none; } }
 
 .btn-nav { padding: 11px 20px; font-size: 0.9rem; }
 
@@ -868,12 +881,14 @@ a { color: inherit; }
 .legal-back a { color: var(--bronze-deep); text-decoration: none; font-weight: 600; }
 
 /* ---------- Apparition au défilement ---------- */
-.reveal {
+/* Caché uniquement si JavaScript est actif (le composant Reveal l'affiche
+   à l'entrée dans le viewport) ; sans JS, le contenu reste visible. */
+html.js .reveal {
   opacity: 0;
   transform: translateY(26px);
   transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
-.reveal.is-visible { opacity: 1; transform: none; }
+html.js .reveal.is-visible { opacity: 1; transform: none; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
@@ -892,7 +907,7 @@ a { color: inherit; }
     gap: 10px;
     background: var(--bg);
     border-bottom: 1px solid var(--line);
-    padding: 18px clamp(20px, 4.5vw, 36px) 30px;
+    padding: 18px clamp(20px, 4.5vw, 36px) 42px;
     box-shadow: 0 30px 50px -30px rgba(35, 32, 27, 0.35);
     transform: translateY(-12px);
     opacity: 0;
@@ -944,10 +959,12 @@ a { color: inherit; }
   html { scroll-behavior: auto; }
   .hero-copy > *,
   .hero-media { animation: none; }
-  .reveal { opacity: 1; transform: none; transition: none; }
+  .reveal, html.js .reveal { opacity: 1; transform: none; transition: none; }
   .faq-a { animation: none; }
   .pillar-media img,
   .public-media img,
   .step-media img { transition: none; }
   .arrow-link::after { transition: none; }
+  .nav-overlay { transition: none; }
+  .nav-overlay.is-visible { opacity: 1; }
 }
