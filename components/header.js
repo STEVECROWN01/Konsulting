@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
 
 const LINKS = [
-  { href: '#expertises', label: 'Expertises' },
-  { href: '#entreprises', label: 'Pour les entreprises' },
-  { href: '#organismes', label: 'Pour les organismes' },
-  { href: '#apropos', label: 'À propos' },
-  { href: '#contact', label: 'Contact' },
+  { href: '#expertises', label: 'Expertises', target: 'expertises' },
+  { href: '#entreprises', label: 'Pour les entreprises', target: 'entreprises' },
+  { href: '#organismes', label: 'Pour les organismes', target: 'organismes' },
+  { href: '#apropos', label: 'À propos', target: 'apropos' },
+  { href: '#contact', label: 'Contact', target: 'contact' },
 ];
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -32,6 +33,49 @@ export default function Header() {
     return () => document.body.classList.remove('nav-is-open');
   }, [open]);
 
+  /**
+   * Scroll-spy discret (motif « Navigation Menus » du catalogue 21st.dev) :
+   * le lien de la section visible garde son soulignement et passe à
+   * l'encre pleine. Hystérésis douce : la section courante est celle
+   * dont le bloc le plus haut occupe le premier tiers de l'écran.
+   */
+  useEffect(() => {
+    const sections = LINKS.map((l) => document.getElementById(l.target)).filter(Boolean);
+    if (sections.length === 0) return undefined;
+
+    const visible = new Set();
+    const pick = () => {
+      let current = null;
+      sections.forEach((s) => {
+        const rect = s.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.4 && rect.bottom > window.innerHeight * 0.25) {
+          current = s.id;
+        }
+      });
+      setActive(current);
+      visible.clear();
+    };
+
+    let raf = 0;
+    let ticking = false;
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        raf = requestAnimationFrame(() => {
+          ticking = false;
+          pick();
+        });
+      }
+    };
+
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
   return (
     <>
       <header className={`site-header ${scrolled ? 'is-scrolled' : ''} ${open ? 'is-open' : ''}`}>
@@ -45,7 +89,12 @@ export default function Header() {
             <ul className="nav-list">
               {LINKS.map((l) => (
                 <li key={l.href}>
-                  <a href={l.href} onClick={() => setOpen(false)}>
+                  <a
+                    href={l.href}
+                    onClick={() => setOpen(false)}
+                    className={active === l.target ? 'is-active' : undefined}
+                    {...(active === l.target ? { 'aria-current': 'true' } : {})}
+                  >
                     {l.label}
                   </a>
                 </li>

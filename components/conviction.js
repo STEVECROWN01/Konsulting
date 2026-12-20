@@ -1,17 +1,16 @@
 import Reveal from './reveal';
+import ParallaxImg from './parallax-img';
 
 export default function Conviction() {
   return (
     <section className="section conviction" id="conviction">
       <div className="container split">
         <Reveal className="split-media" delay={60}>
-          <img
+          <ParallaxImg
             src="/assets/images/conviction-transmission.webp"
             alt="Formateur expliquant un point de méthode à des professionnels attentifs autour d’une table"
             width={1400}
             height={933}
-            loading="lazy"
-            decoding="async"
           />
         </Reveal>
 

@@ -1,4 +1,5 @@
 import Reveal from './reveal';
+import ParallaxImg from './parallax-img';
 
 const REFERENCES = [
   {
@@ -29,13 +30,11 @@ export default function Apropos() {
       <section className="section apropos" id="apropos">
         <div className="container split">
           <Reveal className="split-media" delay={60}>
-            <img
+            <ParallaxImg
               src="/assets/images/apropos-mentorat.webp"
               alt="Mentor expérimenté en échange avec un collègue plus jeune dans un bureau chaleureux"
               width={1400}
               height={933}
-              loading="lazy"
-              decoding="async"
             />
           </Reveal>
           <div className="split-copy">

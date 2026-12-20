@@ -1,10 +1,16 @@
 import Reveal from './reveal';
+import CountUp from './count-up';
 
+/**
+ * Repères chiffrés du bandeau de confiance.
+ * Règle taste-skill : on anime uniquement des quantités ; une année
+ * (2018) reste posée, elle ne « compte » jamais.
+ */
 const STATS = [
-  { value: '20+ ans', label: 'D’expérience en management hôtelier.' },
+  { count: 20, suffix: '+', unit: 'ans', label: 'D’expérience en management hôtelier.' },
   { value: '2018', label: 'Création de LK Konsulting et lancement de mon activité indépendante de formation.' },
-  { value: '4 ans', label: 'D’enseignement à l’École hôtelière de Nice.' },
-  { value: '185 personnes formées · 8 organismes', label: 'Bilan présenté pour l’année 2023.' },
+  { count: 4, suffix: '', unit: 'ans', label: 'D’enseignement à l’École hôtelière de Nice.' },
+  { count: 185, suffix: '', unit: 'personnes formées · 8 organismes', label: 'Bilan présenté pour l’année 2023.' },
 ];
 
 export default function Hero() {
@@ -82,8 +88,15 @@ export default function Hero() {
           </Reveal>
           <div className="trust-grid">
             {STATS.map((s, i) => (
-              <Reveal key={s.value} className="trust-item" delay={i * 90}>
-                <p className="trust-value">{s.value}</p>
+              <Reveal key={i} className="trust-item" delay={i * 75}>
+                {s.count !== undefined ? (
+                  <p className="trust-value">
+                    <CountUp end={s.count} suffix={s.suffix} />
+                    {s.unit ? <span className="trust-unit">{s.unit}</span> : null}
+                  </p>
+                ) : (
+                  <p className="trust-value">{s.value}</p>
+                )}
                 <p className="trust-label">{s.label}</p>
               </Reveal>
             ))}

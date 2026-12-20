@@ -1,0 +1,127 @@
+# Notes de conception — exploitation de 21st.dev et taste-skill
+
+Ce document trace l'exploration des deux ressources imposées par la mission
+et la façon dont chacune a été **réellement exploitée** (pas seulement
+installée) pour améliorer l'interface de LK Konsulting. La règle constante :
+la cohérence globale prime sur la démonstration technique.
+
+---
+
+## 1. Catalogue communautaire 21st.dev — exploration
+
+La page demandée `https://21st.dev/community/bookmarks/components/` exige
+une connexion (elle affiche « Sign in to see your bookmarks »). L'exploration
+a donc porté sur le **catalogue public**, équivalent en contenu, via ses
+collections et pages de composants :
+
+| Collection explorée | Volume constaté | Exemples étudiés |
+|---|---|---|
+| Hero sections | 1,5 k composants | Scroll media expansion hero (10,1 k), Scroll Morph Hero (5,8 k), Centered Serif Hero, Minimalist Hero (Kokonut UI), Cinematic landing Hero, Parallax Scrolling (4,6 k) |
+| Liquid glass | 34–64 composants | Liquid Glass Button (6,2 k, Ali Imam/Pedro/designali-in), Liquid Glass Navbar, Liquid Glass Card, Apple Tahoe Liquid Glass Button |
+| Navigation | 475–634 composants | Morphing Island Navbar, Floating Nav, Text roll navigation, Glide Pill Tabs, Underline Animation, Liquid Glass Navbar |
+| CTA | 385–501 composants | CTA with Text Marquee, Call to Action (brijr), Glassmorphism CTA (Meng To), CTA with Glow |
+| Text / animations | 558–663 composants | Number Ticker (Dillion Verma/Magic UI), Text Reveal (442), Blur Reveal (453), Apple Hello Effect (734), Count Up, Number Flow |
+| Témoignages | 116–161 composants | Testimonials Columns (6,7 k) |
+
+### Composants retenus et adaptation
+
+| Composant retenu | Où | Adaptation réalisée |
+|---|---|---|
+| **Number Ticker** (compteurs animés) | Bandeau « repères » sous le hero | Composant `count-up.js` : montée 0 → valeur en 1,4 s, courbe expo-out, chiffres tabulaires, valeur finale rendue côté serveur (SEO + sans JS), une seule passe, coupé sous `prefers-reduced-motion`. |
+| **Liquid Glass Button** (bouton verre liquide) | CTA final, sur fond espresso | Classe `.btn-glass` : translucidité ivoire, `backdrop-filter: blur(12px) saturate(1.45)`, liseré lumineux, reflet spéculaire traversant au survol, repli `@supports` pour les navigateurs sans backdrop-filter. Adapté à la palette chaude du site (pas de verre « tech » froid). |
+| **Parallax Scrolling** | Grandes images des sections Conviction et À propos | Composant `parallax-img.js` : dérive ≈ 5,5 % de la hauteur du cadre, `translate3d` GPU, image surdimensionnée à 112 % pour ne jamais découvrir de bord, coupée sous 768 px et en mouvement réduit. Le hero en est volontairement exclu (voir règles taste-skill). |
+| **Scroll-spy de navigation** (motif Navigation Menus) | En-tête | Le lien de la section visible garde son filet et passe à l'encre pleine, avec `aria-current="true"`. Un seul observateur, calcul en rAF. |
+
+### Composants écartés — et pourquoi
+
+- **Shaders WebGL, Aurora Background, Scroll Morph Hero, Liquid Chrome** :
+  réservés aux pages tech/gaming (règle taste-skill), incompatibles avec
+  l'identité éditoriale ivoire/espresso/bronze et avec les objectifs de
+  performance (Lighthouse) et de sobriété du brief.
+- **Testimonials Columns** : aucun témoignage authentique supplémentaire
+  disponible ; les deux recommandations LinkedIn réelles existantes sont
+  déjà publiées dans la section Preuves. Aucun témoignage fictif.
+- **CTA with Text Marquee / marquee** : bruit visuel inutile sur un
+  one-pager calme ; contredit la règle « un seul grand moment ».
+- **Formulaire de contact** : le site est statique (sans backend) ; un
+  formulaire ne pourrait pas fonctionner réellement, ce qui violerait
+  l'exigence « tous les éléments interactifs fonctionnent ». Le contact se
+  fait par e-mail avec sujets pré-remplis (mailto), fiable à 100 %.
+
+---
+
+## 2. taste-skill (Leonxlnx/taste-skill) — installation et exploitation
+
+Dépôt cloné intégralement dans `resources/taste-skill` (licence MIT) et ses
+guides lus : `SKILL.md`, `references/motion.md`, `references/writing.md`,
+`assets/motion/motion.css` (timings, micro-interactions), `assets/motion/meta.json`.
+
+### Règles appliquées à la lettre
+
+| Règle taste-skill | Application dans le site |
+|---|---|
+| **Une seule courbe par page** — expo-out `cubic-bezier(.22,1,.36,1)` | Variable `--ease` unique, utilisée par le hero, les révélations, les survols, le reflet du bouton verre, les zooms d'images. |
+| **Révélations calmes** : 600–900 ms, 14–18 px de déplacement, stagger 60–90 ms, ce qui arrive ensemble ≤ 240 ms d'écart | `reveal.js` : 650 ms, 18 px, cascades 75–90 ms. |
+| **Les sorties sont plus rapides que les entrées** | Sortie 300 ms, délai de cascade annulé à la sortie (`transitionDelay: 0`). |
+| **Hover par couleur et remplissage, pas de lift** (« aucun des 14 sites admirés ne soulève boutons ou cartes ») | Suppression de tous les `translateY(-4px)` des cartes et `translateY(-2px)` des boutons. Boutons : remplissage progressif depuis la base (motif `.m-fill`). Cartes : filet bronze renforcé + kicker coloré + zoom d'image conservé. |
+| **Ne jamais compter une année** (`data-reveal="count"` : « never a year ») | « 2018 » reste posé, statique ; seuls 20, 4 et 185 sont animés. |
+| **Le hero ne prend que son entrée** — pas de tilt ni de parallaxe sur sa composition | L'image du hero garde son cadre posé ; la parallaxe « drift » ne porte que sur les images de sections. |
+| **Mouvement réduit = état fini, dans l'ordre de lecture** | Revérifié : révélations visibles, compteurs posés, drift désactivé, reflet du verre supprimé, animations d'entrée du hero coupées. |
+| **Sans JavaScript = page complète** | La classe `js` n'est posée qu'avec JS ; les valeurs finales des compteurs sont rendues côté serveur. |
+
+### Ce que taste-skill a confirmé du design existant
+
+- La palette dérivée du matériel (ivoire/encre/bronze), le serif
+  Fraunces réservé à l'identité fournie, l'absence de violet preset et de
+  néon : déjà conformes.
+- L'entrée du hero « cascade rise » (image d'abord, titre, puis le reste
+  en ordre de lecture) : conforme au deck d'entrées étudié
+  (`data-enter="rise"`).
+
+---
+
+## 3. Cartographie des fichiers modifiés
+
+| Fichier | Nature de la modification |
+|---|---|
+| `components/count-up.js` | **Nouveau** — compteur animé (Number Ticker, 21st.dev) |
+| `components/parallax-img.js` | **Nouveau** — parallaxe drift (Parallax Scrolling, 21st.dev / taste-skill) |
+| `components/reveal.js` | Bidirectionnel sans clignotement : hystérésis à deux seuils (apparition à 20 % de visibilité, disparition sous 2 %), sorties plus rapides, délai de cascade annulé à la sortie |
+| `components/hero.js` | Bandeau repères : compteurs animés sur 20+, 4, 185 ; « 2018 » posé ; compléments d'unité séparés |
+| `components/header.js` | Scroll-spy (motif Navigation Menus, 21st.dev) avec `aria-current` |
+| `components/faq.js` | Second CTA en bouton verre liquide (`.btn-glass`) |
+| `components/conviction.js`, `components/apropos.js` | Images des sections en parallaxe drift |
+| `styles/globals.css` | Courbe unique `--ease` ; remplissages progressifs des boutons ; bouton verre ; survols sans lift ; révélations calmées (650 ms / 18 px) ; styles compteur + unités ; cadre drift ; `aria-current` nav ; `prefers-reduced-motion` étendu (drift, reflet, remplissages) |
+
+---
+
+## 4. Vérifications effectuées (build de production, Chrome)
+
+- `next build` : succès, 107 kB de JS initial, 5 pages statiques.
+- **Compteurs** : animation constatée en cours de montée (18+, 168) puis
+  valeur finale (20+, 185) ; ne se rejoue pas ; valeur finale dans le HTML
+  côté serveur.
+- **Drift** : translation symétrique constatée (+4,1 px / −3,6 px), coupée
+  sous 768 px et en mouvement réduit.
+- **Scroll-spy** : lien actif + `aria-current="true"` sur la section visible.
+- **Mouvement réduit** (émulation Playwright) : 0 élément caché, aucune
+  animation de hero, compteurs posés, drift inactif.
+- **Sans JavaScript** : contenu intégralement visible, valeurs posées.
+- **Mobile 390 px** : `scrollWidth` = `clientWidth` = 390 (zéro débordement),
+  menu burger fonctionnel.
+- **Revue visuelle (VLM)** : hiérarchie nette, palette cohérente, bouton
+  verre lisible (contraste ≈ 7–9:1), verdict « digne d'une agence premium ».
+
+---
+
+## 5. Crédits
+
+- **21st.dev** (YC-backed) — catalogue communautaire exploré :
+  composants Number Ticker (Dillion Verma / Magic UI), Liquid Glass Button
+  (designali-in / Ali Imam), Parallax Scrolling, motif de scroll-spy
+  (Navigation Menus). Aucun code copié tel quel : chaque motif a été
+  ré-implémenté en React « vanilla » (aucune dépendance ajoutée) et adapté
+  à l'identité du site.
+- **taste-skill** (Leonxlnx, MIT) — règles de mouvement, timings et
+  micro-interactions appliquées ; cloné dans `resources/taste-skill`.
+  Le dépôt reste disponible pour les évolutions futures du site.

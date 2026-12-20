@@ -70,7 +70,7 @@ export default function FaqCta() {
             <a className="btn btn-solid" href={`mailto:${EMAIL}?subject=${encodeURIComponent('Demande de rendez-vous — LK Konsulting')}`}>
               Prendre rendez-vous
             </a>
-            <a className="btn btn-line-light" href={`mailto:${EMAIL}?subject=${encodeURIComponent('Projet de formation — LK Konsulting')}`}>
+            <a className="btn btn-glass" href={`mailto:${EMAIL}?subject=${encodeURIComponent('Projet de formation — LK Konsulting')}`}>
               Présenter mon projet par e-mail
             </a>
           </Reveal>
