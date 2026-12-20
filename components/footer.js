@@ -15,7 +15,17 @@ export default function Footer() {
       <div className="container">
         <div className="footer-grid">
           <div className="footer-brand">
-            <p className="footer-logo">LK Konsulting</p>
+            <p className="footer-logo">
+              <img
+                className="footer-logo-img"
+                src="/assets/images/logo-lk.png"
+                alt=""
+                width="40"
+                height="40"
+                decoding="async"
+              />
+              LK Konsulting
+            </p>
             <p className="footer-identity">Claude Elkaim · Formateur indépendant certifié</p>
             <p className="footer-domains">
               Management · Hôtellerie · Formation de formateurs · Soft skills · Intelligence

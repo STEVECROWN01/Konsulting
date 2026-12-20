@@ -81,7 +81,15 @@ export default function Header() {
       <header className={`site-header ${scrolled ? 'is-scrolled' : ''} ${open ? 'is-open' : ''}`}>
         <div className="container header-inner">
           <a href="#top" className="brand" aria-label="LK Konsulting — revenir en haut de la page">
-            <span className="brand-mark">LK</span>
+            {/* Monogramme ΛK officiel (bichromie blanc sur noir) */}
+            <img
+              className="brand-logo"
+              src="/assets/images/logo-lk.png"
+              alt=""
+              width="34"
+              height="34"
+              decoding="async"
+            />
             <span className="brand-name">Konsulting</span>
           </a>
 

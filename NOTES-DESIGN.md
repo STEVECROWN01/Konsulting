@@ -71,9 +71,10 @@ guides lus : `SKILL.md`, `references/motion.md`, `references/writing.md`,
 
 ### Ce que taste-skill a confirmé du design existant
 
-- La palette dérivée du matériel (ivoire/encre/bronze), le serif
-  Fraunces réservé à l'identité fournie, l'absence de violet preset et de
-  néon : déjà conformes.
+- L'absence de violet preset et de néon, le serif Fraunces réservé à
+  l'identité fournie : déjà conformes. (La palette initiale
+  ivoire/encre/bronze a depuis été remplacée par la bichromie du logo
+  officiel — voir section 6.)
 - L'entrée du hero « cascade rise » (image d'abord, titre, puis le reste
   en ordre de lecture) : conforme au deck d'entrées étudié
   (`data-enter="rise"`).
@@ -114,7 +115,60 @@ guides lus : `SKILL.md`, `references/motion.md`, `references/writing.md`,
 
 ---
 
-## 5. Crédits
+## 6. Réalignement chromatique sur le logo officiel (20 décembre 2026)
+
+Le logo officiel LK Konsulting — monogramme **ΛK** blanc sur noir — a été
+fourni par le client après la première mise en ligne. Analyse colorimétrique
+(quantification + vérification pixel) : **blanc pur #FFFFFF sur noir pur
+#000000, bichromie stricte, aucune teinte**. La première version du site
+utilisait une palette ivoire/espresso/bronze interprétée du brief : elle a été
+complètement retirée au profit de la palette réelle du logo.
+
+### Correspondance appliquée
+
+| Rôle | Avant (interprété) | Après (dérivé du logo) |
+|---|---|---|
+| Fond | ivoire `#f7f3ec` | blanc pur `#ffffff` |
+| Fond alterné | `#f1eae0` | gris neutre `#f4f4f4` |
+| Encre / texte | espresso `#23201b` | noir pur `#000000` |
+| Texte secondaire | `#5d5548` / `#71675a` | gris neutres `#525252` / `#717171` |
+| Filets | `#e2dacb` | `#e5e5e5` |
+| Accents | bronzes `#7e5a24` / `#644715` / `#b3945e` | noir `#000000` et gris `#a3a3a3` |
+| Sections sombres / pied de page | `#23201b` | noir pur `#000000` |
+| Ombres | `rgba(35,32,27,…)` | `rgba(0,0,0,…)` |
+
+Tous les gris sont des mélanges du noir et du blanc du logo : aucune teinte
+chaude ou froide n'est réintroduite. La variable `--ease`, les révélations,
+le drift, le verre liquide et le scroll-spy sont conservés à l'identique —
+seule la chromie change.
+
+### Logo intégré, pas seulement la palette
+
+- `public/assets/images/logo-lk.png` — fichier client (200 × 200), utilisé
+  tel quel dans l'en-tête (`.brand-logo`) et le pied de page
+  (`.footer-logo-img`) ; l'ancien monogramme typographique « LK » est retiré.
+- Favicons régénérés depuis le monogramme réel, proportions exactes
+  préservées, marge 12 % sur noir pur : `favicon.ico` (16/32/48),
+  `favicon-32.png`, `apple-touch-icon.png` (180), `favicon-512.png`.
+  L'ancien `favicon.svg` artisanal est supprimé.
+- Image Open Graph `og-image.jpg` recomposée : noir pur, monogramme ΛK,
+  titres blancs et gris neutres.
+- `theme-color` passe à `#000000`.
+
+### Ajustements d'accessibilité induits par la bichromie
+
+- Anneau de focus blanc sur les sections noires (CTA, pied de page),
+  noir partout ailleurs.
+- Bouton solide : retour de survol `#1a1a1a` (gris du noir) au lieu d'un
+  bronze foncé.
+- Questions FAQ : retour de survol par souligné (le bronze foncé n'existe
+  plus comme signal).
+- Liens des pages légales soulignés (en noir ils ne pouvaient plus se
+  distinguer du texte par la seule couleur).
+
+---
+
+## 7. Crédits
 
 - **21st.dev** (YC-backed) — catalogue communautaire exploré :
   composants Number Ticker (Dillion Verma / Magic UI), Liquid Glass Button

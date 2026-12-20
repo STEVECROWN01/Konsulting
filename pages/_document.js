@@ -34,8 +34,11 @@ export default function Document() {
     <Html lang="fr">
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#23201b" />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <meta name="theme-color" content="#000000" />
+        {/* Monogramme ΛK officiel — bichromie blanc sur noir */}
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <link rel="canonical" href={SITE_URL} />
         <script
           dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }}

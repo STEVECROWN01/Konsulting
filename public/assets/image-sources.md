@@ -1,5 +1,17 @@
 # Sources des images — LK Konsulting
 
+## Logo officiel
+
+Le monogramme **ΛK** (blanc sur noir, bichromie stricte #FFFFFF / #000000)
+provient du fichier fourni par le client le 20 décembre 2026
+(`logo-lk.png`, 200 × 200). Il est utilisé tel quel, sans retouche, dans
+l'en-tête, le pied de page et (recadré aux proportions exactes du
+monogramme, sur fond noir pur avec marge de 12 %) dans les favicons
+(`favicon.ico`, `favicon-32.png`, `apple-touch-icon.png`, `favicon-512.png`)
+et l'image Open Graph `og-image.jpg`.
+
+## Photographies
+
 Toutes les photographies du site proviennent de la banque d'images **Pexels**
 (https://www.pexels.com), utilisées dans le cadre de la licence Pexels
 (https://www.pexels.com/license/) : utilisation gratuite, modification autorisée,
@@ -23,7 +35,7 @@ attribution appréciée mais non obligatoire.
 | Méthode — 04 Agir | methode-04-agir.webp | 3183197 | https://www.pexels.com/photo/3183197/ |
 | Marque blanche | marque-blanche-partenariat.webp | 6340793 | https://www.pexels.com/photo/6340793/ |
 | À propos | apropos-mentorat.webp | 3861566 | https://www.pexels.com/photo/3861566/ |
-| Open Graph (partage réseaux) | og-image.jpg | 6325988 | https://www.pexels.com/photo/6325988/ |
+| Open Graph (partage réseaux) | og-image.jpg | — | Composition monochrome (noir pur, monogramme ΛK, titres blancs) générée à partir du logo client — voir section « Logo officiel » |
 
 Les images ont été retaillées, recadrées et converties en WebP pour optimiser
 le chargement. Aucune photographie personnelle de Claude Elkaim n'est utilisée
