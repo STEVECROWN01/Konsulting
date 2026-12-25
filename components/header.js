@@ -108,6 +108,10 @@ export default function Header() {
                 </a>
               </li>
             ))}
+            {/* CTA du menu mobile — remplace le bouton de la pilule ≤1080px */}
+            <li className="nav-cta-item">
+              <a href="#contact" className="nav-cta">Échanger sur votre projet</a>
+            </li>
           </ul>
         </nav>
 
