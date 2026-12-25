@@ -1,30 +1,26 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * Apparition / disparition progressive au défilement, dans les deux sens.
+ * Révélations d'entrée / sortie au défilement — conventions Varrow.
  *
- * Le brief demande des animations bidirectionnelles (descente ET remontée)
- * sans clignotement. Le composant observe donc l'élément en continu avec
- * une hystérésis à deux seuils :
- *   — l'élément apparaît dès que 20 % de sa hauteur est visible ;
- *   — il ne disparaît que lorsqu'il reste moins de 2 % de visible.
- * Entre les deux seuils, l'état est conservé : aucun oscillateur, aucun
- * scintillement, même en scroll lent ou saccadé.
+ * Motif mesuré sur le template Varrow (jiro.build) : les éléments entrent
+ * depuis `opacity: 0 ; transform: translate(-40px, 60px) ; filter: blur(10px)`
+ * vers l'état posé, translation et flou résorbés ensemble. Les entrées
+ * durent ~750 ms sur la courbe unique de la page, les sorties sont plus
+ * rapides (~320 ms) et le décalage de cascade ne s'applique qu'à l'entrée.
  *
- * Conventions taste-skill (Leonxlnx/taste-skill, MIT) :
- *   — les entrées durent 650 ms, déplacement 18 px, sur la courbe
- *      expo-out unique de la page ;
- *   — les sorties sont plus rapides que les entrées (300 ms) et le
- *      décalage de cascade ne s'applique qu'à l'entrée ;
- *   — prefers-reduced-motion : contenu affiché, aucune transition.
+ * Bidirectionnel sans clignotement : hystérésis à deux seuils (apparition
+ * à 20 % de visibilité, disparition sous 2 %).
  *
- * Sans JavaScript, le contenu reste visible (la classe `js` n'est posée
- * sur <html> que par un script).
+ * prefers-reduced-motion : contenu affiché, aucune transition.
+ * Sans JavaScript : contenu visible (la classe `js` n'est posée sur <html>
+ * que par un script).
  */
 export default function Reveal({
   as: Tag = 'div',
   className = '',
   delay = 0,
+  variant = '',
   children,
   ...rest
 }) {
@@ -45,9 +41,9 @@ export default function Reveal({
       (entries) => {
         entries.forEach((entry) => {
           const ratio = entry.intersectionRatio;
-          if (!visible && ratio >= 0.2) {
+          if (!visible && ratio >= 0.06) {
             visible = true;
-          } else if (visible && ratio < 0.02) {
+          } else if (visible && ratio < 0.015) {
             visible = false;
           } else {
             return; // hystérésis : état conservé entre les deux seuils
@@ -56,7 +52,9 @@ export default function Reveal({
           el.classList.toggle('is-visible', visible);
         });
       },
-      { threshold: [0, 0.02, 0.2, 0.5] }
+      // Seuils resserrés : les grands éléments (listes FAQ, grilles)
+      // n'attendent pas 20 % de visibilité pour entrer.
+      { threshold: [0, 0.015, 0.06, 0.25, 0.6] }
     );
 
     io.observe(el);
@@ -66,7 +64,7 @@ export default function Reveal({
   return (
     <Tag
       ref={ref}
-      className={`reveal ${className}`.trim()}
+      className={`reveal ${variant ? `reveal-${variant} ` : ''}${className}`.trim()}
       {...rest}
     >
       {children}

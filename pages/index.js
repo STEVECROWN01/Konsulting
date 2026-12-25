@@ -3,14 +3,18 @@ import { BRAND, FOUNDER, ROLE, BASE } from '../lib/brand';
 import Header from '../components/header';
 import Hero from '../components/hero';
 import Collage from '../components/collage';
-import Dashboard from '../components/dashboard';
-import Conviction from '../components/conviction';
-import Expertises from '../components/expertises';
+import Dash from '../components/dash';
+import Layers from '../components/layers';
+import Folio from '../components/folio';
 import Publics from '../components/publics';
 import Methode from '../components/methode';
-import Apropos from '../components/apropos';
-import Preuves from '../components/preuves';
-import FaqCta from '../components/faq';
+import MarqueBlanche from '../components/marque-blanche';
+import Process from '../components/process';
+import References from '../components/references';
+import Quotes from '../components/quotes';
+import Themes from '../components/themes';
+import Faq from '../components/faq';
+import Cta from '../components/cta';
 import Footer from '../components/footer';
 
 const SITE_URL = 'https://lkonsulting.vercel.app/';
@@ -57,14 +61,18 @@ export default function Home() {
       <main id="contenu">
         <Hero />
         <Collage />
-        <Dashboard />
-        <Conviction />
-        <Expertises />
+        <Dash />
+        <Layers />
+        <Folio />
         <Publics />
         <Methode />
-        <Apropos />
-        <Preuves />
-        <FaqCta />
+        <MarqueBlanche />
+        <Process />
+        <References />
+        <Quotes />
+        <Themes />
+        <Faq />
+        <Cta />
       </main>
 
       <Footer />

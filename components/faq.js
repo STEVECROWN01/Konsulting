@@ -1,10 +1,19 @@
+import { useEffect, useRef } from 'react';
 import Reveal from './reveal';
-import { BRAND, BASE, EMAIL } from '../lib/brand';
+
+/**
+ * FAQ — accordéon animé.
+ *
+ * Le template anime l'ouverture et la fermeture de ses accordéons
+ * (hauteur + fondu). Avec des <details> natifs, l'animation d'ouverture
+ * est obtenue en déploiant le contenu avec une montée défloutée au
+ * moment de l'ouverture, et l'icône « + » tourne en « × ».
+ */
 
 const FAQ = [
   {
     q: 'Où intervenez-vous ?',
-    a: `Je suis basé sur la ${BASE}. J’interviens principalement en région PACA, mais je réalise également des missions de formation dans toute la France.`,
+    a: 'Je suis basé sur la Côte d’Azur. J’interviens principalement en région PACA, mais je réalise également des missions de formation dans toute la France.',
   },
   {
     q: 'Travaillez-vous avec les entreprises ?',
@@ -28,60 +37,45 @@ const FAQ = [
   },
 ];
 
-export default function FaqCta() {
-  return (
-    <>
-      <section className="faq" id="faq" aria-label="Questions fréquentes">
-        <div className="container">
-          <div className="section-head">
-            <Reveal as="p" className="kicker">Questions fréquentes</Reveal>
-            <Reveal as="h2" className="h-lg">
-              Les questions essentielles<span className="accent-dot">.</span>
-            </Reveal>
-          </div>
+export default function Faq() {
+  const listRef = useRef(null);
 
-          <Reveal as="div" className="faq-list">
-            {FAQ.map((item) => (
-              <details key={item.q} className="faq-item">
-                <summary className="faq-q">{item.q}</summary>
-                <p className="faq-a">{item.a}</p>
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return undefined;
+
+    const items = Array.from(list.querySelectorAll('.faq-item'));
+    items.forEach((item) => {
+      item.addEventListener('toggle', () => {
+        if (item.open) {
+          item.classList.add('is-opening');
+          window.setTimeout(() => item.classList.remove('is-opening'), 500);
+        }
+      });
+    });
+    return () => {};
+  }, []);
+
+  return (
+    <section className="faq" id="faq" aria-label="Questions fréquentes">
+      <div className="container">
+        <div className="section-head">
+          <Reveal as="p" className="kicker">Questions fréquentes</Reveal>
+          <Reveal as="h2" className="h-lg">
+            Les questions essentielles<span className="accent-dot">.</span>
+          </Reveal>
+        </div>
+        <Reveal>
+          <div className="faq-list" ref={listRef}>
+            {FAQ.map((f) => (
+              <details className="faq-item" key={f.q}>
+                <summary className="faq-q">{f.q}</summary>
+                <p className="faq-a">{f.a}</p>
               </details>
             ))}
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="cta frame" id="contact" aria-label="Contact">
-        <div className="container">
-          <Reveal as="h2" className="cta-title">
-            Et si nous faisions progresser vos compétences ensemble&nbsp;?
-          </Reveal>
-          <Reveal as="p" className="cta-lead" delay={70}>
-            Vous avez un projet de formation, un besoin d’intervention ou une
-            recherche de partenaire pédagogique ?
-          </Reveal>
-          <Reveal as="p" className="cta-lead" delay={110}>
-            Que vous représentiez une entreprise, un organisme de formation ou
-            un établissement d’enseignement, je vous propose d’échanger sur
-            votre contexte et vos objectifs.
-          </Reveal>
-          <Reveal as="p" className="cta-strong" delay={150}>
-            Parlons de votre besoin. Construisons une réponse adaptée.
-          </Reveal>
-          <Reveal className="cta-actions" delay={190}>
-            <a className="btn btn-solid" href={`mailto:${EMAIL}?subject=${encodeURIComponent(`Demande de rendez-vous — ${BRAND}`)}`}>
-              Prendre rendez-vous <span className="arrow">→</span>
-            </a>
-            <a className="btn btn-ghost" href={`mailto:${EMAIL}?subject=${encodeURIComponent(`Projet de formation — ${BRAND}`)}`}>
-              Présenter mon projet par e-mail
-            </a>
-          </Reveal>
-          <Reveal as="p" className="cta-note" delay={230}>
-            Un premier échange pour comprendre votre besoin et envisager les
-            possibilités de collaboration.
-          </Reveal>
-        </div>
-      </section>
-    </>
+          </div>
+        </Reveal>
+      </div>
+    </section>
   );
 }

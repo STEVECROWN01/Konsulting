@@ -45,12 +45,10 @@ export default function Publics() {
         <div className="section-head">
           <Reveal as="p" className="kicker">Publics accompagnés</Reveal>
           <Reveal as="h2" className="h-lg">
-            Votre métier, votre organisation, vos enjeux.
-            <br />
+            Votre métier, votre organisation, vos enjeux.<br />
             <span className="dim">Une réponse adaptée.</span>
           </Reveal>
         </div>
-
         <div className="public-grid">
           {PUBLICS.map((pub, i) => (
             <Reveal as="article" key={pub.id} id={pub.id} className="public-card" delay={i * 90}>

@@ -34,7 +34,7 @@ export default function Document() {
     <Html lang="fr">
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#000000" />
+        <meta name="theme-color" content="#0e0a07" />
         {/* Logo provisoire fictif « K » — monogramme Fraunces, bichromie blanc sur noir */}
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />

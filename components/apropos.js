@@ -1,29 +1,6 @@
 import Reveal from './reveal';
+import ParallaxImg from './parallax-img';
 import { BRAND, FOUNDER } from '../lib/brand';
-
-const TIMELINE = [
-  {
-    time: '20+ ans',
-    title: 'Management hôtelier',
-    body: 'Une expérience construite dans les équipes, les métiers de service et l’exigence du terrain.',
-  },
-  {
-    time: '4 ans',
-    title: 'École hôtelière de Nice',
-    body: 'L’enseignement, la pédagogie et la transmission auprès des apprenants.',
-  },
-  {
-    time: '2018',
-    title: `Création de ${BRAND}`,
-    body: 'Le lancement de l’activité indépendante de formation professionnelle.',
-    active: true,
-  },
-  {
-    time: 'Aujourd’hui',
-    title: 'Cinq domaines d’intervention',
-    body: 'Management, hôtellerie, formation de formateurs, soft skills et intelligence artificielle.',
-  },
-];
 
 const REFERENCES = [
   {
@@ -51,63 +28,75 @@ const REFERENCES = [
 export default function Apropos() {
   return (
     <>
-      <section className="process" id="apropos" aria-label="Parcours">
-        <div className="container process-grid">
-          <div className="process-copy">
-            <Reveal as="p" className="kicker">Parcours</Reveal>
+      <section className="section apropos" id="apropos">
+        <div className="container split">
+          <Reveal className="split-media" delay={60}>
+            <ParallaxImg
+              src="/assets/images/apropos-mentorat.webp"
+              alt="Mentor expérimenté en échange avec un collègue plus jeune dans un bureau chaleureux"
+              width={1400}
+              height={933}
+            />
+          </Reveal>
+          <div className="split-copy">
             <Reveal as="h2" className="title">
-              Du management hôtelier à la formation
-              professionnelle&nbsp;: <em>transmettre ce que l’expérience apprend.</em>
+              Du management hôtelier à la formation professionnelle : transmettre ce que
+              l’expérience apprend.
             </Reveal>
-            <Reveal as="p" delay={80}>
+            <Reveal as="p" className="lead" delay={70}>
               Je suis {FOUNDER}, formateur indépendant et fondateur de {BRAND}.
-              Titulaire d’un Master en management et stratégie d’entreprise,
-              j’ai d’abord exercé dans l’hôtellerie, puis à l’École hôtelière
-              de Nice, avant de créer {BRAND} en 2018.
             </Reveal>
-            <Reveal as="p" delay={120}>
-              J’ai notamment été formateur et référent pédagogique du programme
-              Hospitality Middle Manager, dont j’ai participé à la refonte et
-              à la coordination de la version 2022.
+            <Reveal as="p" delay={110}>
+              Mon parcours professionnel s’est d’abord construit dans l’univers de
+              l’hôtellerie, où j’ai développé pendant plus de vingt ans une expérience du
+              management, des équipes et des métiers de service.
             </Reveal>
-            <Reveal as="p" delay={160}>
-              Ce qui relie ces expériences ? Une même conviction : les
-              compétences prennent toute leur valeur lorsqu’elles permettent
-              aux personnes de mieux comprendre leur rôle, de faire évoluer
-              leurs pratiques et de progresser ensemble.
+            <Reveal as="p" delay={150}>
+              Titulaire d’un Master en management et stratégie d’entreprise, j’ai ensuite
+              consacré une partie de mon parcours à l’enseignement, notamment pendant quatre
+              années à l’École hôtelière de Nice.
             </Reveal>
-            <Reveal className="process-stat" delay={200}>
-              <b>20+</b>
-              <span>années d’expérience, du terrain hôtelier à la formation professionnelle</span>
+            <Reveal as="p" delay={190}>
+              Cette expérience m’a naturellement conduit vers la formation professionnelle.
+              En 2018, j’ai lancé {BRAND} afin de mettre mon expérience et mes
+              compétences au service des entreprises, des organismes de formation et des
+              établissements d’enseignement.
+            </Reveal>
+            <Reveal as="p" delay={230}>
+              J’ai notamment exercé les fonctions de formateur et de référent pédagogique
+              pour le programme Hospitality Middle Manager. J’ai également participé à la
+              refonte et à la coordination de sa version 2022.
+            </Reveal>
+            <Reveal as="p" delay={270}>
+              Au fil des années, mes domaines d’intervention se sont élargis : management,
+              hôtellerie, formation de formateurs, soft skills et intelligence artificielle.
+            </Reveal>
+            <Reveal as="p" delay={310}>
+              Ce qui relie ces expériences ? Une même conviction : les compétences prennent
+              toute leur valeur lorsqu’elles permettent aux personnes de mieux comprendre
+              leur rôle, de faire évoluer leurs pratiques et de progresser ensemble.
+            </Reveal>
+            <Reveal as="p" className="signature-line" delay={350}>
+              Transmettre avec sens. Former avec exigence. Faire progresser avec l’humain
+              au centre.
+            </Reveal>
+            <Reveal delay={390}>
+              <a className="arrow-link" href="#references">Découvrir mon parcours</a>
             </Reveal>
           </div>
-
-          <Reveal className="timeline-card" delay={100}>
-            {TIMELINE.map((t) => (
-              <div key={t.time} className={`tl-item${t.active ? ' is-active' : ''}`}>
-                <p className="tl-time">{t.time}</p>
-                <span className="tl-dot" aria-hidden="true" />
-                <p className="tl-title">{t.title}</p>
-                <p className="tl-body">{t.body}</p>
-              </div>
-            ))}
-          </Reveal>
         </div>
       </section>
 
-      <section className="references" id="references" aria-label="Références">
+      <section className="section section-alt references" id="references">
         <div className="container">
           <div className="section-head">
-            <Reveal as="p" className="kicker">Références</Reveal>
-            <Reveal as="h2" className="h-lg">
-              Des expériences au contact du monde professionnel
-              <br />
-              <span className="dim">et de la formation.</span>
+            <Reveal as="h2" className="title">
+              Des expériences au contact du monde professionnel et de la formation.
             </Reveal>
-            <Reveal as="p" className="lead" delay={80} style={{ marginTop: 16 }}>
-              Mon parcours s’est construit à travers des expériences de
-              management, d’enseignement, de conception pédagogique et
-              d’interventions auprès de différents publics.
+            <Reveal as="p" className="lead" delay={80}>
+              Mon parcours s’est construit à travers des expériences de management,
+              d’enseignement, de conception pédagogique et d’interventions auprès de
+              différents publics.
             </Reveal>
           </div>
 
@@ -121,10 +110,10 @@ export default function Apropos() {
           </Reveal>
 
           <Reveal as="p" className="section-note">
-            Les références institutionnelles et les collaborations présentées
-            ici correspondent à des expériences ou contributions professionnelles
-            documentées. Elles ne signifient pas nécessairement que toutes ces
-            structures sont des clients directs de {BRAND}.
+            Les références institutionnelles et les collaborations présentées ici
+            correspondent à des expériences ou contributions professionnelles documentées.
+            Elles ne signifient pas nécessairement que toutes ces structures sont des clients
+            directs de {BRAND}.
           </Reveal>
         </div>
       </section>

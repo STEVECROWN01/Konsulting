@@ -1,29 +1,34 @@
 import { useEffect, useRef, useState } from 'react';
 import Reveal from './reveal';
 import CountUp from './count-up';
-import { BRAND } from '../lib/brand';
 
 /**
- * Repères chiffrés de l'activité. Règle goût : on anime
- * uniquement des quantités ; une année (2018) reste posée.
+ * « Live client dashboard » — repères chiffrés.
+ *
+ * Reproduit le tableau de bord du template Varrow : carte inclinée en 3D
+ * (rotateX au repos, redressement au survol), compteur qui monte à
+ * l'arrivée dans le cadre, barres qui poussent en cascade (délais
+ * décalés), onglet Mois / Année qui relance la distribution. L'entrée de
+ * la carte elle-même est un basculement de perspective : elle arrive
+ * basse et très inclinée, puis se pose sur son angle de repos.
  */
+
 const STATS = [
   { count: 20, suffix: '+', unit: 'ans', label: 'D’expérience en management hôtelier.' },
-  { value: '2018', label: `Création de ${BRAND} et lancement de l’activité indépendante de formation.` },
+  { value: '2018', label: 'Création de Konsulting et lancement de l’activité indépendante de formation.' },
   { count: 4, suffix: '', unit: 'ans', label: 'D’enseignement à l’École hôtelière de Nice.' },
   { count: 185, suffix: '', unit: 'personnes formées · 8 organismes', label: 'Bilan présenté pour l’année 2023.' },
 ];
 
 const MONTHS = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
 
-/* Hauteurs de barres (en %) : répartition annuelle des interventions */
-const DATA = {
+const SERIES = {
   mois: [22, 30, 46, 58, 64, 50, 34, 26, 44, 66, 78, 88],
   annee: [40, 44, 52, 58, 60, 56, 48, 42, 50, 62, 72, 84],
 };
 
-export default function Dashboard() {
-  const [view, setView] = useState('annee');
+export default function Dash() {
+  const [period, setPeriod] = useState('annee');
   const [inView, setInView] = useState(false);
   const stageRef = useRef(null);
 
@@ -38,7 +43,7 @@ export default function Dashboard() {
     return () => io.disconnect();
   }, []);
 
-  const bars = DATA[view];
+  const series = SERIES[period];
 
   return (
     <section className="dash frame" id="resultats" aria-label="Repères chiffrés">
@@ -46,62 +51,51 @@ export default function Dashboard() {
         <Reveal className="dash-head">
           <p className="kicker">Repères chiffrés</p>
           <h2 className="dash-title">
-            Une expérience construite
-            <br />
+            Une expérience construite<br />
             sur le terrain, <em>enrichie par la transmission.</em>
           </h2>
         </Reveal>
 
-        <div className="dash-stage" ref={stageRef}>
-          <div className="dash-card" role="img" aria-label="Aperçu de tableau de bord : 185 personnes formées auprès de 8 organismes en 2023">
+        <div className={`dash-stage${inView ? ' is-in' : ''}`} ref={stageRef}>
+          <div
+            className="dash-card"
+            role="img"
+            aria-label="Aperçu de tableau de bord : 185 personnes formées auprès de 8 organismes en 2023"
+          >
             <div className="dash-top">
               <p className="dash-eyebrow">Bilan pédagogique — Année 2023</p>
               <div className="dash-toggle" role="group" aria-label="Choix de la période">
-                <button
-                  type="button"
-                  className={view === 'mois' ? 'is-on' : undefined}
-                  onClick={() => setView('mois')}
-                >
+                <button type="button" className={period === 'mois' ? 'is-on' : undefined} onClick={() => setPeriod('mois')}>
                   Mois
                 </button>
-                <button
-                  type="button"
-                  className={view === 'annee' ? 'is-on' : undefined}
-                  onClick={() => setView('annee')}
-                >
+                <button type="button" className={period === 'annee' ? 'is-on' : undefined} onClick={() => setPeriod('annee')}>
                   Année
                 </button>
               </div>
             </div>
-
             <div className="dash-kpi-row">
-              <p className="dash-kpi">
-                <CountUp end={185} />
-              </p>
+              <p className="dash-kpi"><CountUp end={185} /></p>
               <span className="dash-badge">8 organismes</span>
             </div>
             <p className="dash-sub">personnes formées au cours de l’année 2023</p>
-
             <div className="dash-chart" aria-hidden="true">
-              {bars.map((h, i) => (
+              {series.map((v, i) => (
                 <span
-                  key={i}
-                  className={`dash-bar${h >= 78 ? ' is-hot' : ''}`}
-                  style={{ height: inView ? `${h}%` : '4%' }}
+                  key={`${period}-${i}`}
+                  className={`dash-bar${v >= 78 ? ' is-hot' : ''}`}
+                  style={{ height: inView ? `${v}%` : '4%', transitionDelay: inView ? `${i * 60}ms` : '0ms' }}
                 />
               ))}
             </div>
             <ul className="dash-months" aria-hidden="true">
-              {MONTHS.map((m) => (
-                <li key={m}>{m}</li>
-              ))}
+              {MONTHS.map((m) => <li key={m}>{m}</li>)}
             </ul>
           </div>
         </div>
 
         <Reveal as="ul" className="dash-stats">
-          {STATS.map((s, i) => (
-            <li key={i} className="dash-stat">
+          {STATS.map((s) => (
+            <li className="dash-stat" key={s.label}>
               <strong>
                 {s.count !== undefined ? (
                   <>

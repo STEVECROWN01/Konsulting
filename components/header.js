@@ -1,13 +1,34 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BRAND } from '../lib/brand';
 
-const LINKS = [
+/**
+ * En-tête flottant — pastille pilule du template.
+ *
+ * Comportements repris du template et du site déployé : pastille qui se
+ * resserre au défilement, menu mobile en voile, fermeture par Échap,
+ * scroll-spy du lien de section visible — auxquels s'ajoute le
+ * « text roll » des liens de navigation du template : au survol, le
+ * libellé roule vers le haut et son jumeau le remplace.
+ */
+
+const NAV = [
   { href: '#expertises', label: 'Expertises', target: 'expertises' },
   { href: '#entreprises', label: 'Pour les entreprises', target: 'entreprises' },
   { href: '#organismes', label: 'Pour les organismes', target: 'organismes' },
   { href: '#apropos', label: 'À propos', target: 'apropos' },
   { href: '#contact', label: 'Contact', target: 'contact' },
 ];
+
+function RollLabel({ label }) {
+  // « Text roll » du template : deux lignes empilées ; au survol, elles
+  // glissent d'un cran vers le haut, la remplaçante prenant le relais.
+  return (
+    <span className="roll">
+      <span className="roll-line">{label}</span>
+      <span className="roll-line" aria-hidden="true">{label}</span>
+    </span>
+  );
+}
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -34,38 +55,31 @@ export default function Header() {
     return () => document.body.classList.remove('nav-is-open');
   }, [open]);
 
-  /**
-   * Scroll-spy discret : le lien de la section visible garde sa
-   pastille claire. La section courante est celle dont le bloc
-   occupe le premier tiers de l'écran.
-   */
+  // Scroll-spy : le lien de la section visible passe à l'encre pleine.
   useEffect(() => {
-    const sections = LINKS.map((l) => document.getElementById(l.target)).filter(Boolean);
-    if (sections.length === 0) return undefined;
-
-    let raf = 0;
+    const targets = NAV.map((n) => document.getElementById(n.target)).filter(Boolean);
+    if (targets.length === 0) return undefined;
     let ticking = false;
-    const pick = () => {
+    let raf = 0;
+
+    const check = () => {
+      ticking = false;
       let current = null;
-      sections.forEach((s) => {
-        const rect = s.getBoundingClientRect();
-        if (rect.top < window.innerHeight * 0.4 && rect.bottom > window.innerHeight * 0.25) {
-          current = s.id;
-        }
+      targets.forEach((t) => {
+        const r = t.getBoundingClientRect();
+        if (r.top < 0.4 * window.innerHeight && r.bottom > 0.25 * window.innerHeight) current = t.id;
       });
       setActive(current);
     };
+
     const onScroll = () => {
       if (!ticking) {
         ticking = true;
-        raf = requestAnimationFrame(() => {
-          ticking = false;
-          pick();
-        });
+        raf = requestAnimationFrame(check);
       }
     };
 
-    onScroll();
+    check();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
@@ -74,64 +88,44 @@ export default function Header() {
   }, []);
 
   return (
-    <>
-      <header className={`site-header ${scrolled ? 'is-scrolled' : ''} ${open ? 'is-open' : ''}`}>
-        <div className="header-pill">
-          <a href="#top" className="brand" aria-label={`${BRAND} — revenir en haut de la page`}>
-            {/* Logo provisoire fictif « K » — monogramme, bichromie blanc sur noir */}
-            <img
-              className="brand-logo"
-              src="/assets/images/logo-k.png"
-              alt=""
-              width="30"
-              height="30"
-              decoding="async"
-            />
-            <span className="brand-name">Konsulting</span>
-          </a>
+    <header className={`site-header ${scrolled ? 'is-scrolled' : ''} ${open ? 'is-open' : ''}`}>
+      <div className="header-pill">
+        <a href="#top" className="brand" aria-label={`${BRAND} — revenir en haut de la page`}>
+          <img className="brand-logo" src="/assets/images/logo-k.png" alt="" width="30" height="30" decoding="async" />
+          <span className="brand-name">{BRAND}</span>
+        </a>
 
-          <nav id="nav-menu" className="site-nav" aria-label="Navigation principale">
-            <ul className="nav-list">
-              {LINKS.map((l) => (
-                <li key={l.href}>
-                  <a
-                    href={l.href}
-                    onClick={() => setOpen(false)}
-                    className={active === l.target ? 'is-active' : undefined}
-                    {...(active === l.target ? { 'aria-current': 'true' } : {})}
-                  >
-                    {l.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+        <nav id="nav-menu" className="site-nav" aria-label="Navigation principale">
+          <ul className="nav-list">
+            {NAV.map((n) => (
+              <li key={n.href}>
+                <a
+                  href={n.href}
+                  className={active === n.target ? 'is-active' : undefined}
+                  aria-current={active === n.target ? 'true' : undefined}
+                >
+                  <RollLabel label={n.label} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-          <a
-            href="#contact"
-            className="btn btn-solid btn-nav"
-            onClick={() => setOpen(false)}
-          >
-            Échanger sur votre projet
-          </a>
+        <a href="#contact" className="btn btn-solid btn-nav">Échanger sur votre projet</a>
 
-          <button
-            type="button"
-            className="nav-toggle"
-            aria-expanded={open}
-            aria-controls="nav-menu"
-            aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
-            onClick={() => setOpen((v) => !v)}
-          >
-            <span className="nav-toggle-bar" aria-hidden="true" />
-          </button>
-        </div>
-      </header>
-      <div
-        className={`nav-overlay${open ? ' is-visible' : ''}`}
-        onClick={() => setOpen(false)}
-        aria-hidden="true"
-      />
-    </>
+        <button
+          type="button"
+          className="nav-toggle"
+          aria-expanded={open}
+          aria-controls="nav-menu"
+          aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
+          onClick={() => setOpen((v) => !v)}
+        >
+          <span className="nav-toggle-bar" aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="nav-overlay" aria-hidden="true" onClick={() => setOpen(false)} />
+    </header>
   );
 }

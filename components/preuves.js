@@ -27,26 +27,22 @@ const THEMES = [
 export default function Preuves() {
   return (
     <>
-      <section className="quotes" id="temoignages" aria-label="Témoignages">
+      <section className="section quotes" id="temoignages">
         <div className="container">
-          <Reveal as="p" className="kicker">Témoignages</Reveal>
-          <Reveal as="h2" className="quotes-title">
-            La formation se mesure aussi à ce qu’elle laisse aux apprenants.
-          </Reveal>
+          <div className="section-head">
+            <Reveal as="h2" className="title">
+              La formation se mesure aussi à ce qu’elle laisse aux apprenants.
+            </Reveal>
+          </div>
 
           <div className="quotes-grid">
             {QUOTES.map((q, i) => (
-              <Reveal as="figure" key={q.author} className="quote-card" delay={i * 120}>
-                <span className="quote-mark" aria-hidden="true">«</span>
+              <Reveal as="figure" key={q.author} className="quote-card" delay={i * 90}>
+                <span className="quote-mark" aria-hidden="true">«&nbsp;»</span>
                 <blockquote className="quote-text">{q.text}</blockquote>
                 <figcaption className="quote-author">
-                  <span className="quote-avatar" aria-hidden="true">
-                    {q.author.split(' ').map((n) => n[0]).slice(0, 2).join('')}
-                  </span>
-                  <span>
-                    <p className="quote-name">{q.author}</p>
-                    <p className="quote-source">{q.source}</p>
-                  </span>
+                  <p className="quote-name">{q.author}</p>
+                  <p className="quote-source">{q.source}</p>
                 </figcaption>
               </Reveal>
             ))}
@@ -54,23 +50,22 @@ export default function Preuves() {
         </div>
       </section>
 
-      <section className="themes" id="publications" aria-label="Publications et réflexions">
+      <section className="section section-alt publications" id="publications">
         <div className="container">
           <div className="section-head">
-            <Reveal as="p" className="kicker">Prolonger la réflexion</Reveal>
-            <Reveal as="h2" className="h-lg">
-              Au-delà de la formation<span className="accent-dot">.</span>
+            <Reveal as="h2" className="title">Prolonger la réflexion au-delà de la formation.</Reveal>
+            <Reveal as="p" className="lead" delay={80}>
+              Les pratiques professionnelles évoluent. Le management, les compétences
+              humaines, la pédagogie et l’intelligence artificielle soulèvent de nouvelles
+              questions auxquelles il est utile de réfléchir.
             </Reveal>
-            <Reveal as="p" className="lead" delay={80} style={{ marginTop: 16 }}>
-              Les pratiques professionnelles évoluent. Le management, les
-              compétences humaines, la pédagogie et l’intelligence artificielle
-              soulèvent de nouvelles questions auxquelles il est utile de
-              réfléchir. Je partage régulièrement des ressources, des
-              réflexions et des retours d’expérience autour de ces sujets.
+            <Reveal as="p" delay={120}>
+              Je partage régulièrement des ressources, des réflexions et des retours
+              d’expérience autour de ces sujets.
             </Reveal>
           </div>
 
-          <Reveal as="p" className="kicker" style={{ marginBottom: 12 }}>Quelques thèmes abordés :</Reveal>
+          <Reveal as="p" className="who-label">Quelques thèmes abordés :</Reveal>
           <Reveal as="ul" className="theme-list" delay={60}>
             {THEMES.map((t) => (
               <li key={t} className="theme-item">{t}</li>

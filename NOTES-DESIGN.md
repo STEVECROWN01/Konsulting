@@ -204,3 +204,79 @@ le client, retiré dans l'attente de l'accord sur sa publication.
 - **taste-skill** (Leonxlnx, MIT) — règles de mouvement, timings et
   micro-interactions appliquées ; cloné dans `resources/taste-skill`.
   Le dépôt reste disponible pour les évolutions futures du site.
+
+---
+
+## 9. Système d'animation complet — template Varrow (25 décembre 2026)
+
+Refonte du mouvement : le design (layout, palette, copywriting) est conservé,
+l'intégralité du système d'animation du template Varrow
+(jiro.build, « Business Consulting Website — Varrow ») est appliquée et
+adaptée section par section. Méthode : inspection du template en direct
+(progression de scène mesurée par sondage DOM : rotateX 3,38° → 0°,
+rotateY −4,65° → 0°, rotateZ −2,96° → 0°, scale 0,9 → 1,14 ; entrées
+`opacity 0 / translate(-40px, 60px) / blur(10px)` → état posé).
+
+### Composants d'infrastructure
+
+| Fichier | Rôle |
+|---|---|
+| `components/scene.js` | `useSceneProgress` : progression 0→1 en rAF, deux modes — `pin` (scène épinglée, hero) et `traverse` (sections compactes dont les jalons s'allument au passage). |
+| `components/reveal.js` | Entrées/sorties bidirectionnelles au motif Varrow : diagonale + flou (`translate3d(-40px,60px,0) blur(10px)` → posé), 750 ms, sorties plus rapides (~320 ms, cascade annulée), hystérésis 6 % / 1,5 %. |
+| `components/marquee.js` | Bandeau géant : translation indexée sur la progression de scène (réversible au remontée) + dérive d'ambiance permanente. |
+| `components/star-burst.js` | Étoile à quatre branches (motif signature) : scale 3 → 1 et halo croissant pilotés par la scène. |
+
+### Scène de hero épinglée (340 vh, 220 vh mobile)
+
+1. **Ouverture** (0–34 %) : composition posée (titre à mot tournant, portrait,
+   chip flottante), puis élévation + mise au flou + fondu.
+2. **Traversée** (16–83 %) : bandeau de mots géants (les trois devises,
+   séparateur étoile orange) qui traverse l'écran ; anneau de cartes 3D des
+   cinq expertises (`perspective(1800px)`, cartes à `rotateY(n×72°)
+   translateZ(360px)`) qui tourne (−144° sur la scène) en se redressant et
+   grandissant ; étoile signature qui descend de scale(3) vers scale(1).
+3. **État final** (85–100 %) : grand titre « Faire grandir les
+   professionnels. » + bouton, anneaux et étoile estompés avant, pour
+   laisser le final respirer.
+
+Sans JS : scène repliée, mise en page statique équivalente à l'ancienne.
+`prefers-reduced-motion` : scène court-circuitée, tout est posé.
+
+### Sections
+
+| Section | Animations appliquées |
+|---|---|
+| Collage | dérive d'ambiance par pièce (trajectoires et durées désynchronisées) + parallaxe au défilement (amplitudes hiérarchisées, pièces « gardées » plus mobiles). |
+| Repères (dash) | entrée en perspective (rotateX 38° → 14°, montée), compteur 185, barres qui poussent en cascade (délais 60 ms), bascule Mois/Année qui relance la distribution, barre chaude qui respire. |
+| Conviction (layers) | pile isométrique : les trois dalles s'allument séquentiellement au passage (bord orange, texte blanc), rail de progression à trois jalons synchronisé, texte d'objectif. |
+| Expertises (folio) | carrousel à cartes empilées : précédente qui s'éloigne en zoom fantôme, suivante qui monte par-dessous ; avance automatique 6,5 s avec barre de progression (pause au survol/focus) ; pastilles, flèches, compteur. |
+| Publics | entrées Varrow en cascade (90 ms). |
+| Méthode | carrousel auto-avancé 5,5 s, barre de progression sur l'onglet actif, compteur « 01 / 04 », image en fondu-zoom et copie en montée défloutée à chaque étape, pause au survol/focus. |
+| Marque blanche | entrées Varrow en cascade. |
+| Parcours (process) | chronologie défilée : jalons allumés au passage (point pulsé, connecteur éclairé, titre renforcé), grand compteur 20+. |
+| Références / Témoignages / Publications | entrées Varrow. |
+| FAQ | ouverture animée (montée défloutée) + icône « + » qui tourne en « × ». |
+| Contact | étoile signature en veille (rotation très lente) derrière le titre. |
+| Pied de page | globe de particules (460 points, sphère de Fibonacci, deux anneaux orbitaux) + arcs de vols animés (naissance, trajet, extinction en boucle) + pastille de légende qui pulse. |
+
+### Micro-interactions
+
+- Navigation : « text roll » au survol (libellé qui glisse, remplaçant orange).
+- Liens/flèches : décalage de flèche au survol.
+- Points orange (kicker, légende globe) : pulsation douce.
+- En-tête : pastille qui se resserre au défilement, voile mobile opaque (82 %).
+
+### Vérifications (build de production, Chrome)
+
+- `next build` : succès — 5 pages statiques, 112 kB de JS initial.
+- Scène de hero : vérifiée image par image (VLM) — anneau multiplicité,
+  étoile centrée, final propre. VERDICT : PASS.
+- 18 points d'arrêt sur toute la page : 18/18 PASS.
+- Interactions : folio (autoplay 05→01, progression, fantômes), méthode
+  (04→01, progression), dash (barres 40 %/22 %, bascule), FAQ (ouverture),
+  globe (rotation + arcs mesurés pixel à pixel).
+- Mouvement réduit : 0 élément caché, 72/72 révélations posées, scène
+  repliée (812 px), aucune couche décorative.
+- Sans JS : SSR complet (contenu, h1 unique, couches aria-hidden absentes).
+- Mobile 390 px : zéro débordement horizontal, scène 220 vh, burger
+  fonctionnel, menu opaque.
