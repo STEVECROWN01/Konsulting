@@ -35,16 +35,16 @@ export default function Header() {
   }, [open]);
 
   /**
-   * Scroll-spy discret (motif « Navigation Menus » du catalogue 21st.dev) :
-   * le lien de la section visible garde son soulignement et passe à
-   * l'encre pleine. Hystérésis douce : la section courante est celle
-   * dont le bloc le plus haut occupe le premier tiers de l'écran.
+   * Scroll-spy discret : le lien de la section visible garde sa
+   pastille claire. La section courante est celle dont le bloc
+   occupe le premier tiers de l'écran.
    */
   useEffect(() => {
     const sections = LINKS.map((l) => document.getElementById(l.target)).filter(Boolean);
     if (sections.length === 0) return undefined;
 
-    const visible = new Set();
+    let raf = 0;
+    let ticking = false;
     const pick = () => {
       let current = null;
       sections.forEach((s) => {
@@ -54,11 +54,7 @@ export default function Header() {
         }
       });
       setActive(current);
-      visible.clear();
     };
-
-    let raf = 0;
-    let ticking = false;
     const onScroll = () => {
       if (!ticking) {
         ticking = true;
@@ -80,15 +76,15 @@ export default function Header() {
   return (
     <>
       <header className={`site-header ${scrolled ? 'is-scrolled' : ''} ${open ? 'is-open' : ''}`}>
-        <div className="container header-inner">
+        <div className="header-pill">
           <a href="#top" className="brand" aria-label={`${BRAND} — revenir en haut de la page`}>
-            {/* Logo provisoire fictif « K » — monogramme Fraunces, bichromie blanc sur noir */}
+            {/* Logo provisoire fictif « K » — monogramme, bichromie blanc sur noir */}
             <img
               className="brand-logo"
               src="/assets/images/logo-k.png"
               alt=""
-              width="34"
-              height="34"
+              width="30"
+              height="30"
               decoding="async"
             />
             <span className="brand-name">Konsulting</span>
@@ -109,14 +105,15 @@ export default function Header() {
                 </li>
               ))}
             </ul>
-            <a
-              href="#contact"
-              className="btn btn-solid btn-nav"
-              onClick={() => setOpen(false)}
-            >
-              Échanger sur votre projet
-            </a>
           </nav>
+
+          <a
+            href="#contact"
+            className="btn btn-solid btn-nav"
+            onClick={() => setOpen(false)}
+          >
+            Échanger sur votre projet
+          </a>
 
           <button
             type="button"
@@ -126,7 +123,6 @@ export default function Header() {
             aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
             onClick={() => setOpen((v) => !v)}
           >
-            <span className="nav-toggle-bar" aria-hidden="true" />
             <span className="nav-toggle-bar" aria-hidden="true" />
           </button>
         </div>

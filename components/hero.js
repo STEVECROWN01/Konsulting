@@ -1,75 +1,73 @@
+import { useEffect, useState } from 'react';
 import Reveal from './reveal';
-import CountUp from './count-up';
 import { BRAND, FOUNDER, ROLE, BASE } from '../lib/brand';
 
-/**
- * Repères chiffrés du bandeau de confiance.
- * Règle taste-skill : on anime uniquement des quantités ; une année
- * (2018) reste posée, elle ne « compte » jamais.
- */
-const STATS = [
-  { count: 20, suffix: '+', unit: 'ans', label: 'D’expérience en management hôtelier.' },
-  { value: '2018', label: `Création de ${BRAND} et lancement de mon activité indépendante de formation.` },
-  { count: 4, suffix: '', unit: 'ans', label: 'D’enseignement à l’École hôtelière de Nice.' },
-  { count: 185, suffix: '', unit: 'personnes formées · 8 organismes', label: 'Bilan présenté pour l’année 2023.' },
+const ROT_WORDS = ['progresser', 'évoluer', 'grandir'];
+const ROT_MS = 3000;
+
+const FACTS = [
+  { strong: '20+ ans', span: 'de management hôtelier' },
+  { strong: 'Depuis 2018', span: 'formateur indépendant' },
+  { strong: BASE, span: 'interventions partout en France' },
 ];
+
+function Rotator() {
+  const [idx, setIdx] = useState(0);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const t = setInterval(() => {
+      setIdx((i) => (i + 1) % ROT_WORDS.length);
+    }, ROT_MS);
+    return () => clearInterval(t);
+  }, []);
+
+  const word = ROT_WORDS[idx];
+
+  return (
+    <span className="rot-slot">
+      {/* mot fantôme : réserve la largeur du mot le plus long */}
+      <span className="rot-ghost" aria-hidden="true">progresser.</span>
+      <span className="rot-live" key={word} aria-hidden="true">{word}.</span>
+    </span>
+  );
+}
 
 export default function Hero() {
   return (
-    <>
-      <section className="hero" id="top">
-        <div className="container hero-grid">
-          <div className="hero-copy">
-            <p className="eyebrow">{BRAND} · Formation &amp; accompagnement professionnel</p>
+    <section className="hero-frame frame" id="top" aria-label="Introduction">
+      <div className="container hero-grid">
+        <div className="hero-copy">
+          <Reveal as="p" className="hero-eyebrow">
+            {BRAND} · Formation &amp; accompagnement professionnel
+          </Reveal>
 
-            <h1 className="hero-title">
-              Faire <em>progresser</em> les compétences. Faire <em>évoluer</em> les pratiques. Faire <em>grandir</em> les professionnels.
-            </h1>
+          <h1 className="hero-title">
+            Faire <Rotator />
+            <br />
+            les professionnels.
+          </h1>
 
-            <p className="hero-lead">
-              J’accompagne les entreprises, les organismes de formation et les établissements
-              d’enseignement dans le développement des compétences managériales,
-              professionnelles et pédagogiques.
-            </p>
+          <Reveal as="p" className="hero-lead" delay={90}>
+            J’accompagne les entreprises, les organismes de formation et les
+            établissements d’enseignement dans le développement des compétences
+            managériales, professionnelles et pédagogiques — des formations
+            ancrées dans les réalités du terrain, utiles et directement
+            mobilisables.
+          </Reveal>
 
-            <p className="hero-sub">
-              Management, hôtellerie, formation de formateurs, soft skills et intelligence
-              artificielle : des formations ancrées dans les réalités du terrain, pensées pour
-              être utiles et directement mobilisables.
-            </p>
+          <Reveal className="hero-actions" delay={150}>
+            <a className="btn btn-solid" href="#contact">
+              Échanger sur votre projet <span className="arrow">→</span>
+            </a>
+            <a className="btn btn-ghost" href="#expertises">
+              Découvrir les expertises
+            </a>
+          </Reveal>
+        </div>
 
-            <div className="hero-identity">
-              <p className="hero-name">{FOUNDER}</p>
-              <p className="hero-role">{ROLE} · Fondateur de {BRAND}</p>
-            </div>
-
-            <ul className="hero-facts">
-              <li>
-                <strong>20+ ans</strong>
-                <span>D’expérience en management hôtelier</span>
-              </li>
-              <li>
-                <strong>Depuis 2018</strong>
-                <span>Formateur indépendant</span>
-              </li>
-              <li>
-                <strong>{BASE}</strong>
-                <span>Interventions dans toute la France</span>
-              </li>
-            </ul>
-
-            <div className="hero-actions">
-              <a className="btn btn-solid" href="#contact">Échanger sur votre projet de formation</a>
-              <a className="btn btn-line" href="#expertises">Découvrir les domaines d’expertise</a>
-            </div>
-
-            <p className="hero-note">
-              Vous êtes un organisme de formation ? Je peux également intervenir en
-              sous-traitance et en marque blanche, selon les besoins de votre structure.
-            </p>
-          </div>
-
-          <figure className="hero-media">
+        <Reveal className="hero-side" delay={120}>
+          <figure className="hero-portrait">
             <img
               src="/assets/images/hero-formation-atelier.webp"
               alt="Formateur animant un atelier de formation pour des professionnels dans une salle chaleureuse et lumineuse"
@@ -78,35 +76,35 @@ export default function Hero() {
               fetchPriority="high"
               decoding="async"
             />
+            <figcaption className="hero-chip">
+              <b>{FOUNDER}</b>
+              <span>{ROLE} · Fondateur de {BRAND}</span>
+            </figcaption>
           </figure>
-        </div>
-      </section>
-
-      <section className="trust" aria-label="L’expérience en quelques repères">
-        <div className="container">
-          <Reveal as="h2" className="trust-title">
-            Une expérience construite sur le terrain et enrichie par la transmission.
-          </Reveal>
-          <div className="trust-grid">
-            {STATS.map((s, i) => (
-              <Reveal key={i} className="trust-item" delay={i * 75}>
-                {s.count !== undefined ? (
-                  <p className="trust-value">
-                    <CountUp end={s.count} suffix={s.suffix} />
-                    {s.unit ? <span className="trust-unit">{s.unit}</span> : null}
-                  </p>
-                ) : (
-                  <p className="trust-value">{s.value}</p>
-                )}
-                <p className="trust-label">{s.label}</p>
-              </Reveal>
-            ))}
+          <div className="hero-float" aria-hidden="true">
+            <b>5 domaines</b>
+            <span>Management · Hôtellerie ·<br />Formateurs · Soft skills · IA</span>
           </div>
-          <Reveal as="p" className="section-note">
-            Des repères issus de mon parcours professionnel et de mon activité de formation.
-          </Reveal>
-        </div>
-      </section>
-    </>
+        </Reveal>
+      </div>
+
+      <div className="container">
+        <Reveal className="hero-foot" delay={200}>
+          <ul className="hero-facts">
+            {FACTS.map((f) => (
+              <li key={f.strong}>
+                <strong>{f.strong}</strong>
+                <span>{f.span}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="hero-note">
+            Management, hôtellerie, formation de formateurs, soft skills et
+            intelligence artificielle : des formations pensées pour être
+            mobilisées dès le retour au poste.
+          </p>
+        </Reveal>
+      </div>
+    </section>
   );
 }

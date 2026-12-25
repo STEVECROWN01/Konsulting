@@ -2,6 +2,8 @@ import Head from 'next/head';
 import { BRAND, FOUNDER, ROLE, BASE } from '../lib/brand';
 import Header from '../components/header';
 import Hero from '../components/hero';
+import Collage from '../components/collage';
+import Dashboard from '../components/dashboard';
 import Conviction from '../components/conviction';
 import Expertises from '../components/expertises';
 import Publics from '../components/publics';
@@ -54,6 +56,8 @@ export default function Home() {
 
       <main id="contenu">
         <Hero />
+        <Collage />
+        <Dashboard />
         <Conviction />
         <Expertises />
         <Publics />

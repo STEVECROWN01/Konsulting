@@ -31,10 +31,13 @@ const FAQ = [
 export default function FaqCta() {
   return (
     <>
-      <section className="section faq" id="faq">
+      <section className="faq" id="faq" aria-label="Questions fréquentes">
         <div className="container">
           <div className="section-head">
-            <Reveal as="h2" className="title">Les questions essentielles.</Reveal>
+            <Reveal as="p" className="kicker">Questions fréquentes</Reveal>
+            <Reveal as="h2" className="h-lg">
+              Les questions essentielles<span className="accent-dot">.</span>
+            </Reveal>
           </div>
 
           <Reveal as="div" className="faq-list">
@@ -48,34 +51,34 @@ export default function FaqCta() {
         </div>
       </section>
 
-      <section className="section section-dark cta-final" id="contact">
+      <section className="cta frame" id="contact" aria-label="Contact">
         <div className="container">
           <Reveal as="h2" className="cta-title">
-            Et si nous faisions progresser vos compétences ensemble ?
+            Et si nous faisions progresser vos compétences ensemble&nbsp;?
           </Reveal>
           <Reveal as="p" className="cta-lead" delay={70}>
-            Vous avez un projet de formation, un besoin d’intervention ou une recherche de
-            partenaire pédagogique ?
+            Vous avez un projet de formation, un besoin d’intervention ou une
+            recherche de partenaire pédagogique ?
           </Reveal>
           <Reveal as="p" className="cta-lead" delay={110}>
-            Que vous représentiez une entreprise, un organisme de formation ou un
-            établissement d’enseignement, je vous propose d’échanger sur votre contexte et
-            vos objectifs.
+            Que vous représentiez une entreprise, un organisme de formation ou
+            un établissement d’enseignement, je vous propose d’échanger sur
+            votre contexte et vos objectifs.
           </Reveal>
           <Reveal as="p" className="cta-strong" delay={150}>
             Parlons de votre besoin. Construisons une réponse adaptée.
           </Reveal>
           <Reveal className="cta-actions" delay={190}>
             <a className="btn btn-solid" href={`mailto:${EMAIL}?subject=${encodeURIComponent(`Demande de rendez-vous — ${BRAND}`)}`}>
-              Prendre rendez-vous
+              Prendre rendez-vous <span className="arrow">→</span>
             </a>
-            <a className="btn btn-glass" href={`mailto:${EMAIL}?subject=${encodeURIComponent(`Projet de formation — ${BRAND}`)}`}>
+            <a className="btn btn-ghost" href={`mailto:${EMAIL}?subject=${encodeURIComponent(`Projet de formation — ${BRAND}`)}`}>
               Présenter mon projet par e-mail
             </a>
           </Reveal>
           <Reveal as="p" className="cta-note" delay={230}>
-            Un premier échange pour comprendre votre besoin et envisager les possibilités de
-            collaboration.
+            Un premier échange pour comprendre votre besoin et envisager les
+            possibilités de collaboration.
           </Reveal>
         </div>
       </section>

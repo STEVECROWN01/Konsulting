@@ -40,11 +40,14 @@ const PUBLICS = [
 
 export default function Publics() {
   return (
-    <section className="section publics" id="publics">
+    <section className="publics section-pad" id="publics" aria-label="Publics accompagnés">
       <div className="container">
         <div className="section-head">
-          <Reveal as="h2" className="title">
-            Votre métier, votre organisation, vos enjeux. Une réponse adaptée.
+          <Reveal as="p" className="kicker">Publics accompagnés</Reveal>
+          <Reveal as="h2" className="h-lg">
+            Votre métier, votre organisation, vos enjeux.
+            <br />
+            <span className="dim">Une réponse adaptée.</span>
           </Reveal>
         </div>
 
