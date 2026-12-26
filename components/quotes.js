@@ -6,7 +6,7 @@ import Reveal from './reveal';
  * de ceux qui les ont écrites, les noms affichés sont volontairement
  * remplacés par des noms fictifs.
  */
-const QUOTES = [
+export const QUOTES = [
   {
     initials: 'PL',
     name: 'Patrick Lambert',

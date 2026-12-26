@@ -111,12 +111,16 @@ export default function Header() {
             ))}
             {/* CTA du menu mobile — remplace le bouton de la pilule ≤1080px */}
             <li className="nav-cta-item">
-              <a href="#contact" className="nav-cta">Échanger sur votre projet</a>
+              <a href="#contact" className="nav-cta">Réserver un appel gratuit</a>
             </li>
           </ul>
         </nav>
 
-        <a href="#contact" className="btn btn-solid btn-nav">Échanger sur votre projet</a>
+        {/* CTA de la pilule — pilule blanche + flèche, comme « Get started → »
+            du template. */}
+        <a href="#contact" className="btn btn-solid btn-nav">
+          Réserver un appel gratuit <span className="arrow">→</span>
+        </a>
 
         <button
           type="button"

@@ -3,6 +3,7 @@ import Reveal from './reveal';
 import Marquee from './marquee';
 import StarBurst from './star-burst';
 import { useSceneProgress, mapRange } from './scene';
+import { QUOTES } from './quotes';
 import { BRAND, FOUNDER, ROLE, BASE } from '../lib/brand';
 
 /**
@@ -206,8 +207,18 @@ export default function Hero() {
           >
             <div className="container hero-grid">
               <div className="hero-copy">
-                <Reveal as="p" className="hero-eyebrow">
-                  {BRAND} · Formation &amp; accompagnement professionnel
+                {/* Barre de confiance du template : avatars empilés +
+                    nombre EXACT de recommandations publiées sur le site
+                    (les quatre témoignages de la section Témoignages). */}
+                <Reveal as="div" className="hero-trust">
+                  <span className="trust-faces" aria-hidden="true">
+                    {QUOTES.map((q) => (
+                      <span className="trust-face" key={q.initials}>{q.initials}</span>
+                    ))}
+                  </span>
+                  <span className="trust-text">
+                    Recommandé par <b>{QUOTES.length} professionnels</b>
+                  </span>
                 </Reveal>
 
                 <h1 className="hero-title">
@@ -231,9 +242,9 @@ export default function Hero() {
                 </Reveal>
 
                 <Reveal className="hero-actions" delay={300}>
-                  <a className="btn btn-ghost" href="#expertises">Découvrir les expertises</a>
+                  <a className="btn btn-ghost" href="#expertises">Voir les expertises</a>
                   <a className="btn btn-solid" href="#contact">
-                    Échanger sur votre projet <span className="arrow">→</span>
+                    Réserver un appel gratuit <span className="arrow">→</span>
                   </a>
                 </Reveal>
               </div>
@@ -253,6 +264,12 @@ export default function Hero() {
                     <span>{ROLE}, fondateur de {BRAND}</span>
                   </figcaption>
                 </figure>
+                {/* Badge épinglé au-dessus du portrait (supérieur droit) :
+                    numérotation 01…05 du template. */}
+                <div className="hero-float" aria-hidden="true">
+                  <b>05 domaines</b>
+                  <span>Management · Hôtellerie ·<br />Formateurs · Soft skills · IA</span>
+                </div>
               </Reveal>
             </div>
 
@@ -371,7 +388,7 @@ export default function Hero() {
               Faire grandir les professionnels<span className="accent-dot">.</span>
             </p>
             <a className="btn btn-solid" href="#contact" tabIndex={eIn > 0.6 ? 0 : -1}>
-              Échanger sur votre projet <span className="arrow">→</span>
+              Réserver un appel gratuit <span className="arrow">→</span>
             </a>
           </div>
         </div>

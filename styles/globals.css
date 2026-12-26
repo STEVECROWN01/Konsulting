@@ -681,11 +681,10 @@
   .hero-chip span { font-size: clamp(8px, 2.45vw, 9.5px); letter-spacing: 0; }
   .js .hero-content .container { padding-left: 14px; padding-right: 14px; }
 }
-/* Téléphones courts (≤700px de haut) : avec le portrait élargi du
-   template, la composition ne tient plus dans un écran — le hero devient
-   statique, comme en mouvement réduit, et s'appuie sur le CTA final de
-   la scène suivi du pied de hero. */
-@media (max-width: 960px) and (max-height: 700px) and (orientation: portrait) {
+/* Téléphones et phablettes en portrait : le cadre épinglé ne peut pas tenir
+   dans 100vh (photo + titre + texte + boutons + pied) — la scène défile
+   naturellement, le contenu reste dans le flux. */
+@media (max-width: 960px) and (max-height: 820px) and (orientation: portrait) {
   .js .hero-scene { height: auto; }
   .js .hero-pin {
     position: relative;
@@ -1137,7 +1136,7 @@
   .hero-grid { grid-template-columns: 1fr; }
   .hero-portrait { width: min(60vw, 360px); }
 }
-@media (max-width: 960px) and (max-height: 820px) {
+@media (max-width: 960px) and (max-height: 820px) and (orientation: landscape) {
   .hero-grid { grid-template-columns: 1.05fr .95fr; align-items: start; gap: 20px; }
   .hero-portrait { width: min(100%, 320px); }
   .hero-title { font-size: clamp(26px, 4vw, 40px); }
@@ -1155,7 +1154,7 @@
 
 /* ── R. Paysage : le portrait est contraint par la HAUTEUR (52 vh), et
    les desktops bas (< 700 px) resserrent le grand vide et la note. */
-@media (max-width: 960px) and (max-height: 820px) {
+@media (max-width: 960px) and (max-height: 820px) and (orientation: landscape) {
   .hero-portrait { width: auto; height: min(52vh, 427px); }
 }
 @media (min-width: 961px) and (max-height: 700px) {
@@ -1187,3 +1186,120 @@
 
 /* ── T. Légende photo : retour à la ligne autorisée (plus de nowrap). */
 .hero-chip b, .hero-chip span { white-space: normal; }
+
+/* ═════════════════════════════════════════════════════════════════════
+   FIDÉLITÉ TEMPLATE — HERO, CTA & HEADER (retour utilisateur)
+
+   Conventions mesurées sur le template Varrow :
+   1. L'orange est la lueur AMBIANTE du fond, jamais une couleur de
+      bouton. Bouton principal = pilule BLANCHE à texte sombre sur les
+      fonds sombres (« Book a free call », « Get started → », « View
+      project ») ; pilule SOMBRE à texte blanc sur les fonds clairs.
+   2. Barre de confiance du hero : avatars chevauchés (bordure crème)
+      + texte gris ~11px « Trusted by … », le tout dans une pilule
+      discrète. Le nombre affiché est le nombre EXACT de recommandations
+      publiées sur le site (section Témoignages).
+   3. Numérotation du template : 01, 02 … 05 (zéro initial).
+   4. Chip du portrait : UNE ligne — nom à gauche, rôle à droite.
+   ═════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Boutons — pilules du template, plus d'orange ─────────────────── */
+.btn-solid{background:#fff;color:#16110d;border-color:#e7e1d8}
+.btn-solid:hover{background:#f4efe8;color:#16110d;box-shadow:0 12px 34px -16px rgba(255,255,255,.5)}
+.btn-solid .arrow{color:inherit}
+.btn-accent{background:#fff;color:#16110d}
+.btn-accent:hover{background:#f4efe8;color:#16110d}
+/* Sections claires : pilule sombre à texte blanc (convention template) */
+.section-pad .btn-solid,.white-label .btn-solid{background:#16110d;color:#fff;border-color:#16110d}
+.section-pad .btn-solid:hover,.white-label .btn-solid:hover{background:#2c251e;color:#fff;box-shadow:0 12px 34px -16px rgba(22,17,13,.55)}
+.section-pad .btn-solid .arrow,.white-label .btn-solid .arrow{color:#fff}
+/* CTA du menu mobile : pilule blanche */
+.nav-cta{background:#fff;color:#16110d;font-weight:550}
+.nav-cta:hover{background:#f4efe8;color:#16110d}
+.nav-list a.nav-cta,.nav-list a.nav-cta:hover{color:#16110d}
+/* Pilule « Explorer » sur la scène claire : pilule sombre, texte blanc */
+.hero-pill{background:#16110d;color:#fff;box-shadow:0 18px 44px -18px rgba(22,17,13,.55)}
+.hero-pill:hover{background:#2c251e}
+
+/* ── 2. Barre de confiance du hero (« Trusted by » du template) ─────── */
+.hero-trust{display:inline-flex;align-items:center;gap:11px;margin:0 0 22px;padding:5px 16px 5px 6px;border:1px solid rgba(255,255,255,.15);border-radius:999px;background:rgba(255,255,255,.06);max-width:100%}
+.hero-trust .trust-faces{display:flex;padding-left:2px}
+.hero-trust .trust-face{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;border:2px solid #f6f1ea;font-size:9px;font-weight:650;letter-spacing:.02em;color:#fff}
+.hero-trust .trust-face + .trust-face{margin-left:-10px}
+.hero-trust .trust-face:nth-child(4n+1){background:#8a5a3b}
+.hero-trust .trust-face:nth-child(4n+2){background:#5e6b52}
+.hero-trust .trust-face:nth-child(4n+3){background:#6e5a72}
+.hero-trust .trust-face:nth-child(4n+4){background:#4f5d68}
+.hero-trust .trust-text{font-size:11.5px;color:#c9c2ba;letter-spacing:.01em;white-space:nowrap}
+.hero-trust .trust-text b{color:#fff;font-weight:650}
+@media (max-width:768px){
+  .hero-trust{gap:9px;margin-bottom:16px;padding:4px 13px 4px 5px}
+  .hero-trust .trust-face{width:22px;height:22px;font-size:8px}
+  .hero-trust .trust-face + .trust-face{margin-left:-8px}
+  .hero-trust .trust-text{font-size:10px}
+}
+
+/* ── 3. Espace du haut du hero : voir bloc 6 ci-dessous (réglage final
+   mesuré — le contenu démarre sous la pilule du header compacte). ────── */
+
+/* ── 4. Badge « 05 domaines » épinglé au-dessus du portrait ───────────── */
+/* top = alignement du portrait sur le titre (70px, cf. bloc 6) moins les
+   14px de survol du badge : le badge plane au-dessus du coin supérieur
+   droit de l'image, hors de la bande du header flottant. */
+.hero-float{display:block;position:absolute;top:56px;right:-8px;z-index:3;padding:10px 16px;border-radius:14px;background:rgba(16,11,8,.8);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:float-soft 5s ease-in-out infinite}
+.hero-float b{display:block;font-size:16px;font-weight:600;color:var(--accent-ember);letter-spacing:-.01em;line-height:1.25}
+.hero-float span{display:block;font-size:10.5px;color:#b5aca6;line-height:1.45}
+@media (max-width:1080px){.hero-float{right:0}}
+@media (max-width:768px){.hero-float{display:none}}
+
+/* ── 5. Chip du portrait : UNE ligne, nom à gauche, rôle à droite ────── */
+.hero-chip{left:0;right:0;bottom:0;flex-direction:row;align-items:center;justify-content:space-between;gap:14px;padding:13px 18px;border-radius:0;border:0;background:linear-gradient(0deg,rgba(10,7,5,.66),rgba(10,7,5,.28) 66%,rgba(10,7,5,0))}
+.hero-chip b{font-size:13.5px;color:#fff;white-space:nowrap}
+.hero-chip span{font-size:11px;color:rgba(255,255,255,.72);text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:480px){
+  .hero-chip{padding:11px 12px;gap:10px}
+  .hero-chip b{font-size:12px}
+  .hero-chip span{font-size:9.5px}
+}
+@media (max-width:400px){
+  .hero-chip span{font-size:8.75px}
+}
+
+/* ── 6. Géométrie finale du haut du hero (mesurée au pixel près) ─────────
+   La pilule du header du template est COMPACTE (~40px) et le contenu du
+   hero démarre juste dessous. Rappel des contraintes mesurées :
+   - pilule : y 14..~63 après compactage → le contenu doit démarrer à
+     partir de ~73px pour rester lisible dessous (nom d'écran ≥769px) ;
+   - le portrait est top-aligné sur le TITRE (convention template), ce qui
+     dégage le badge « 05 domaines » de la bande du header ;
+   - la chip du portrait tient sur une ligne dès 1081px ; en dessous, le
+     rôle est raccourci proprement (ellipse) car l'image est trop étroite
+     pour 54 caractères + le nom. */
+@media (min-width:769px){
+  .header-pill{padding:7px 10px 7px 16px;gap:20px}
+  .nav-list a{padding:6px 13px}
+  .btn-nav{padding:9px 16px;font-size:13px}
+  .js .hero-content{padding-top:68px}
+  .hero-copy{padding-top:14px}
+  .hero-side{padding-top:70px}
+}
+.hero-chip{padding:12px 14px;gap:12px}
+.hero-chip b{font-size:13px}
+.hero-chip span{font-size:10px;letter-spacing:0}
+@media (min-width:1081px){
+  .hero-chip b{font-size:13px}
+  .hero-chip span{font-size:10px;letter-spacing:0}
+}
+
+/* ── 7. Téléphones & phablettes portrait (≤960px × ≤820px) : héros fluide ──
+   Le cadre épinglé du template ne peut pas contenir photo + titre + texte
+   + boutons + pied dans 100vh sur ces écrans : la scène défile donc
+   naturellement (règle d'origine, ressuscitée car la règle de pin sticky
+   de la refonte la surchargeait dans la cascade). */
+@media (max-width:960px) and (max-height:820px) and (orientation:portrait){
+  .js .hero-scene{height:auto}
+  .js .hero-pin{position:relative;height:auto;min-height:0;padding:0;overflow:visible;display:block}
+  .js .hero-card{position:relative;inset:auto;min-height:0;padding:70px 0 24px}
+  .js .hero-content{position:relative;inset:auto;padding:0 16px;opacity:1!important;transform:none!important;filter:none!important}
+  .js .hero-ticker,.js .hero-ring-wrap,.js .hero-star,.js .hero-final{display:none!important}
+}
