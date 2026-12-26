@@ -780,3 +780,410 @@
 @media (max-width: 560px) {
   .tl-time { font-size: 9.5px; letter-spacing: 0.08em; }
 }
+
+/* ════════════════════════════════════════════════════════════════════════
+   COUCHE FIDÉLITÉ TEMPLATE — mesures prises EN DIRECT sur la preview
+   live du template Varrow (jiro.build), décembre 2026.
+
+   Corrections appliquées :
+   — fond du hero : radial-gradient(70% 90% at 75% 100%, #ff7a45 0%,
+     #ff4f10 22%, #7a2408 52%, #140603 80%, #000) + booster colonne
+     droite radial-gradient(90% 70% at 80% 100%, …) — mesuré au pixel ;
+   — ouverture : titre top-aligné (2 lignes, l.1 blanche / l.2 grise
+     45 %), grand vide ~176 px avant le paragraphe étroit (440 px),
+     boutons fantôme puis plein, portrait 3:4 top-aligné avec le
+     titre, badge légende en bandeau DANS la photo, barre de
+     confiance en bas de la carte ;
+   — titres : entrée lettre à lettre (l.1 depuis (-40, 60), l.2
+     depuis (+50, 70), blur 10 px, cascade 38 ms) — conventions
+     relevées dans le DOM du template ;
+   — scène : basculement 3D de la carte, phase anneau sur plan clair
+     #FAFAFA (texte géant sombre), pilule « Explorer » épinglée en
+     bas, étoile BLANCHE qui GRANDIT à travers l'écran ;
+   — titres de sections : révélation mot à mot (opacité 0.08 + blur,
+     entrée 750 ms, sortie 320 ms) ;
+   — organisation : sections sombres pleine largeur bord à bord —
+     seule la carte hero garde ses marges, comme le template.
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ── A. Fond de carte hero : dégradés exacts du template ────────────── */
+.hero-frame { background: transparent; }
+.hero-frame:before { content: none; }
+.hero-pin, .js .hero-pin { background: #050302; }
+.hero-card-bg {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(90% 70% at 80% 100%, #ff7a45 0%, #ff4f10 24%, #7a2408 55%, #140603 82%, #050302 100%),
+    radial-gradient(70% 90% at 75% 100%, #ff7a45 0%, #ff4f10 22%, #7a2408 52%, #140603 80%, #000 100%);
+}
+.hero-card-bg:after {
+  content: ""; position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(255,255,255,.6) 1px, rgba(0,0,0,0) 1.4px);
+  background-size: 14px 14px;
+  opacity: .3;
+  mask-image: radial-gradient(62% 55% at 86% 8%, #000 0%, transparent 74%);
+  -webkit-mask-image: radial-gradient(62% 55% at 86% 8%, #000 0%, transparent 74%);
+}
+
+/* ── B. Ouverture : disposition mesurée du template ─────────────────── */
+.hero-content { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; }
+.js .hero-content {
+  position: absolute; inset: 0;
+  padding: clamp(52px, 8.5vh, 88px) clamp(18px, 3vw, 44px) 24px;
+  justify-content: flex-start;
+  z-index: 2;
+  will-change: opacity;
+}
+.js .hero-content .hero-grid { align-items: start; flex: 0 0 auto; }
+.hero-grid { align-items: start; }
+
+/* L'eyebrow n'existe pas dans le hero desktop du template (mobile oui). */
+@media (min-width: 769px) { .hero-eyebrow { display: none; } }
+
+.hero-title {
+  margin: 0;
+  font-size: clamp(40px, 5vw, 68px);
+  font-weight: 550;
+  letter-spacing: -.03em;
+  line-height: 1.03;
+  color: #fff;
+}
+.hero-line { color: rgba(255, 255, 255, 0.45); }
+.rot-slot { position: relative; display: inline-block; vertical-align: bottom; white-space: nowrap; }
+.rot-ghost { visibility: hidden; }
+.rot-live { position: absolute; inset: 0; white-space: nowrap; color: inherit; animation: rot-in .7s var(--ease) both; }
+
+/* Grand vide mesuré entre le titre et le paragraphe (~176 px à 1440). */
+.hero-lead {
+  margin: clamp(56px, 12.5vh, 176px) 0 0;
+  max-width: min(100%, 440px);
+  font-size: clamp(15px, 1.25vw, 17px);
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.8);
+}
+.hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
+
+/* Portrait : top-aligné, ratio 3:4, badge DANS la photo (bandeau bas). */
+.hero-side { display: flex; align-items: flex-start; justify-content: flex-end; padding-top: 0; }
+.hero-portrait {
+  position: relative;
+  width: min(100%, 396px);
+  aspect-ratio: 3 / 4;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.65);
+  margin: 0;
+}
+.hero-portrait img { width: 100%; height: 100%; object-fit: cover; }
+.hero-portrait:after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(0deg, rgba(8, 5, 3, 0.5) 0%, rgba(8, 5, 3, 0) 30%);
+  pointer-events: none;
+}
+.hero-chip {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 18px;
+  padding: 14px 18px;
+  background: linear-gradient(0deg, rgba(8, 5, 3, 0.86) 0%, rgba(8, 5, 3, 0.55) 62%, rgba(8, 5, 3, 0) 100%);
+  border: none; border-radius: 0;
+  max-width: none;
+}
+.hero-chip b { font-size: 14px; font-weight: 600; color: #fff; white-space: nowrap; }
+.hero-chip span { font-size: 12px; color: rgba(255, 255, 255, 0.68); text-align: right; line-height: 1.35; }
+.hero-float { display: none; }
+
+/* Barre de confiance : en bas de la carte, séparée par un filet. */
+.hero-foot-wrap { margin-top: auto; }
+.hero-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 18px 0 24px;
+  margin: 0;
+}
+.hero-facts { display: flex; align-items: center; flex-wrap: wrap; gap: clamp(18px, 3vw, 40px); list-style: none; margin: 0; padding: 0; }
+.hero-facts li { display: flex; align-items: baseline; gap: 8px; }
+.hero-facts strong { font-size: 13.5px; font-weight: 600; color: #fff; letter-spacing: -0.01em; }
+.hero-facts span, .hero-note { font-size: 13px; color: rgba(255, 255, 255, 0.62); }
+.hero-note { margin: 0; max-width: 36ch; line-height: 1.5; text-align: right; }
+
+/* ── C. Lettres : entrée mesurée (2 directions, blur, cascade) ─────── */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.ltr {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(var(--dx, -40px), var(--dy, 60px), 0);
+  filter: blur(10px);
+  animation: ltr-in 0.75s var(--ease) both;
+  will-change: opacity, transform, filter;
+}
+@keyframes ltr-in { to { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); } }
+
+/* ── D. Scène : plan clair, bandeau sombre, pilule, étoile ──────────── */
+.js .hero-scene { height: 420vh; }
+/* Le plan clair est TRANSPARENT : le bandeau et l'anneau vivent
+   directement sur la page claire — aucun voile blanc pendant
+   l'explosion de la carte. La nuit, elle, est opaque et pleine
+   largeur (bord à bord comme les sections noires du template). */
+.hero-light-stage { position: absolute; inset: 0; z-index: 3; background: none; display: none; pointer-events: none; }
+.js .hero-light-stage { display: block; }
+.hero-night { left: -14px; right: -14px; }
+
+.hero-ticker { position: absolute; left: 0; right: 0; top: 31%; z-index: 1; will-change: opacity, transform, filter; }
+.marquee-item { font-size: clamp(48px, 8.4vw, 150px); }
+.marquee-strong { color: #16110d; }
+.marquee-soft { color: rgba(22, 17, 13, 0.48); }
+
+.hero-ring-wrap { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; perspective: 1800px; pointer-events: none; will-change: opacity; }
+.hero-ring { width: 300px; height: 385px; margin-top: 4vh; }
+
+.hero-pill {
+  position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%);
+  z-index: 3;
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 26px; border-radius: 999px;
+  background: var(--accent); color: #fff;
+  font-size: 15px; font-weight: 600; letter-spacing: -0.005em;
+  box-shadow: 0 18px 44px -18px rgba(255, 90, 31, 0.75);
+  white-space: nowrap;
+}
+.hero-pill .arrow { transition: transform 0.3s var(--ease); }
+.hero-pill:hover .arrow, .hero-pill:focus-visible .arrow { transform: translateX(3px); }
+
+.hero-star { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; pointer-events: none; margin-top: 0; }
+.hero-final { z-index: 6; }
+
+/* ── E. Titres de sections : révélation mot à mot du template ──────── */
+.js .reveal.wsplit { transform: none; filter: none; }
+.js .reveal.wsplit .w {
+  display: inline-block;
+  opacity: 0.08;
+  filter: blur(10px);
+  transition: opacity 0.32s var(--ease), filter 0.32s var(--ease);
+  will-change: opacity, filter;
+}
+.js .reveal.wsplit.is-visible .w {
+  opacity: 1;
+  filter: blur(0);
+  transition: opacity 0.75s var(--ease), filter 0.75s var(--ease);
+  transition-delay: var(--wd, 0ms);
+}
+
+/* ── F. Organisation : sections sombres pleine largeur ─────────────── */
+.frame--bleed { margin: 0 !important; border-radius: 0 !important; }
+
+/* ── G. Respiration : la zone claire du collage respire davantage ──── */
+.collage { padding: 150px 0 170px; }
+.collage-inner { height: 560px; }
+
+/* ── H. Réponses mobiles de la scène et de l'ouverture ─────────────── */
+@media (max-width: 960px) {
+  .js .hero-scene { height: 300vh; }
+  .hero-ring { width: 230px; height: 296px; margin-top: 2vh; --rz: 300px; }
+  .ring-name { font-size: 15px; }
+  .marquee-item { font-size: clamp(40px, 10vw, 96px); }
+  .hero-ticker { top: 29%; }
+  .hero-title { font-size: clamp(38px, 8.2vw, 56px); }
+  .hero-lead { margin-top: clamp(44px, 8vh, 96px); }
+  .hero-pill { bottom: 30px; padding: 12px 22px; font-size: 14px; }
+  .hero-final-title { font-size: clamp(30px, 8vw, 44px); }
+}
+@media (max-width: 560px) {
+  .js .hero-scene { height: 260vh; }
+  .hero-ring { --rz: 250px; }
+  .ring-body { padding: 12px 14px 14px; }
+  .ring-meta { display: none; }
+  .hero-title { font-size: clamp(33px, 10.4vw, 44px); }
+  .hero-chip { flex-direction: column; align-items: flex-start; gap: 3px; padding: 12px 14px; }
+  .hero-chip span { text-align: left; font-size: 11px; }
+  .hero-note { display: none; }
+  .hero-facts { gap: 14px; }
+  .hero-facts strong { font-size: 12.5px; }
+  .hero-facts span { font-size: 11.5px; }
+  .hero-pill { bottom: 24px; font-size: 13.5px; padding: 11px 20px; }
+  .collage { padding: 110px 0 130px; }
+  .collage-inner { height: 470px; }
+}
+
+/* ── I. Mouvement réduit : tout reste posé ─────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .ltr { animation: none; opacity: 1; transform: none; filter: none; }
+  .js .reveal.wsplit .w { opacity: 1; filter: none; transition: none; }
+}
+
+/* ── J. Footer et run noir final : pleine largeur jusqu'au bas ────────
+   Mesuré sur le template : le footer est une bande sombre bord à bord
+   qui va jusqu'au bord inférieur de la page — pas une carte à marges. */
+.site-footer { margin: 0 !important; border-radius: 0 !important; }
+/* La chaîne sombre resultats → conviction → expertises est continue,
+   comme le run noir dashboard + four layers du template. */
+.layers { background: radial-gradient(52% 60% at 30% 55%, rgba(255, 110, 40, 0.16) 0, rgba(14, 10, 7, 0) 70%), var(--dark); }
+
+/* ── K. Restructuration du pin : la CARTE bascule, pas le cadre ───────
+   Le pin (sticky) ne clippe plus rien : c'est .hero-card qui porte les
+   coins arrondis, le fond et le contenu — ELLE pivote en 3D comme la
+   carte du template, pendant que le plan clair la recouvre. Le plan
+   .hero-night est le fond noir de la phase étoile et de l'état final. */
+.hero-pin, .js .hero-pin { background: none; padding: 0; min-height: 0; border-radius: 0; overflow: visible; }
+.js .hero-pin { position: sticky; top: 0; height: 100vh; display: block; }
+.hero-card {
+  position: relative;
+  border-radius: var(--radius-frame);
+  overflow: hidden;
+  background: #050302;
+  color: #fff;
+  min-height: calc(100vh - 88px);
+  padding: clamp(52px, 8.5vh, 88px) clamp(18px, 3vw, 44px) 24px;
+  display: flex;
+  flex-direction: column;
+}
+.js .hero-card {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  padding: 0;
+  z-index: 1;
+  will-change: transform, opacity;
+}
+.hero-night { position: absolute; inset: 0; z-index: 4; background: #050302; pointer-events: none; }
+.hero-light-stage { z-index: 3; }
+
+/* Bandeau géant un peu plus haut : moins de vide sous la nav (template). */
+.hero-ticker { top: 24%; }
+@media (max-width: 960px) { .hero-ticker { top: 25%; } }
+
+/* ── L. Garde-fous mobile : légende du collage et étoile ────────────── */
+/* L'étoile qui grandit à travers l'écran ne doit pas étendre le
+   document : elle est rognée aux bords de la scène (c'est le but). */
+.hero-star { overflow: hidden; }
+/* La légende du collage peut se replier sur deux lignes sur petit écran. */
+@media (max-width: 560px) {
+  .collage-caption {
+    white-space: normal;
+    text-align: center;
+    max-width: calc(100vw - 64px);
+    font-size: 11.5px;
+    padding: 9px 16px;
+    border-radius: 18px;
+  }
+}
+
+/* ── M. Containment de la scène : rien ne dépasse du document ───────── */
+.hero-light-stage { overflow: hidden; }
+@media (max-width: 768px) {
+  .hero-night { left: -10px; right: -10px; }
+}
+
+/* ── N. Marges de la carte hero = 22 px, comme mesuré sur le template ──
+   Ces marges absorbent la projection 3D pendant le basculement : le
+   coin de la carte basculée ne quitte jamais l'écran. */
+@media (min-width: 769px) {
+  .hero-frame { margin-left: 22px; margin-right: 22px; }
+}
+
+/* ── O. La carte hero se termine exactement à la ligne de flottaison ────
+   Mesuré sur le template : 23 px de marge haute + ~873 px de carte =
+   896 px de viewport — le bas de la carte (barre de confiance) est
+   ENTIER visible dès le premier écran. Chez nous, la marge haute de
+   74 px rejetait 74 px de carte sous le pli. En mode JS (scène), la
+   marge haute passe à 0 : la pill du header flotte sur le haut de la
+   carte, comme la nav du template, et la barre de confiance respire
+   au premier écran. Sans JS, la marge de 74 px reste (carte statique
+   sous le header fixe). */
+@media (min-width: 769px) {
+  .js .hero-frame { margin-top: 0; }
+}
+@media (max-width: 768px) {
+  .js .hero-frame { margin-top: 0; }
+}
+
+/* ── P. Ouverture compacte mobile/tablette : tout tient au premier écran
+   La barre de confiance doit être visible dès l'ouverture, comme sur
+   le template — le contenu empilé est donc resserré et le portrait
+   recentré à une taille mesurée (le template mobile n'affiche même
+   pas de portrait au premier écran : nous, si, mais compact). */
+@media (max-width: 960px) {
+  .js .hero-content { padding: 18px 18px 16px; }
+  .hero-content { padding: 18px 18px 16px; }
+  .hero-eyebrow { margin: 0 0 12px; font-size: 10px; padding: 6px 11px; }
+  .hero-title { font-size: clamp(30px, 7.4vw, 44px); }
+  .hero-lead { margin-top: 14px; font-size: 13.5px; line-height: 1.55; }
+  .hero-actions { margin-top: 14px; gap: 9px; }
+  .hero-actions .btn { padding: 10px 15px; font-size: 12.5px; }
+  .hero-side { justify-content: center; margin-top: 14px; }
+  .hero-portrait { width: min(66vw, 400px); }
+  .hero-foot { padding: 12px 0 16px; gap: 12px; }
+}
+@media (max-width: 560px) {
+  .hero-title { font-size: clamp(28px, 8.8vw, 34px); }
+  .hero-portrait { width: min(62vw, 250px); border-radius: 14px; }
+  .hero-chip b { font-size: 12.5px; }
+  .hero-chip span { font-size: 10.5px; }
+  .hero-facts { gap: 12px; }
+  .hero-facts strong { font-size: 11.5px; }
+  .hero-facts span { font-size: 10.5px; }
+}
+
+/* ── Q. Ouverture : trois régimes pour que la barre de confiance tienne
+   1) Desktop (≥961) : disposition mesurée du template, OK.
+   2) Tablette portrait (≤960, écran haut) : empilé compact.
+   3) Paysage (≤960 mais écran bas) : DEUX colonnes comme le desktop.
+   Téléphones : barre de confiance sur une ligne (les valeurs seules),
+   comme la barre de confiance compacte du template mobile. */
+@media (max-width: 960px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .hero-portrait { width: min(60vw, 360px); }
+}
+@media (max-width: 960px) and (max-height: 820px) {
+  .hero-grid { grid-template-columns: 1.05fr .95fr; align-items: start; gap: 20px; }
+  .hero-portrait { width: min(100%, 320px); }
+  .hero-title { font-size: clamp(26px, 4vw, 40px); }
+  .hero-lead { margin-top: 12px; }
+  .hero-side { margin-top: 0; justify-content: flex-end; }
+  .hero-facts { gap: 14px; }
+}
+@media (max-width: 560px) {
+  .hero-eyebrow { font-size: 9px; letter-spacing: .12em; }
+  .hero-portrait { width: min(60vw, 240px); }
+  .hero-lead { font-size: 13px; }
+  .hero-facts span { display: none; }
+  .hero-foot { padding: 10px 0 14px; }
+}
+
+/* ── R. Paysage : le portrait est contraint par la HAUTEUR (52 vh), et
+   les desktops bas (< 700 px) resserrent le grand vide et la note. */
+@media (max-width: 960px) and (max-height: 820px) {
+  .hero-portrait { width: auto; height: min(52vh, 427px); }
+}
+@media (min-width: 961px) and (max-height: 700px) {
+  .hero-lead { margin-top: clamp(40px, 9vh, 120px); font-size: 15px; }
+  .hero-note { max-width: 50ch; }
+}
+
+/* ── S. Écrans bas : la barre de confiance reste SUR UNE LIGNE et le
+   portrait est contraint par la hauteur — la composition mesurée du
+   template reste entière au premier écran, quelle que soit la fenêtre. */
+@media (min-width: 961px) and (max-height: 760px) {
+  .hero-lead { margin-top: clamp(40px, 8vh, 120px); font-size: 15px; }
+  .hero-portrait { width: auto; height: min(60vh, 528px); }
+  .hero-note { max-width: 44ch; }
+  .hero-facts { gap: 24px; }
+  .hero-facts span { display: none; }
+  .hero-foot { padding: 12px 0 16px; }
+}
+@media (max-height: 500px) {
+  .hero-note { display: none; }
+  .hero-facts span { display: none; }
+  .hero-actions .btn { padding: 9px 13px; font-size: 12px; }
+  .hero-lead { font-size: 12.5px; margin-top: 10px; }
+}
+@media (max-height: 500px) {
+  .js .hero-content { padding-top: 12px; padding-bottom: 10px; }
+  .hero-foot { padding: 8px 0 12px; }
+}
+
+/* ── T. Légende photo : retour à la ligne autorisée (plus de nowrap). */
+.hero-chip b, .hero-chip span { white-space: normal; }

@@ -10,12 +10,12 @@ import { BRAND, EMAIL } from '../lib/brand';
  */
 export default function Cta() {
   return (
-    <section className="cta frame" id="contact" aria-label="Contact">
+    <section className="cta frame frame--bleed" id="contact" aria-label="Contact">
       <div className="cta-star" aria-hidden="true">
         <StarBurst progress={1} size={420} glow={0.4} className="cta-star-svg" />
       </div>
       <div className="container">
-        <Reveal as="h2" className="cta-title">
+        <Reveal as="h2" className="cta-title" split="words">
           Et si nous faisions progresser vos compétences ensemble ?
         </Reveal>
         <Reveal as="p" className="cta-lead" delay={70}>

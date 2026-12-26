@@ -97,7 +97,7 @@ export default function Folio() {
   const prev = DOMAINs[(index - 1 + DOMAINs.length) % DOMAINs.length];
 
   return (
-    <section className="folio frame" id="expertises" aria-label="Domaines d’expertise">
+    <section className="folio frame frame--bleed" id="expertises" aria-label="Domaines d’expertise">
       <div className="container">
         <Reveal className="folio-head">
           <div>

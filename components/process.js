@@ -50,7 +50,7 @@ export default function Process() {
       <div className="container process-grid">
         <div className="process-copy">
           <Reveal as="p" className="kicker">Parcours</Reveal>
-          <Reveal as="h2" className="title">
+          <Reveal as="h2" className="title" split="words">
             Du management hôtelier à la formation professionnelle&nbsp;:{' '}
             <em>transmettre ce que l’expérience apprend.</em>
           </Reveal>

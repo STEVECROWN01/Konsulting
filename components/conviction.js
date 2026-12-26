@@ -16,7 +16,7 @@ export default function Conviction() {
         </Reveal>
 
         <div className="split-copy">
-          <Reveal as="h2" className="title">
+          <Reveal as="h2" className="title" split="words">
             Une formation n’a de valeur que lorsqu’elle fait évoluer les pratiques.
           </Reveal>
           <Reveal as="p" className="lead" delay={70}>

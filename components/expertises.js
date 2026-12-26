@@ -107,7 +107,7 @@ export default function Expertises() {
     <section className="section section-alt expertises" id="expertises">
       <div className="container">
         <div className="section-head">
-          <Reveal as="h2" className="title">
+          <Reveal as="h2" className="title" split="words">
             Des expertises complémentaires au service des compétences professionnelles.
           </Reveal>
           <Reveal as="p" className="lead" delay={80}>

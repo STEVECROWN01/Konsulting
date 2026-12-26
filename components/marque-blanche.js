@@ -12,7 +12,7 @@ export default function MarqueBlanche() {
     <section className="section-pad white-label" id="marque-blanche" aria-label="Marque blanche">
       <div className="container split split-reverse">
         <div className="split-copy">
-          <Reveal as="h2" className="title">Votre partenaire pédagogique, sous votre identité.</Reveal>
+          <Reveal as="h2" className="title" split="words">Votre partenaire pédagogique, sous votre identité.</Reveal>
           <Reveal as="p" className="lead" delay={70}>
             Vous êtes un organisme de formation et vous recherchez un formateur indépendant
             pour renforcer votre capacité d’intervention ?

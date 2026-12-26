@@ -39,7 +39,7 @@ export default function Apropos() {
             />
           </Reveal>
           <div className="split-copy">
-            <Reveal as="h2" className="title">
+            <Reveal as="h2" className="title" split="words">
               Du management hôtelier à la formation professionnelle : transmettre ce que
               l’expérience apprend.
             </Reveal>
@@ -90,7 +90,7 @@ export default function Apropos() {
       <section className="section section-alt references" id="references">
         <div className="container">
           <div className="section-head">
-            <Reveal as="h2" className="title">
+            <Reveal as="h2" className="title" split="words">
               Des expériences au contact du monde professionnel et de la formation.
             </Reveal>
             <Reveal as="p" className="lead" delay={80}>

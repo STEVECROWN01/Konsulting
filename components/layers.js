@@ -43,7 +43,7 @@ export default function Layers() {
 
         <div className="layers-copy">
           <Reveal as="p" className="kicker">Notre conviction</Reveal>
-          <Reveal as="h2" className="title">
+          <Reveal as="h2" className="title" split="words">
             Une formation n’a de valeur<br />
             que lorsqu’elle <em>fait évoluer les pratiques.</em>
           </Reveal>

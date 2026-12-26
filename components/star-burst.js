@@ -1,28 +1,45 @@
 /**
  * Étoile à quatre branches — motif signature du template Varrow.
  *
- * Sur le template, l'étoile orange (#FF5A1F) apparaît au cœur du hero
- * (carte « Varrow core »), avec une lueur chaude (drop-shadow) et un
- * grandissement piloté par la progression de scène : elle descend de
- * scale(3) vers scale(1) en s'illuminant. Le même motif est réutilisé
- * en filigrane dans la section contact.
+ * Mesuré en direct sur le template : pendant la phase étoile, une étoile
+ * BLANCHE à quatre branches apparaît au centre sur fond noir, GRANDIT
+ * jusqu'à déborder de l'écran (elle ne rétrécit pas), son halo orange
+ * culmine au milieu du passage puis elle traverse l'écran et disparaît.
  *
  * Props :
- * - `progress` (0→1) : scale interpolé de 3 → 1, opacité 0 → 1 ;
- * - `size` : côté en px (défaut 220) ;
- * - `glow` : intensité du halo (défaut 0.85).
+ * - `progress` (0→1) : 0 = petite étoile naissante, 1 = déborde de
+ *   l'écran (échelle ~4), halo orange maximal au cœur du passage ;
+ * - `size` : côté en px du viewBox rendu (défaut 210) ;
+ * - `grow` : mode grandissement mesuré (défaut) ; sans lui, l'ancien
+ *   mode descendant est conservé pour les filigranes statiques.
  */
 export default function StarBurst({
   progress = 1,
-  size = 220,
+  size = 210,
   glow = 0.85,
+  grow = false,
   className = '',
   ...rest
 }) {
   const p = Math.min(1, Math.max(0, progress));
-  const scale = 3 - 2 * p; // 3 → 1
-  const opacity = Math.min(1, p * 1.6);
-  const halo = glow * Math.min(1, Math.max(0, (p - 0.25) * 1.8));
+
+  let scale;
+  let opacity;
+  let halo;
+  if (grow) {
+    // Grandit de 0.5 à ~4.1 — déjà visible (petite) dès son arrivée :
+    // c'est elle qui porte la continuité du passage au noir, comme le
+    // template. L'arrivée/sortie est portée par le wrapper (opacité).
+    scale = 0.5 + 3.6 * p;
+    opacity = 1;
+    const bell = Math.sin(Math.PI * Math.min(1, Math.max(0, p)));
+    halo = glow * Math.pow(bell, 0.7);
+  } else {
+    // Mode hérité (filigranes) : descend de 3 → 1 en s'illuminant.
+    scale = 3 - 2 * p;
+    opacity = Math.min(1, p * 1.6);
+    halo = glow * Math.min(1, Math.max(0, (p - 0.25) * 1.8));
+  }
 
   return (
     <svg
@@ -35,25 +52,22 @@ export default function StarBurst({
       style={{
         transform: `scale(${scale.toFixed(3)})`,
         opacity,
-        filter: `drop-shadow(rgba(255, 90, 31, ${halo.toFixed(2)}) 0 0 ${Math.round(14 + 26 * p)}px)`,
+        filter: `drop-shadow(rgba(255, 90, 31, ${halo.toFixed(2)}) 0 0 ${Math.round(10 + 34 * (grow ? Math.min(1, p * 1.6) : p))}px)`,
       }}
       {...rest}
     >
-      <defs>
-        <linearGradient id={`sb-grad-${size}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#ff7a35" />
-          <stop offset="55%" stopColor="#ff5a1f" />
-          <stop offset="100%" stopColor="#c2410c" />
-        </linearGradient>
-      </defs>
+      {/* Étoile blanche, cœur chaud — liseré orange au passage */}
       <path
-        d="M50 3C51.6 20 55 29 61 36.5L50 46.5L39 36.5C45 29 48.4 20 50 3Z
-           M97 50C80 51.6 71 55 63.5 61L53.5 50L63.5 39C71 45 80 48.4 97 50Z
-           M50 97C48.4 80 45 71 39 63.5L50 53.5L61 63.5C55 71 51.6 80 50 97Z
-           M3 50C20 48.4 29 45 36.5 39L46.5 50L36.5 61C29 55 20 51.6 3 50Z"
-        fill={`url(#sb-grad-${size})`}
+        d="M50 2C52.5 22 58 30 68 37.5L50 50L32 37.5C42 30 47.5 22 50 2Z
+           M98 50C78 52.5 70 58 62.5 68L50 50L62.5 32C70 42 78 47.5 98 50Z
+           M50 98C47.5 78 42 70 32 62.5L50 50L68 62.5C58 70 52.5 78 50 98Z
+           M2 50C22 47.5 30 42 37.5 32L50 50L37.5 68C30 58 22 52.5 2 50Z"
+        fill="#ffffff"
+        stroke="#ff5a1f"
+        strokeWidth="0.5"
+        strokeOpacity="0.5"
       />
-      <circle cx="50" cy="50" r="2.6" fill="#ffd9c4" />
+      <circle cx="50" cy="50" r="2.2" fill="#ffb98f" />
     </svg>
   );
 }

@@ -3,24 +3,62 @@ import { useEffect, useRef } from 'react';
 /**
  * Révélations d'entrée / sortie au défilement — conventions Varrow.
  *
- * Motif mesuré sur le template Varrow (jiro.build) : les éléments entrent
- * depuis `opacity: 0 ; transform: translate(-40px, 60px) ; filter: blur(10px)`
- * vers l'état posé, translation et flou résorbés ensemble. Les entrées
- * durent ~750 ms sur la courbe unique de la page, les sorties sont plus
- * rapides (~320 ms) et le décalage de cascade ne s'applique qu'à l'entrée.
+ * Motif mesuré sur le template Varrow (jiro.build), confirmé en direct :
+ * les éléments entrent depuis `opacity: 0 ; transform: translate(-40px,
+ * 60px) ; filter: blur(10px)` vers l'état posé, translation et flou
+ * résorbés ensemble. Les entrées durent ~750 ms sur la courbe unique de
+ * la page, les sorties sont plus rapides (~320 ms) et le décalage de
+ * cascade ne s'applique qu'à l'entrée.
  *
- * Bidirectionnel sans clignotement : hystérésis à deux seuils (apparition
- * à 20 % de visibilité, disparition sous 2 %).
+ * Les TITRES du template ne bougent pas en bloc : ils sont découpés MOT
+ * PAR MOT, chaque mot partant de `opacity: 0.08 ; filter: blur(10px)`
+ * (sans translation) avec une cascade d'environ 34 ms. Passez
+ * `split="words"` pour appliquer cette convention — le texte reste
+ * intact pour les lecteurs d'écran (espaces préservés entre les mots).
+ *
+ * Bidirectionnel sans clignotement : hystérésis à deux seuils
+ * (apparition à 20 % de visibilité, disparition sous 2 %).
  *
  * prefers-reduced-motion : contenu affiché, aucune transition.
- * Sans JavaScript : contenu visible (la classe `js` n'est posée sur <html>
- * que par un script).
+ * Sans JavaScript : contenu visible (la classe `js` n'est posée sur
+ * <html> que par un script).
  */
+
+function wordEls(words, key) {
+  // La cascade (~34 ms/mot) ne s'applique qu'à l'ENTRÉE : la propriété
+  // --wd est consommée par l'état .is-visible uniquement, comme le
+  // template (sorties rapides, cascade annulée).
+  return words.map((w, i) => (
+    <span className="w" key={`${key}${i}`} style={{ '--wd': `${i * 34}ms` }}>{w}</span>
+  ));
+}
+
+function wordsOf(children) {
+  if (typeof children === 'string') {
+    return wordEls(children.split(' '), 'w').reduce(
+      (acc, el, i) => (i === 0 ? [el] : [...acc, ' ', el]), []
+    );
+  }
+  if (Array.isArray(children)) {
+    // Fragments texte → mots découpés ; éléments (em, span, br) intacts.
+    return children.flatMap((child, ci) => {
+      if (typeof child === 'string') {
+        return wordEls(child.split(' ').filter(Boolean), `w${ci}-`).reduce(
+          (acc, el, i) => (i === 0 ? [el] : [...acc, ' ', el]), []
+        );
+      }
+      return [child];
+    });
+  }
+  return children;
+}
+
 export default function Reveal({
   as: Tag = 'div',
   className = '',
   delay = 0,
   variant = '',
+  split = '',
   children,
   ...rest
 }) {
@@ -61,13 +99,16 @@ export default function Reveal({
     return () => io.disconnect();
   }, [delay]);
 
+  const isSplit = split === 'words';
+  const inner = isSplit ? wordsOf(children) : children;
+
   return (
     <Tag
       ref={ref}
-      className={`reveal ${variant ? `reveal-${variant} ` : ''}${className}`.trim()}
+      className={`reveal ${isSplit ? 'wsplit ' : ''}${variant ? `reveal-${variant} ` : ''}${className}`.trim()}
       {...rest}
     >
-      {children}
+      {inner}
     </Tag>
   );
 }

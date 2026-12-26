@@ -13,7 +13,7 @@ export default function Themes() {
       <div className="container">
         <div className="section-head">
           <Reveal as="p" className="kicker">Prolonger la réflexion</Reveal>
-          <Reveal as="h2" className="h-lg">
+          <Reveal as="h2" className="h-lg" split="words">
             Au-delà de la formation<span className="accent-dot">.</span>
           </Reveal>
           <Reveal as="p" className="lead" delay={80} style={{ marginTop: 16 }}>

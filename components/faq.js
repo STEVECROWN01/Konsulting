@@ -77,7 +77,7 @@ export default function Faq() {
       <div className="container">
         <div className="section-head">
           <Reveal as="p" className="kicker">Questions fréquentes</Reveal>
-          <Reveal as="h2" className="h-lg">
+          <Reveal as="h2" className="h-lg" split="words">
             Les questions essentielles<span className="accent-dot">.</span>
           </Reveal>
         </div>

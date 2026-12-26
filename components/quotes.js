@@ -38,7 +38,7 @@ export default function Quotes() {
     <section className="quotes" id="temoignages" aria-label="Témoignages">
       <div className="container">
         <Reveal as="p" className="kicker">Témoignages</Reveal>
-        <Reveal as="h2" className="quotes-title">
+        <Reveal as="h2" className="quotes-title" split="words">
           La formation se mesure aussi à ce qu’elle laisse aux apprenants.
         </Reveal>
         <div className="quotes-grid">

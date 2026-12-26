@@ -46,7 +46,7 @@ export default function Dash() {
   const series = SERIES[period];
 
   return (
-    <section className="dash frame" id="resultats" aria-label="Repères chiffrés">
+    <section className="dash frame frame--bleed" id="resultats" aria-label="Repères chiffrés">
       <div className="container">
         <Reveal className="dash-head">
           <p className="kicker">Repères chiffrés</p>

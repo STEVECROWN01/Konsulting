@@ -44,7 +44,7 @@ export default function Publics() {
       <div className="container">
         <div className="section-head">
           <Reveal as="p" className="kicker">Publics accompagnés</Reveal>
-          <Reveal as="h2" className="h-lg">
+          <Reveal as="h2" className="h-lg" split="words">
             Votre métier, votre organisation, vos enjeux.<br />
             <span className="dim">Une réponse adaptée.</span>
           </Reveal>

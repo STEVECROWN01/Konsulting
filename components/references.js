@@ -30,7 +30,7 @@ export default function References() {
       <div className="container">
         <div className="section-head">
           <Reveal as="p" className="kicker">Références</Reveal>
-          <Reveal as="h2" className="h-lg">
+          <Reveal as="h2" className="h-lg" split="words">
             Des expériences au contact du monde professionnel<br />
             <span className="dim">et de la formation.</span>
           </Reveal>
