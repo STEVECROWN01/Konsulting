@@ -138,21 +138,36 @@ function Globe() {
     };
     const arcTables = {};
 
-    const drawOrbitText = (now, cx, cy, R) => {
+    const drawOrbitText = (now, cx, cy, R, w) => {
       const a = R * RING.a;
       const b = R * RING.b;
       const key = `${Math.round(R)}`;
       if (!arcTables[key]) arcTables[key] = buildArcTable(a, b);
       const { pts: tbl, len } = arcTables[key];
 
-      // Corps du texte ajusté à l'arc avant : on mesure la largeur réelle à
-      // une taille unitaire, puis on dimensionne pour qu'une copie complète
-      // tienne sur la moitié visible de l'orbite, avec 8 % de marge.
+      // Gabarit lisible : la portion de l'orbite dont la tangente est
+      // raisonnablement horizontale (une lettre posée sur une tangente
+      // verticale serait illisible — on n'y écrit pas). Sur écran compact,
+      // on resserre encore : les lettres ne vivent que sur l'arc bas, le
+      // globe reste dégagé et le texte reste lisible.
+      const compact = w < 760 * dpr;
+      const SLOPE_MAX = compact ? 0.5 : 0.85;
+      const FRONT_MIN = compact ? 0.16 : 0.04;
+      let band = 0;
+      for (let i = 1; i < tbl.length; i += 1) {
+        const dx = tbl[i].x - tbl[i - 1].x;
+        const dy = tbl[i].y - tbl[i - 1].y;
+        const s = Math.abs(dy / (Math.abs(dx) || 1e-4));
+        if (s < SLOPE_MAX) band += Math.hypot(dx, dy);
+      }
+
+      // Corps du texte ajusté au gabarit : la copie complète tient sur la
+      // portion lisible, avec 10 % de marge.
       const chars = Array.from(ORBIT_TEXT);
       const TRACK = 0.22;
       ctx.font = `600 ${dpr}px Inter, system-ui, -apple-system, sans-serif`;
       const unit = chars.reduce((v, c) => v + ctx.measureText(c).width + TRACK * dpr, 0);
-      let fs = ((len / 2) * 0.92 * dpr) / unit;
+      let fs = (band * 0.9 * dpr) / unit;
       fs = Math.max(8 * dpr, Math.min(14.5 * dpr, fs));
       ctx.font = `600 ${fs}px Inter, system-ui, -apple-system, sans-serif`;
       const widths = chars.map((c) => ctx.measureText(c).width + fs * TRACK);
@@ -163,6 +178,9 @@ function Globe() {
       const S = reduce ? len * 0.25 : (now * speed) % len;
 
       // Position (et visibilité) d'un point d'arc sur l'ellipse inclinée.
+      const yMax = Math.sqrt(
+        (a * Math.sin(RING.tilt)) ** 2 + (b * Math.cos(RING.tilt)) ** 2
+      );
       const pointAt = (sRaw) => {
         const ss = (((sRaw % len) + len) % len);
         let lo = 0;
@@ -179,26 +197,25 @@ function Globe() {
         const t = p1.t + (p2.t - p1.t) * f;
         const ex = a * Math.cos(t);
         const ey = b * Math.sin(t);
-        return {
-          x: cx + ex * Math.cos(RING.tilt) - ey * Math.sin(RING.tilt),
-          y: cy + ex * Math.sin(RING.tilt) + ey * Math.cos(RING.tilt),
-          front: Math.sin(t), // > 0 sur l'arc avant (bas), < 0 derrière
-        };
+        const x = ex * Math.cos(RING.tilt) - ey * Math.sin(RING.tilt);
+        const y = ex * Math.sin(RING.tilt) + ey * Math.cos(RING.tilt);
+        return { x: cx + x, y: cy + y, front: y / (yMax || 1), slope: seg === 1 ? 0 : Math.abs((p2.y - p1.y) / (Math.abs(p2.x - p1.x) || 1e-4)) };
       };
 
       // Deux copies diamétralement opposées : pendant qu'une copie glisse
-      // derrière le globe (estompée), l'autre reste entièrement lisible sur
-      // l'arc avant — la mention circule en continu sans jamais disparaître.
-      // Lecture de gauche à droite : chaque caractère suivant se place à
-      // droite du précédent sur l'arc avant.
+      // derrière le globe, l'autre reste lisible sur l'arc avant. Chaque
+      // lettre s'efface près des bords (tangente trop verticale) comme
+      // derrière le globe : jamais de pile de lettres illisible.
       const drawCopy = (origin) => {
         let cursor = 0;
         for (let k = 0; k < chars.length; k += 1) {
           const w = widths[k];
           cursor += w / 2;
           const p = pointAt(origin - cursor);
-          const alpha = Math.min(1, Math.max(0, (p.front - 0.02) * 1.38));
-          if (alpha > 0.03) {
+          const aFront = Math.min(1, Math.max(0, (p.front - FRONT_MIN) * 1.6));
+          const aSlope = Math.min(1, Math.max(0, (SLOPE_MAX - p.slope) / 0.5));
+          const alpha = aFront * aSlope;
+          if (alpha > 0.05) {
             ctx.fillStyle = `rgba(255,208,176,${alpha.toFixed(3)})`;
             ctx.fillText(chars[k], p.x - w / 2, p.y + fs * 0.34);
           }
@@ -206,7 +223,7 @@ function Globe() {
         }
       };
       drawCopy(S);
-      drawCopy(S - len / 2);
+      if (!compact) drawCopy(S - len / 2);
     };
 
     const draw = (now) => {
@@ -236,7 +253,7 @@ function Globe() {
       });
 
       // Texte en orbite — la mention circule autour du globe, sur la ligne.
-      drawOrbitText(now, cx, cy, R);
+      drawOrbitText(now, cx, cy, R, w);
 
       // Particules
       const cos = Math.cos(rot);
