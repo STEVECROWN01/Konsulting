@@ -63,9 +63,6 @@ export default function StarBurst({
            M50 98C47.5 78 42 70 32 62.5L50 50L68 62.5C58 70 52.5 78 50 98Z
            M2 50C22 47.5 30 42 37.5 32L50 50L37.5 68C30 58 22 52.5 2 50Z"
         fill="#ffffff"
-        stroke="#ff5a1f"
-        strokeWidth="0.5"
-        strokeOpacity="0.5"
       />
       <circle cx="50" cy="50" r="2.2" fill="#ffb98f" />
     </svg>
