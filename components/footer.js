@@ -153,12 +153,21 @@ function Globe() {
       const compact = w < 760 * dpr;
       const SLOPE_MAX = compact ? 0.5 : 0.85;
       const FRONT_MIN = compact ? 0.16 : 0.04;
+      // Gabarit VISIBLE complet : tangente assez plate ET lettre sur l'arc
+      // avant (au-dessus de la ligne médiane, la lettre est derrière le
+      // globe). La taille du texte s'ajuste à ce gabarit réel : centrée,
+      // une copie complète est lisible en entier.
+      const cosT = Math.cos(RING.tilt);
+      const sinT = Math.sin(RING.tilt);
+      const yMax = Math.sqrt((a * sinT) ** 2 + (b * cosT) ** 2);
       let band = 0;
       for (let i = 1; i < tbl.length; i += 1) {
         const dx = tbl[i].x - tbl[i - 1].x;
         const dy = tbl[i].y - tbl[i - 1].y;
-        const s = Math.abs(dy / (Math.abs(dx) || 1e-4));
-        if (s < SLOPE_MAX) band += Math.hypot(dx, dy);
+        const slope = Math.abs(dy / (Math.abs(dx) || 1e-4));
+        const yT = tbl[i].x * sinT + tbl[i].y * cosT;
+        const front = yT / (yMax || 1);
+        if (slope < SLOPE_MAX && front > FRONT_MIN + 0.08) band += Math.hypot(dx, dy);
       }
 
       // Corps du texte ajusté au gabarit : la copie complète tient sur la
@@ -178,9 +187,6 @@ function Globe() {
       const S = reduce ? len * 0.25 : (now * speed) % len;
 
       // Position (et visibilité) d'un point d'arc sur l'ellipse inclinée.
-      const yMax = Math.sqrt(
-        (a * Math.sin(RING.tilt)) ** 2 + (b * Math.cos(RING.tilt)) ** 2
-      );
       const pointAt = (sRaw) => {
         const ss = (((sRaw % len) + len) % len);
         let lo = 0;
