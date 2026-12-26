@@ -43,7 +43,7 @@ export default function MarqueBlanche() {
             Vous avez un besoin ponctuel ou un partenariat à construire ?
           </Reveal>
           <Reveal delay={310}>
-            <a className="btn btn-dark" href="#contact">Discutons d’une collaboration</a>
+            <a className="btn btn-solid" href="#contact">Discutons d’une collaboration <span className="arrow">→</span></a>
           </Reveal>
         </div>
         <Reveal className="split-media" delay={60}>

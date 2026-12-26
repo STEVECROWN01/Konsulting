@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import StarLogo from './star-logo';
 import { BRAND } from '../lib/brand';
 
 /**
@@ -91,7 +92,7 @@ export default function Header() {
     <header className={`site-header ${scrolled ? 'is-scrolled' : ''} ${open ? 'is-open' : ''}`}>
       <div className="header-pill">
         <a href="#top" className="brand" aria-label={`${BRAND} — revenir en haut de la page`}>
-          <img className="brand-logo" src="/assets/images/logo-k.png" alt="" width="30" height="30" decoding="async" />
+          <StarLogo className="brand-logo" size={30} title={`${BRAND} — logo étoile`} />
           <span className="brand-name">{BRAND}</span>
         </a>
 

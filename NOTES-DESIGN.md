@@ -280,3 +280,19 @@ Sans JS : scène repliée, mise en page statique équivalente à l'ancienne.
 - Sans JS : SSR complet (contenu, h1 unique, couches aria-hidden absentes).
 - Mobile 390 px : zéro débordement horizontal, scène 220 vh, burger
   fonctionnel, menu opaque.
+
+---
+
+## Vague 3 — retours utilisateur : CTAs orange, étoile, globe, FAQ (26 déc. 2026)
+
+| Changement | Détail |
+|---|---|
+| **CTA orange partout** | `.btn-solid` passe au orange de la palette (`--accent` #ff5a1f, texte blanc, hover `--accent-deep`) : pilule d'en-tête, hero (ouverture + état final), méthode, marque blanche, carrousel expertises, contact final. Le CTA du menu mobile (`.nav-cta`) était déjà orange. |
+| **Logo étoile** | L'étoile à quatre branches du template (déjà utilisée par les animations `StarBurst`) devient l'identité : composant SVG inline `star-logo.js` (en-tête, pied de page), favicons + `logo-etoile.png` + `og-image.jpg` régénérés par `scripts/gen_logo_fictif.py` → `gen_logo_etoile.py`. L'ancien monogramme K est retiré. |
+| **Chip du hero responsive** | Chip épinglée du portrait repensée : nom et fonction empilés, chacun sur **une seule ligne** (`white-space: nowrap`, tailles `clamp()`), portrait élargi sur mobile (`min(78vw, …, 34vh)`), grille resserrée (`align-content: start`) et seuil de composition statique relevé à 700 px de haut pour les téléphones courts. |
+| **Titre du hero** | `clamp(40px, 5.2vw, 62px)` + `.hero-line{white-space:nowrap}` : plus jamais de ligne orpheline « les ». Le glow orange du bas, d'abord posé sur le cadre (340 vh de haut, donc invisible), est déplacé sur la couche épinglée `.hero-pin` (exactement un écran) comme sur le template. |
+| **Méthode alignée à gauche** | `.method-copy` et `.m-stats` quittent le centrage : tout le bloc à droite de l'image est aligné à gauche, à chaque changement d'étape. |
+| **Témoignages** | Les quatre recommandations LinkedIn du fondateur (récupérées depuis sa présence en ligne), noms **anonymisés** (Patrick Lambert, Nathalie Vasseur, Camille Aubert, Élodie Mercier — vie privée préservée), en grille 2×2 **strictement identique** (`repeat(2,minmax(0,1fr))` + `grid-auto-rows:1fr`), auteurs ancrés en bas de carte. |
+| **FAQ fluide** | Les `<details>` natifs (bascule brute) cèdent la place à un accordéon `button` + `grid-template-rows: 0fr → 1fr` : la hauteur s'interpole réellement, l'icône + tourne en ×, ouverture exclusive, sans JavaScript toutes les réponses restent affichées. |
+| **Globe compact + mention en orbite** | Zone du globe réduite de moitié (380 px desktop / 250 px mobile, hauteur fixe — le canvas ne déborde plus en 16:9), globe recalibré (R = 0.38 × min(w,h)). La légende « Interventions dans toute la France » disparaît du dessous : la mention « INTERVENTION DANS TOUTE LA FRANCE » **circule en continu autour du globe sur la ligne orbitale** (placement caractère par caractère en longueur d'arc, lecture gauche→droite sur l'arc avant, deux copies diamétralement opposées pour ne jamais disparaître, fondu de profondeur derrière le globe). |
+| **Réseaux sociaux** | Colonne Contact du pied de page : icônes LinkedIn / Instagram / Facebook (celles de la page Linktree du prospect), liens **par défaut** vers les plateformes — les vrais comptes ne sont pas publiés tant que rien n'est validé. |

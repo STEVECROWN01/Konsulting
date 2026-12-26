@@ -118,7 +118,7 @@ export default function Methode() {
                     </div>
                   ))}
                 </div>
-                <a className="btn btn-dark" href="#contact">
+                <a className="btn btn-solid" href="#contact">
                   Discutons de votre projet <span className="arrow">→</span>
                 </a>
               </div>

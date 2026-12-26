@@ -1,17 +1,22 @@
 # Sources des images — Konsulting
 
-## Logo provisoire (fictif)
+## Logo signature (étoile)
 
-Le monogramme **K** (blanc sur noir, bichromie stricte #FFFFFF / #000000)
-est un logo **fictif et provisoire** : première lettre de « Konsulting »,
-composé dans la police du site (Fraunces, graisse 600 — celle du wordmark).
-Il ne s'agit pas du logo du prospect : aucune information personnelle
-n'étant encore validée, le vrai logo reste à intégrer après accord.
+L'**étoile à quatre branches orange** (dégradé #FF7A35 → #FF5A1F →
+#C2410C, point central ivoire) est le motif signature du template
+Varrow : c'est lui qui anime le site (StarBurst du hero, étoile de la
+section contact) et il sert désormais d'identité visuelle — en-tête,
+pied de page et favicons — en lieu et place de l'ancien monogramme
+provisoire « K ». Il ne s'agit pas du logo du prospect : aucune
+information personnelle n'étant encore validée, le vrai logo reste à
+intégrer après accord.
 
-Fichiers générés le 20 décembre 2026 : `logo-k.png` (en-tête et pied de
-page), favicons (`favicon.ico`, `favicon-32.png`, `apple-touch-icon.png`,
-`favicon-512.png`) et image Open Graph `og-image.jpg` (composition monochrome
-recomposée autour du K).
+Fichiers générés le 26 décembre 2026 (script `gen_logo_etoile.py`) :
+`logo-etoile.png` (référence 480 px), favicons (`favicon.ico`,
+`favicon-32.png`, `apple-touch-icon.png`, `favicon-512.png`) et image
+Open Graph `og-image.jpg` (composition recomposée autour de l'étoile).
+Le composant `components/star-logo.js` rend la même étoile en SVG
+inline (en-tête et pied de page).
 
 ## Photographies
 

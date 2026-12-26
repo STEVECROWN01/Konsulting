@@ -1,15 +1,18 @@
 import { useEffect, useRef } from 'react';
+import StarLogo from './star-logo';
 import { BRAND, FOUNDER, ROLE, EMAIL, BASE } from '../lib/brand';
 
 /**
  * Globe de particules — signature du pied de page du template.
  *
  * Sphère de Fibonacci (460 points orange), deux anneaux orbitaux, halo
- * chaud, rotation continue — et, comme sur le template, des arcs de
- * « vols » qui partent de points du globe en trails lumineux : chaque
- * arc naît, file vers sa destination et s'efface, en boucle. Le tout
- * se met en pause hors écran (IntersectionObserver) et respecte
- * prefers-reduced-motion (pose immédiate).
+ * chaud, rotation continue et arcs de « vols » lumineux. La zone dédiée
+ * est volontairement compacte (moitié de la hauteur d'origine) et le
+ * globe s'adapte à cet espace. La mention « Intervention dans toute la
+ * France » n'est plus une légende sous le globe : elle circule autour de
+ * lui, portée par la ligne orbitale — le texte suit l'orbite en tournant
+ * en continu, plus net sur l'arc avant. Le tout se met en pause hors
+ * écran (IntersectionObserver) et respecte prefers-reduced-motion.
  */
 
 const NAV = [
@@ -28,6 +31,29 @@ const EXPERTISES = [
   { href: '/#expertises', label: 'Soft skills' },
   { href: '/#expertises', label: 'Intelligence artificielle' },
 ];
+
+// Réseaux sociaux du fondateur — icônes affichées, liens par défaut
+// (pages d'accueil des plateformes) tant que les vrais comptes ne sont
+// pas validés.
+const SOCIALS = [
+  {
+    name: 'LinkedIn',
+    href: 'https://www.linkedin.com/',
+    path: 'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z',
+  },
+  {
+    name: 'Instagram',
+    href: 'https://www.instagram.com/',
+    path: 'M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z',
+  },
+  {
+    name: 'Facebook',
+    href: 'https://www.facebook.com/',
+    path: 'M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z',
+  },
+];
+
+const ORBIT_TEXT = 'INTERVENTION DANS TOUTE LA FRANCE';
 
 function Globe() {
   const ref = useRef(null);
@@ -88,12 +114,107 @@ function Globe() {
       };
     };
 
+    // ── Texte en orbite ────────────────────────────────────────────────
+    // Table d'arc-length de l'ellipse : place les caractères à intervalle
+    // régulier le long de la ligne orbitale, avec un décalage animé (le
+    // texte circule autour du globe). L'alpha suit la profondeur : net sur
+    // l'arc avant, estompé derrière.
+    const RING = { a: 1.62, b: 0.46, tilt: (14 * Math.PI) / 180 };
+    const buildArcTable = (a, b) => {
+      const N = 180;
+      const step = (Math.PI * 2) / N;
+      const pts2 = [];
+      let total = 0;
+      for (let i = 0; i <= N; i += 1) {
+        const t = i * step;
+        const x = a * Math.cos(t);
+        const y = b * Math.sin(t);
+        if (i > 0) {
+          total += Math.hypot(x - pts2[i - 1].x, y - pts2[i - 1].y);
+        }
+        pts2.push({ x, y, t, s: total });
+      }
+      return { pts: pts2, len: total };
+    };
+    const arcTables = {};
+
+    const drawOrbitText = (now, cx, cy, R) => {
+      const a = R * RING.a;
+      const b = R * RING.b;
+      const key = `${Math.round(R)}`;
+      if (!arcTables[key]) arcTables[key] = buildArcTable(a, b);
+      const { pts: tbl, len } = arcTables[key];
+
+      // Corps du texte ajusté à l'arc avant : on mesure la largeur réelle à
+      // une taille unitaire, puis on dimensionne pour qu'une copie complète
+      // tienne sur la moitié visible de l'orbite, avec 8 % de marge.
+      const chars = Array.from(ORBIT_TEXT);
+      const TRACK = 0.22;
+      ctx.font = `600 ${dpr}px Inter, system-ui, -apple-system, sans-serif`;
+      const unit = chars.reduce((v, c) => v + ctx.measureText(c).width + TRACK * dpr, 0);
+      let fs = ((len / 2) * 0.92 * dpr) / unit;
+      fs = Math.max(8 * dpr, Math.min(14.5 * dpr, fs));
+      ctx.font = `600 ${fs}px Inter, system-ui, -apple-system, sans-serif`;
+      const widths = chars.map((c) => ctx.measureText(c).width + fs * TRACK);
+
+      // Révolution : ~26 s le tour complet de l'orbite (pose immédiate si
+      // mouvement réduit : le texte reste alors posé sur l'arc avant).
+      const speed = len / 26000;
+      const S = reduce ? len * 0.25 : (now * speed) % len;
+
+      // Position (et visibilité) d'un point d'arc sur l'ellipse inclinée.
+      const pointAt = (sRaw) => {
+        const ss = (((sRaw % len) + len) % len);
+        let lo = 0;
+        let hi = tbl.length - 1;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (tbl[mid].s < ss) lo = mid + 1;
+          else hi = mid;
+        }
+        const p1 = tbl[Math.max(lo - 1, 0)];
+        const p2 = tbl[lo];
+        const seg = (p2.s - p1.s) || 1;
+        const f = Math.min(1, Math.max(0, (ss - p1.s) / seg));
+        const t = p1.t + (p2.t - p1.t) * f;
+        const ex = a * Math.cos(t);
+        const ey = b * Math.sin(t);
+        return {
+          x: cx + ex * Math.cos(RING.tilt) - ey * Math.sin(RING.tilt),
+          y: cy + ex * Math.sin(RING.tilt) + ey * Math.cos(RING.tilt),
+          front: Math.sin(t), // > 0 sur l'arc avant (bas), < 0 derrière
+        };
+      };
+
+      // Deux copies diamétralement opposées : pendant qu'une copie glisse
+      // derrière le globe (estompée), l'autre reste entièrement lisible sur
+      // l'arc avant — la mention circule en continu sans jamais disparaître.
+      // Lecture de gauche à droite : chaque caractère suivant se place à
+      // droite du précédent sur l'arc avant.
+      const drawCopy = (origin) => {
+        let cursor = 0;
+        for (let k = 0; k < chars.length; k += 1) {
+          const w = widths[k];
+          cursor += w / 2;
+          const p = pointAt(origin - cursor);
+          const alpha = Math.min(1, Math.max(0, (p.front - 0.02) * 1.38));
+          if (alpha > 0.03) {
+            ctx.fillStyle = `rgba(255,208,176,${alpha.toFixed(3)})`;
+            ctx.fillText(chars[k], p.x - w / 2, p.y + fs * 0.34);
+          }
+          cursor += w / 2;
+        }
+      };
+      drawCopy(S);
+      drawCopy(S - len / 2);
+    };
+
     const draw = (now) => {
       const w = canvas.width;
       const h = canvas.height;
       const cx = w / 2;
       const cy = h / 2;
-      const R = 0.3 * Math.min(w, h);
+      const R = 0.38 * Math.min(w, h);
 
       ctx.clearRect(0, 0, w, h);
 
@@ -113,6 +234,9 @@ function Globe() {
         ctx.ellipse(cx, cy, R * (1.28 + 0.34 * t), R * (0.36 + 0.1 * t), (Math.PI / 180) * (-18 + 32 * t), 0, 2 * Math.PI);
         ctx.stroke();
       });
+
+      // Texte en orbite — la mention circule autour du globe, sur la ligne.
+      drawOrbitText(now, cx, cy, R);
 
       // Particules
       const cos = Math.cos(rot);
@@ -214,15 +338,14 @@ function Globe() {
 export default function Footer() {
   return (
     <footer className="site-footer">
-      <div className="globe-zone">
+      <div className="globe-zone" aria-label="Intervention dans toute la France">
         <Globe />
-        <p className="globe-caption">Interventions dans toute la France</p>
       </div>
 
       <div className="footer-grid">
         <div>
           <p className="footer-logo">
-            <img src="/assets/images/logo-k.png" alt="" width="28" height="28" decoding="async" />
+            <StarLogo size={28} title={`${BRAND} — logo étoile`} />
             {BRAND}
           </p>
           <p className="footer-domains">
@@ -264,6 +387,17 @@ export default function Footer() {
                 Prendre rendez-vous
               </a>
             </li>
+          </ul>
+          <ul className="footer-social" aria-label="Réseaux sociaux">
+            {SOCIALS.map((s) => (
+              <li key={s.name}>
+                <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.name} title={s.name}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d={s.path} fill="currentColor" />
+                  </svg>
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
       </div>

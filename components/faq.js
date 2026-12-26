@@ -2,12 +2,15 @@ import { useEffect, useRef } from 'react';
 import Reveal from './reveal';
 
 /**
- * FAQ — accordéon animé.
+ * FAQ — accordéon à ouverture fluide.
  *
  * Le template anime l'ouverture et la fermeture de ses accordéons
- * (hauteur + fondu). Avec des <details> natifs, l'animation d'ouverture
- * est obtenue en déploiant le contenu avec une montée défloutée au
- * moment de l'ouverture, et l'icône « + » tourne en « × ».
+ * (hauteur + fondu). Plutôt que des <details> natifs — dont la hauteur
+ * bascule brutalement — chaque question devient un bouton et la réponse
+ * vit dans un bloc dont `grid-template-rows` passe de 0fr à 1fr : la
+ * hauteur s'interpole réellement du début à la fin du mouvement,
+ * en courbe var(--ease). L'icône « + » tourne en « × » pendant ce temps.
+ * Sans JavaScript, toutes les réponses restent affichées.
  */
 
 const FAQ = [
@@ -40,20 +43,33 @@ const FAQ = [
 export default function Faq() {
   const listRef = useRef(null);
 
+  // Ouverture exclusive : refermer la question précédente lors d'une nouvelle
+  // ouverture, comme le template (un seul panneau déplié à la fois).
   useEffect(() => {
     const list = listRef.current;
     if (!list) return undefined;
 
     const items = Array.from(list.querySelectorAll('.faq-item'));
+    const handlers = [];
     items.forEach((item) => {
-      item.addEventListener('toggle', () => {
-        if (item.open) {
-          item.classList.add('is-opening');
-          window.setTimeout(() => item.classList.remove('is-opening'), 500);
+      const btn = item.querySelector('.faq-q');
+      const onToggle = () => {
+        const open = item.classList.toggle('is-open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+          items.forEach((other) => {
+            if (other !== item) {
+              other.classList.remove('is-open');
+              const b = other.querySelector('.faq-q');
+              if (b) b.setAttribute('aria-expanded', 'false');
+            }
+          });
         }
-      });
+      };
+      btn.addEventListener('click', onToggle);
+      handlers.push([btn, onToggle]);
     });
-    return () => {};
+    return () => handlers.forEach(([b, h]) => b.removeEventListener('click', h));
   }, []);
 
   return (
@@ -67,11 +83,19 @@ export default function Faq() {
         </div>
         <Reveal>
           <div className="faq-list" ref={listRef}>
-            {FAQ.map((f) => (
-              <details className="faq-item" key={f.q}>
-                <summary className="faq-q">{f.q}</summary>
-                <p className="faq-a">{f.a}</p>
-              </details>
+            {FAQ.map((f, i) => (
+              <div className="faq-item" key={f.q}>
+                <h3 className="faq-h">
+                  <button type="button" className="faq-q" aria-expanded="false" aria-controls={`faq-r-${i}`}>
+                    {f.q}
+                  </button>
+                </h3>
+                <div className="faq-body" id={`faq-r-${i}`}>
+                  <div className="faq-body-inner">
+                    <p className="faq-a">{f.a}</p>
+                  </div>
+                </div>
+              </div>
             ))}
           </div>
         </Reveal>

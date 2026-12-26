@@ -158,7 +158,7 @@ export default function Hero() {
                 <h1 className="hero-title">
                   Faire <RotWord />
                   <br />
-                  les professionnels.
+                  <span className="hero-line">les professionnels.</span>
                 </h1>
 
                 <Reveal as="p" className="hero-lead" delay={70}>
