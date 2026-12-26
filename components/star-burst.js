@@ -56,12 +56,10 @@ export default function StarBurst({
       }}
       {...rest}
     >
-      {/* Étoile blanche, cœur chaud — liseré orange au passage */}
+      {/* Étoile blanche pleine — tracé unique, quatre pointes, creux
+          concaves : aucune arête interne, le cœur est solide. */}
       <path
-        d="M50 2C52.5 22 58 30 68 37.5L50 50L32 37.5C42 30 47.5 22 50 2Z
-           M98 50C78 52.5 70 58 62.5 68L50 50L62.5 32C70 42 78 47.5 98 50Z
-           M50 98C47.5 78 42 70 32 62.5L50 50L68 62.5C58 70 52.5 78 50 98Z
-           M2 50C22 47.5 30 42 37.5 32L50 50L37.5 68C30 58 22 52.5 2 50Z"
+        d="M50 2Q57 43 98 50Q57 57 50 98Q43 57 2 50Q43 43 50 2Z"
         fill="#ffffff"
       />
       <circle cx="50" cy="50" r="2.2" fill="#ffb98f" />
