@@ -1296,10 +1296,270 @@
    + boutons + pied dans 100vh sur ces écrans : la scène défile donc
    naturellement (règle d'origine, ressuscitée car la règle de pin sticky
    de la refonte la surchargeait dans la cascade). */
-@media (max-width:960px) and (max-height:820px) and (orientation:portrait){
+@media (max-width:960px) and (orientation:portrait){
   .js .hero-scene{height:auto}
   .js .hero-pin{position:relative;height:auto;min-height:0;padding:0;overflow:visible;display:block}
-  .js .hero-card{position:relative;inset:auto;min-height:0;padding:70px 0 24px}
+  /* En flux mobile, la progression de scène vaut 1 (conteneur plus court
+     que l'écran) : la carte est forcée dans son état posé d'ouverture. */
+  .js .hero-card{position:relative;inset:auto;min-height:0;padding:70px 0 24px;display:flex!important;opacity:1!important;transform:none!important;filter:none!important}
   .js .hero-content{position:relative;inset:auto;padding:0 16px;opacity:1!important;transform:none!important;filter:none!important}
-  .js .hero-ticker,.js .hero-ring-wrap,.js .hero-star,.js .hero-final{display:none!important}
+  .js .hero-ticker,.js .hero-ring-wrap,.js .hero-star,.js .hero-final,.js .hero-night,.js .hero-light-stage,.js .hero-pill{display:none!important}
 }
+
+/* ═════════════════════════════════════════════════════════════════════
+   FIDÉLITÉ TEMPLATE v3 — retours utilisateur du 27/12
+
+   Conventions mesurées EN DIRECT sur le template Varrow :
+   1. CTA principaux ORANGE (#FF4F10, pilule « Start this » mesurée) —
+      retour explicite : « tous les CTA en orange ».
+   2. Chip du portrait : PETITE pilule en bas à gauche de l'image
+      (mesuré : bottom-16 left-16, rounded-full, bg black/55, 13 px)
+      — retour à l'état précédent, plus de bandeau pleine largeur.
+   3. Header AU-DESSUS du hero : la pilule compacte (~44 px) chevauche
+      la carte ; AUCUN espace de compensation à l'intérieur du hero —
+      le contenu démarre juste dessous (titre 84 px top-aligné).
+   4. Bandeau géant : 150 px, à ~35 % du haut, défilement TEMPOREL
+      (73 px/s mesurés) indépendant du scroll.
+   5. Cartes de l'anneau : carte avant ~304×436 mesurée.
+   6. Scène : 5 940 px pour 900 px de viewport → 660 vh, pin collant
+      pendant 560 vh ; mobile portrait = flux (mesuré : pas de pin).
+   7. Étoile : entre GRANDE (~45 vh) puis se concentre en petit feu
+      orange (halo + anneau pointillé + point en orbite).
+   8. Titre final : composition diagonale (ligne 1 en haut à gauche,
+      ligne 2 alignée à droite), lettres (-40/60) et (+50/70).
+   ═════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Orange exact du template + CTA principaux ─────────────────── */
+:root { --accent: #ff4f10; --accent-ember: #ff6a2b; }
+.btn-solid {
+  background: var(--accent);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+.btn-solid:hover {
+  background: #e84609;
+  color: #fff;
+  box-shadow: 0 14px 34px -12px rgba(255, 79, 16, 0.6);
+}
+.btn-solid .arrow { color: inherit; }
+.btn-accent { background: var(--accent); color: #fff; }
+.btn-accent:hover { background: #e84609; color: #fff; box-shadow: 0 14px 34px -12px rgba(255, 79, 16, 0.6); }
+/* Sections claires : pilule orange à texte blanc, comme le template */
+.section-pad .btn-solid,
+.white-label .btn-solid {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.section-pad .btn-solid:hover,
+.white-label .btn-solid:hover {
+  background: #e84609;
+  color: #fff;
+  box-shadow: 0 14px 34px -12px rgba(255, 79, 16, 0.55);
+}
+.section-pad .btn-solid .arrow,
+.white-label .btn-solid .arrow { color: #fff; }
+/* CTA du menu : pilule orange (mesuré : « Get started » pilule pleine) */
+.nav-cta { background: var(--accent); color: #fff; font-weight: 550; }
+.nav-cta:hover { background: #e84609; color: #fff; }
+.nav-list a.nav-cta,
+.nav-list a.nav-cta:hover { color: #fff; }
+/* Pilule « Explorer » de la scène claire : orange */
+.hero-pill {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 18px 44px -18px rgba(255, 79, 16, 0.8);
+}
+.hero-pill:hover { background: #e84609; }
+
+/* ── 2. Chip du portrait : petite pilule bas-gauche (état précédent) ─ */
+.hero-chip {
+  left: 14px;
+  right: auto;
+  bottom: 14px;
+  top: auto;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 3px;
+  padding: 9px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  background: rgba(16, 11, 8, 0.72);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  max-width: calc(100% - 28px);
+}
+.hero-chip b { font-size: 13px; font-weight: 600; color: #fff; text-align: left; }
+.hero-chip span {
+  font-size: 10px;
+  color: #b5aca6;
+  text-align: left;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+@media (max-width: 480px) {
+  .hero-chip { padding: 8px 12px; border-radius: 12px; }
+  .hero-chip b { font-size: 12px; }
+  .hero-chip span { font-size: 9.5px; }
+}
+
+/* ── 3. Header compact AU-DESSUS du hero, sans espace interne ─────── */
+@media (min-width: 769px) {
+  .site-header { top: 12px; }
+  .header-pill { padding: 6px 9px 6px 14px; gap: 18px; }
+  .nav-list a { padding: 4px 12px; }
+  .brand-logo { width: 28px; height: 28px; }
+  .js .hero-content { padding-top: 68px; }
+  .hero-copy { padding-top: 0; }
+  .hero-side { padding-top: 74px; }
+}
+/* Sans JS (carte statique sous le header fixe) : la marge haute reste */
+html:not(.js) .hero-frame { margin-top: 74px; }
+
+/* ── 4. Ouverture : titre 84 px top-aligné, grand vide, 17 px ──────── */
+@media (min-width: 961px) {
+  .hero-title {
+    margin: 0;
+    font-size: clamp(44px, 5.8vw, 84px);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+  }
+  .hero-lead {
+    margin: clamp(56px, 14vh, 150px) 0 0;
+    max-width: 40ch;
+    font-size: 17px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.8);
+  }
+  .hero-actions { margin-top: 30px; gap: 12px; }
+  /* Portrait 3:4 top-aligné sur le titre (mesuré : 378×504 à 1440) */
+  .hero-portrait { width: min(100%, 400px); aspect-ratio: 3 / 4; height: auto; border-radius: 20px; }
+  .hero-trust { margin-bottom: 20px; }
+}
+
+/* ── 5. Bandeau géant : 150 px à ~35 % du haut (mesuré) ────────────── */
+.hero-ticker { top: 35%; }
+.marquee-item {
+  font-size: clamp(56px, 8.6vw, 150px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.marquee-strong { color: #16110d; }
+.marquee-soft { color: rgba(22, 17, 13, 0.45); }
+
+/* ── 6. Anneau : carte avant ~304×436 (mesuré), rayon 340 px ───────── */
+.hero-ring { width: 260px; height: 372px; --rz: 340px; margin-top: 2vh; }
+@media (max-width: 768px) { .hero-ring { --rz: 240px; } }
+
+/* ── 7. Scène : 660 vh desktop (5 940/900 mesuré), tablette 460 vh ── */
+@media (min-width: 961px) { .js .hero-scene { height: 660vh; } }
+/* Mobile portrait : hero en flux (mesuré sur le template mobile — pas de
+   scène épinglée) ; tablettes/paysages ≤960 conservent une scène courte. */
+@media (max-width: 960px) and (orientation: landscape) { .js .hero-scene { height: 420vh; } }
+
+/* ── 8. Nuit : lueurs d'angles comme les images du template ───────── */
+.hero-night {
+  left: 0;
+  right: 0;
+  background:
+    radial-gradient(30% 34% at 0% 100%, rgba(255, 79, 16, 0.14) 0, rgba(5, 3, 2, 0) 70%),
+    radial-gradient(26% 30% at 100% 100%, rgba(255, 79, 16, 0.1) 0, rgba(5, 3, 2, 0) 70%),
+    #050302;
+}
+
+/* ── 9. Étoile : anneau pointillé + point en orbite (mesuré) ───────── */
+.hero-star { margin-top: 0; }
+.hero-star-orbit {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 255, 255, 0.16);
+  transform: scale(var(--orbit, 1));
+  animation: star-orbit-spin 26s linear infinite;
+}
+.hero-star-dot {
+  position: absolute;
+  top: -3.5px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: var(--accent-ember);
+  box-shadow: 0 0 12px 2px rgba(255, 106, 43, 0.9);
+}
+@keyframes star-orbit-spin { to { transform: scale(var(--orbit, 1)) rotate(360deg); } }
+
+/* ── 10. État final : composition diagonale du template ────────────── */
+.hero-final {
+  display: block;
+  padding: 0 clamp(20px, 3.2vw, 44px);
+  text-align: left;
+}
+.hero-final-line {
+  margin: 0;
+  font-size: clamp(40px, 7vw, 104px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
+}
+.hero-final-line1 { position: absolute; top: 14%; left: clamp(20px, 3.2vw, 44px); }
+.hero-final-line2 {
+  position: absolute;
+  top: auto;
+  bottom: 9%;
+  right: clamp(24px, 4vw, 56px);
+  text-align: right;
+}
+.hero-final-side {
+  position: absolute;
+  left: clamp(20px, 3.2vw, 44px);
+  bottom: 12%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  max-width: 440px;
+}
+.hero-final-kicker {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #9a918a;
+}
+@media (max-width: 768px) {
+  .hero-final-line { font-size: clamp(30px, 9.4vw, 48px); white-space: normal; }
+  .hero-final-line1 { top: 16%; }
+  .hero-final-line2 { top: 42%; }
+  .hero-final-side { bottom: 10%; gap: 14px; }
+}
+
+/* ── 11. Mot tournant : transition COMPLÈTE in + out ──────────────── */
+.rot-live { position: absolute; inset: 0; color: #a49b93; white-space: nowrap; }
+.rot-live.rot-in { animation: rot-word-in 0.72s var(--ease) both; }
+.rot-live.rot-out { animation: rot-word-out 0.72s var(--ease) both; }
+@keyframes rot-word-in {
+  from { opacity: 0; transform: translateY(0.55em); filter: blur(4px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+@keyframes rot-word-out {
+  from { opacity: 1; transform: translateY(0); filter: blur(0); }
+  to { opacity: 0; transform: translateY(-0.55em); filter: blur(4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rot-live { animation: none; }
+  .hero-star-orbit { animation: none; }
+}
+
+/* ── 12. Échelle des titres de sections : 46-52 px mesurés ─────────── */
+.h-xl { font-size: clamp(30px, 3.6vw, 52px); }
+.h-lg { font-size: clamp(26px, 3.2vw, 46px); }
+.quotes-title { font-size: clamp(26px, 3.4vw, 48px); }

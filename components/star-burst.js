@@ -1,23 +1,21 @@
 /**
  * Étoile à quatre branches — motif signature du template Varrow.
  *
- * Mesuré en direct sur le template : pendant la phase étoile, une étoile
- * BLANCHE à quatre branches apparaît au centre sur fond noir, GRANDIT
- * jusqu'à déborder de l'écran (elle ne rétrécit pas), son halo orange
- * culmine au milieu du passage puis elle traverse l'écran et disparaît.
- *
- * Props :
- * - `progress` (0→1) : 0 = petite étoile naissante, 1 = déborde de
- *   l'écran (échelle ~4), halo orange maximal au cœur du passage ;
- * - `size` : côté en px du viewBox rendu (défaut 210) ;
- * - `grow` : mode grandissement mesuré (défaut) ; sans lui, l'ancien
- *   mode descendant est conservé pour les filigranes statiques.
+ * Deux modes :
+ * — `settle` (défaut, phase étoile du hero) : mesuré en direct sur le
+ *   template — l'étoile BLANCHE à quatre branches entre GRANDE
+ *   (~45 vh, bords blancs, halo chaud discret) puis RÉTRÉCIT vers une
+ *   petite étoile (~9 vh) au cœur d'un halo orange vif, un anneau
+ *   pointillé et un point en orbite l'accompagnant. Elle ne grandit
+ *   pas : elle se concentre.
+ * — mode hérité (filigranes statiques) : descend de 3 → 1 en
+ *   s'illuminant.
  */
 export default function StarBurst({
   progress = 1,
   size = 210,
   glow = 0.85,
-  grow = false,
+  settle = false,
   className = '',
   ...rest
 }) {
@@ -26,14 +24,13 @@ export default function StarBurst({
   let scale;
   let opacity;
   let halo;
-  if (grow) {
-    // Grandit de 0.5 à ~4.1 — déjà visible (petite) dès son arrivée :
-    // c'est elle qui porte la continuité du passage au noir, comme le
-    // template. L'arrivée/sortie est portée par le wrapper (opacité).
-    scale = 0.5 + 3.6 * p;
+  if (settle) {
+    // Grande (~2.9) → petite (~0.42) : l'étoile se concentre en feu.
+    scale = 2.9 - 2.48 * p;
     opacity = 1;
-    const bell = Math.sin(Math.PI * Math.min(1, Math.max(0, p)));
-    halo = glow * Math.pow(bell, 0.7);
+    // Le halo orange croît à mesure que l'étoile se concentre,
+    // puis se maintient : c'est un feu, pas un flash.
+    halo = glow * (0.3 + 0.7 * Math.pow(p, 0.75));
   } else {
     // Mode hérité (filigranes) : descend de 3 → 1 en s'illuminant.
     scale = 3 - 2 * p;
@@ -52,7 +49,7 @@ export default function StarBurst({
       style={{
         transform: `scale(${scale.toFixed(3)})`,
         opacity,
-        filter: `drop-shadow(rgba(255, 90, 31, ${halo.toFixed(2)}) 0 0 ${Math.round(10 + 34 * (grow ? Math.min(1, p * 1.6) : p))}px)`,
+        filter: `drop-shadow(rgba(255, 90, 31, ${halo.toFixed(2)}) 0 0 ${Math.round(12 + 30 * (settle ? p : 1 - p))}px)`,
       }}
       {...rest}
     >

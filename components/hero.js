@@ -7,27 +7,32 @@ import { QUOTES } from './quotes';
 import { BRAND, FOUNDER, ROLE, BASE } from '../lib/brand';
 
 /**
- * Hero épinglé — scène de défilement du template Varrow, mesurée en direct.
+ * Hero épinglé — chorégraphie mesurée en direct sur le template Varrow
+ * (scène de 660 vh, pin collant pendant 560 vh, comme le template :
+ * 5 940 px de section pour 900 px de viewport).
  *
- * Chorégraphie (progression 0 → 1 de la scène de 420 vh) :
- * 1. Ouverture posée : composition deux colonnes STRICTEMENT celle du
- *    template — titre 84 px en haut de la carte (ligne 1 blanche animée
- *    lettre par lettre depuis (-40 px, 60 px), ligne 2 grise depuis
- *    (+50 px, 70 px)), grand vide (~180 px), paragraphe étroit, boutons
- *    fantôme puis plein ; portrait 3:4 top-aligné avec le titre, badge
- *    légende en bandeau dans le bas de la photo ; barre de confiance
- *    en bas de la carte, dans l'image.
- * 2. Basculement : la carte entière pivote en 3D (coin haut-droit
- *    levé) pendant que le contenu s'estompe — l'explosion de la carte.
- * 3. Scène claire : un plan #FAFAFA recouvre la carte, le bandeau de
- *    mots géants (texte sombre) défile, l'anneau 3D des expertises
- *    tourne, la pilule « Explorer » reste épinglée en bas.
- * 4. Étoile : sur fond noir, l'étoile blanche à quatre branches GRANDIT
- *    à travers l'écran (elle ne rétrécit pas) avec son halo orange.
- * 5. État final : grand titre + appel à l'action, comme le template.
+ * Phases (progression p 0 → 1 de la scène) :
+ * 1. Ouverture posée : carte sombre plein cadre, contenu top-aligné
+ *    (le header flotte AU-DESSUS, aucun espace de compensation à
+ *    l'intérieur — pilule compacte ~44 px, titre 84 px, grand vide
+ *    ~120 px, paragraphe étroit, boutons fantôme puis orange).
+ * 2. Explosion (p 0.10-0.16) : la carte pivote en 3D et se dissout,
+ *    révélant le plan clair de la page — l'ouverture reste lisible
+ *    jusqu'au bout, comme sur le template.
+ * 4. Plan clair (p 0.10-0.42) : l'anneau tourne (carte avant ~300×430),
+ *    le bandeau de mots géants (150 px, texte sombre, ~35 % du haut)
+ *    défile en TEMPS CONTINU (~73 px/s mesurés) — indépendant du
+ *    scroll, exactement comme le template — et la pilule « Explorer »
+ *    reste épinglée en bas.
+ * 5. Nuit + étoile (p 0.42-0.68) : fond noir bord à bord, l'étoile
+ *    blanche à quatre branches entre GRANDE (~45 vh) puis rétrécit
+ *    en petite étoile orange à halo (anneau pointillé + point en
+ *    orbite), comme mesuré sur le template.
+ * 6. État final (p 0.68+) : titre diagonal — ligne 1 en haut à gauche,
+ *    ligne 2 alignée à droite en bas — animé lettre par lettre
+ *    (-40/60 px et +50/70 px, cascade 38 ms : conventions mesurées du
+ *    template), kicker et appel à l'action en bas à gauche.
  *
- * Toutes les couches décoratives sont aria-hidden sauf la composition
- * d'ouverture et la barre de confiance (contenu réel, SEO, sans JS).
  * prefers-reduced-motion : la scène est court-circuitée.
  */
 
@@ -83,9 +88,9 @@ const FACTS = [
 
 const WORDS = ['progresser', 'évoluer', 'grandir'];
 
-/* ── Découpage lettre à lettre, conventions mesurées du template ──────
-   Ligne 1 : chaque lettre entre depuis (-40 px, 60 px) + blur(10 px).
-   Ligne 2 : depuis (+50 px, 70 px) + blur(10 px). Cascade ~38 ms. */
+/* Découpage lettre à lettre — conventions mesurées sur le template :
+   ligne 1 : chaque lettre entre depuis (-40 px, 60 px) + blur(10 px) ;
+   ligne 2 : depuis (+50 px, 70 px) + blur(10 px). Cascade ~38 ms. */
 function Letters({ text, from = [-40, 60], base = 140, step = 38 }) {
   return (
     <span className="ltr-line" aria-hidden="true">
@@ -106,20 +111,38 @@ function Letters({ text, from = [-40, 60], base = 140, step = 38 }) {
   );
 }
 
+/* Mot tournant — transition COMPLÈTE : le mot sortant s'élève, se
+   floute et s'efface PENDANT que le mot entrant monte depuis le bas.
+   Le socle fantôme fixe la largeur : aucun décalage de layout. */
 function RotWord() {
-  // Mot tournant de la ligne 1 — la largeur est fixée par le mot fantôme.
-  const [i, setI] = useState(0);
+  const [state, setState] = useState({ i: 0, prev: null });
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const t = setInterval(() => setI((v) => (v + 1) % WORDS.length), 3000);
+    const t = setInterval(() => {
+      setState((s) => ({ i: (s.i + 1) % WORDS.length, prev: s.i }));
+    }, 3000);
     return () => clearInterval(t);
   }, []);
+
+  // Une fois la sortie terminée, le mot sortant est démonté.
+  useEffect(() => {
+    if (state.prev === null) return undefined;
+    const t = setTimeout(() => setState((s) => ({ ...s, prev: null })), 760);
+    return () => clearTimeout(t);
+  }, [state]);
 
   return (
     <span className="rot-slot">
       <span className="rot-ghost" aria-hidden="true">progresser.</span>
-      <span className="rot-live" aria-hidden="true" key={i}>{WORDS[i]}.</span>
+      {state.prev !== null && (
+        <span className="rot-live rot-out" key={`out-${state.prev}`} aria-hidden="true">
+          {WORDS[state.prev]}.
+        </span>
+      )}
+      <span className="rot-live rot-in" key={`in-${state.i}`} aria-hidden="true">
+        {WORDS[state.i]}.
+      </span>
     </span>
   );
 }
@@ -128,54 +151,55 @@ export default function Hero() {
   const sceneRef = useRef(null);
   const progress = useSceneProgress(sceneRef);
 
-  // ── 1. Ouverture : tenue, puis basculement 3D tenu + dissolution ─────
-  // Comme le template : la carte pivote (coin haut-droit levé) et se
-  // DISSOUT pendant que le plan clair la recouvre — pas de retour en arrière.
-  const tilt = mapRange(progress, 0.04, 0.13, 0, 1);
-  const aOpacity = 1 - mapRange(progress, 0.11, 0.16, 0, 1);
-  const cardOut = 1 - mapRange(progress, 0.14, 0.18, 0, 1);
+  // ── 1. Ouverture : tenue jusqu'à l'explosion, puis basculement 3D ──
+  const tilt = mapRange(progress, 0.1, 0.16, 0, 1);
+  const aOpacity = 1 - mapRange(progress, 0.1, 0.15, 0, 1);
+  const cardOut = 1 - mapRange(progress, 0.12, 0.17, 0, 1);
 
-  // ── 3. Scène claire : recouvre la carte, porte le bandeau + l'anneau ─
-  const lightIn = mapRange(progress, 0.13, 0.19, 0, 1);
-  // Le plan clair est transparent (il porte le bandeau et l'anneau sur la
-  // page claire) : pas de fondu de sortie — c'est la nuit qui le recouvre.
-  const lightOpacity = lightIn;
-
-  // Fond de nuit pour l'étoile et l'état final (le template passe au
-  // noir quand l'étoile traverse l'écran).
-  const nightIn = mapRange(progress, 0.48, 0.54, 0, 1);
-
-  // Bandeau géant (texte sombre sur scène claire) + anneau + pilule.
-  const tIn = mapRange(progress, 0.16, 0.24, 0, 1);
-  const tOut = 1 - mapRange(progress, 0.55, 0.6, 0, 1);
-  const bOpacity = Math.min(tIn, tOut);
-  const bBlur = 10 * (1 - tIn);
-  const bY = 34 * (1 - tIn);
-
-  const cIn = mapRange(progress, 0.16, 0.24, 0, 1);
-  const cOut = 1 - mapRange(progress, 0.55, 0.6, 0, 1);
+  // ── 2/4. Anneau : entre au moment de l'explosion de la carte (le
+  //    template garde son ouverture parfaitement lisible — aucune
+  //    carte ne couvre le texte), orbite sur le plan clair pendant que
+  //    la progression pilote sa rotation, puis se dissout la nuit.
+  const cIn = mapRange(progress, 0.11, 0.19, 0, 1);
+  const cOut = 1 - mapRange(progress, 0.4, 0.46, 0, 1);
   const cOpacity = Math.min(cIn, cOut);
-  // Mesuré sur le template : redressement + grandissement de l'anneau.
+  // Redressement + grandissement mesurés sur le template.
   const tiltX = 3.38 * (1 - cIn);
   const tiltY = -4.65 * (1 - cIn);
   const tiltZ = -2.96 * (1 - cIn);
-  const cScale = 0.9 + 0.24 * mapRange(progress, 0.16, 0.52, 0, 1);
-  const ringTurn = -144 * mapRange(progress, 0.16, 0.52, 0, 1);
+  const cScale = 0.9 + 0.24 * mapRange(progress, 0.11, 0.4, 0, 1);
+  // Décalage -36° (un demi-créneau) : à l'entrée, les cartes flanquent
+  // le centre (±36°) puis la rotation les fait défiler.
+  const ringTurn = -36 - 144 * mapRange(progress, 0.12, 0.4, 0, 1);
 
-  // Pilule « Explorer » épinglée en bas de la scène claire.
-  const pillIn = mapRange(progress, 0.24, 0.3, 0, 1);
-  const pillOut = 1 - mapRange(progress, 0.55, 0.6, 0, 1);
-  const pillOpacity = Math.min(pillIn, pillOut);
+  // ── 4. Bandeau géant : n'existe qu'une fois la carte dissoute (sur
+  //    le template il vit DERRIÈRE la carte, donc invisible tant
+  //    qu'elle tient), puis dissolution la nuit. Le défilement est
+  //    purement temporel (voir Marquee), jamais lié au scroll.
+  const bOpacity = Math.min(
+    mapRange(progress, 0.115, 0.2, 0, 1),
+    1 - mapRange(progress, 0.4, 0.45, 0, 1),
+  );
 
-  // ── 4. Étoile : GRANDIT à travers l'écran (0.3 → ~4), halo orange ────
-  const starIn = mapRange(progress, 0.48, 0.54, 0, 1);
-  const starOut = 1 - mapRange(progress, 0.82, 0.88, 0, 1);
-  const starP = mapRange(progress, 0.5, 0.84, 0, 1);
+  // Pilule « Explorer » épinglée en bas du plan clair.
+  const pillOpacity = Math.min(
+    mapRange(progress, 0.13, 0.18, 0, 1),
+    1 - mapRange(progress, 0.38, 0.42, 0, 1),
+  );
 
-  // ── 5. État final ────────────────────────────────────────────────────
-  const eIn = mapRange(progress, 0.84, 0.9, 0, 1);
+  // ── 5. Nuit + étoile : entre GRANDE, rétrécit en petit feu orange.
+  const nightIn = mapRange(progress, 0.42, 0.47, 0, 1);
+  const starIn = mapRange(progress, 0.42, 0.48, 0, 1);
+  const starOut = 1 - mapRange(progress, 0.64, 0.72, 0, 1);
+  const starP = mapRange(progress, 0.44, 0.64, 0, 1);
+
+  // ── 6. État final : lettres montées quand la phase s'installe
+  //    (montage conditionnel : les animations lettre par lettre
+  //    démarrent au bon moment, pas au chargement de la page).
+  const eIn = mapRange(progress, 0.68, 0.78, 0, 1);
   const eY = 44 * (1 - eIn);
   const eBlur = 8 * (1 - eIn);
+  const lettersOn = progress > 0.64;
 
   const cardStyle = {};
   if (tilt > 0.001) {
@@ -184,8 +208,7 @@ export default function Hero() {
       ` rotateY(${(-7.5 * tilt).toFixed(2)}deg) scale(${(1 - 0.05 * tilt).toFixed(3)})`;
   }
   if (cardOut < 0.999) cardStyle.opacity = cardOut.toFixed(3);
-  // Une fois dissoute, la carte n'existe plus pour le layout : sa
-  // boîte basculée ne doit pas étendre le document.
+  // Une fois dissoute, la carte n'existe plus pour le layout.
   if (cardOut <= 0.004) cardStyle.display = 'none';
 
   return (
@@ -194,131 +217,117 @@ export default function Hero() {
         <div className="hero-pin">
           {/* ── La carte visuelle : c'est ELLE qui bascule en 3D ────── */}
           <div className="hero-card" style={cardStyle}>
-          {/* ── Fond de carte : dégradés exacts du template ─────────── */}
-          <div className="hero-card-bg" aria-hidden="true" />
+            {/* Fond de carte : dégradés exacts du template */}
+            <div className="hero-card-bg" aria-hidden="true" />
 
-          {/* ── 1. Composition d'ouverture ─────────────────────────── */}
-          <div
-            className="hero-content"
-            style={{
-              opacity: aOpacity,
-              pointerEvents: aOpacity > 0.5 ? 'auto' : 'none',
-            }}
-          >
-            <div className="container hero-grid">
-              <div className="hero-copy">
-                {/* Barre de confiance du template : avatars empilés +
-                    nombre EXACT de recommandations publiées sur le site
-                    (les quatre témoignages de la section Témoignages). */}
-                <Reveal as="div" className="hero-trust">
-                  <span className="trust-faces" aria-hidden="true">
-                    {QUOTES.map((q) => (
-                      <span className="trust-face" key={q.initials}>{q.initials}</span>
-                    ))}
-                  </span>
-                  <span className="trust-text">
-                    Recommandé par <b>{QUOTES.length} professionnels</b>
-                  </span>
-                </Reveal>
-
-                <h1 className="hero-title">
-                  <span className="sr-only">Faire progresser les professionnels.</span>
-                  <span aria-hidden="true">
-                    <Letters text="Faire " />
-                    <RotWord />
-                    <br />
-                    <span className="hero-line">
-                      <Letters text="les professionnels" from={[50, 70]} base={420} />
-                      <span className="accent-dot">.</span>
+            {/* ── 1. Composition d'ouverture ─────────────────────── */}
+            <div
+              className="hero-content"
+              style={{
+                opacity: aOpacity,
+                pointerEvents: aOpacity > 0.5 ? 'auto' : 'none',
+              }}
+            >
+              <div className="container hero-grid">
+                <div className="hero-copy">
+                  {/* Barre de confiance du template : avatars empilés +
+                      nombre EXACT de recommandations publiées sur le site
+                      (les témoignages de la section Témoignages). */}
+                  <Reveal as="div" className="hero-trust">
+                    <span className="trust-faces" aria-hidden="true">
+                      {QUOTES.map((q) => (
+                        <span className="trust-face" key={q.initials}>{q.initials}</span>
+                      ))}
                     </span>
-                  </span>
-                </h1>
+                    <span className="trust-text">
+                      Recommandé par <b>{QUOTES.length} professionnels</b>
+                    </span>
+                  </Reveal>
 
-                <Reveal as="p" className="hero-lead" delay={220}>
-                  J’accompagne les entreprises, les organismes de formation et les
-                  établissements d’enseignement dans le développement des compétences
-                  managériales, professionnelles et pédagogiques — des formations ancrées
-                  dans les réalités du terrain, utiles et directement mobilisables.
-                </Reveal>
+                  <h1 className="hero-title">
+                    <span className="sr-only">Faire progresser les professionnels.</span>
+                    <span aria-hidden="true">
+                      <Letters text="Faire " />
+                      <RotWord />
+                      <br />
+                      <span className="hero-line">
+                        <Letters text="les professionnels" from={[50, 70]} base={420} />
+                        <span className="accent-dot">.</span>
+                      </span>
+                    </span>
+                  </h1>
 
-                <Reveal className="hero-actions" delay={300}>
-                  <a className="btn btn-ghost" href="#expertises">Voir les expertises</a>
-                  <a className="btn btn-solid" href="#contact">
-                    Réserver un appel gratuit <span className="arrow">→</span>
-                  </a>
+                  <Reveal as="p" className="hero-lead" delay={220}>
+                    J’accompagne les entreprises, les organismes de formation et les
+                    établissements d’enseignement dans le développement des compétences
+                    managériales, professionnelles et pédagogiques — des formations ancrées
+                    dans les réalités du terrain, utiles et directement mobilisables.
+                  </Reveal>
+
+                  <Reveal className="hero-actions" delay={300}>
+                    <a className="btn btn-ghost" href="#expertises">Voir les expertises</a>
+                    <a className="btn btn-solid" href="#contact">
+                      Réserver un appel gratuit <span className="arrow">→</span>
+                    </a>
+                  </Reveal>
+                </div>
+
+                <Reveal className="hero-side" delay={160}>
+                  <figure className="hero-portrait">
+                    <img
+                      src="/assets/images/hero-formation-atelier.webp"
+                      alt="Formateur animant un atelier de formation pour des professionnels dans une salle chaleureuse et lumineuse"
+                      width={1399}
+                      height={1600}
+                      fetchPriority="high"
+                      decoding="async"
+                    />
+                    <figcaption className="hero-chip">
+                      <b>{FOUNDER}</b>
+                      <span>{ROLE}, fondateur de {BRAND}</span>
+                    </figcaption>
+                  </figure>
+                  {/* Badge épinglé au-dessus du portrait (supérieur droit) :
+                      numérotation 01…05 du template. */}
+                  <div className="hero-float" aria-hidden="true">
+                    <b>05 domaines</b>
+                    <span>Management · Hôtellerie ·<br />Formateurs · Soft skills · IA</span>
+                  </div>
                 </Reveal>
               </div>
 
-              <Reveal className="hero-side" delay={160}>
-                <figure className="hero-portrait">
-                  <img
-                    src="/assets/images/hero-formation-atelier.webp"
-                    alt="Formateur animant un atelier de formation pour des professionnels dans une salle chaleureuse et lumineuse"
-                    width={1399}
-                    height={1600}
-                    fetchPriority="high"
-                    decoding="async"
-                  />
-                  <figcaption className="hero-chip">
-                    <b>{FOUNDER}</b>
-                    <span>{ROLE}, fondateur de {BRAND}</span>
-                  </figcaption>
-                </figure>
-                {/* Badge épinglé au-dessus du portrait (supérieur droit) :
-                    numérotation 01…05 du template. */}
-                <div className="hero-float" aria-hidden="true">
-                  <b>05 domaines</b>
-                  <span>Management · Hôtellerie ·<br />Formateurs · Soft skills · IA</span>
-                </div>
-              </Reveal>
-            </div>
-
-            {/* Barre de confiance — en bas de la carte, comme le template */}
-            <div className="container hero-foot-wrap">
-              <Reveal className="hero-foot" delay={380}>
-                <ul className="hero-facts">
-                  {FACTS.map((f) => (
-                    <li key={f.strong}>
-                      <strong>{f.strong}</strong>
-                      <span>{f.span}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="hero-note">
-                  Management, hôtellerie, formation de formateurs, soft skills et
-                  intelligence artificielle : des formations pensées pour être mobilisées
-                  dès le retour au poste.
-                </p>
-              </Reveal>
+              {/* Barre de repères — en bas de la carte, comme le template */}
+              <div className="container hero-foot-wrap">
+                <Reveal className="hero-foot" delay={380}>
+                  <ul className="hero-facts">
+                    {FACTS.map((f) => (
+                      <li key={f.strong}>
+                        <strong>{f.strong}</strong>
+                        <span>{f.span}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="hero-note">
+                    Management, hôtellerie, formation de formateurs, soft skills et
+                    intelligence artificielle : des formations pensées pour être mobilisées
+                    dès le retour au poste.
+                  </p>
+                </Reveal>
+              </div>
             </div>
           </div>
-          </div>
 
-          {/* ── Fond de nuit : l'étoile et l'état final vivent dessus ── */}
-          <div
-            className="hero-night"
-            aria-hidden="true"
-            style={{ opacity: nightIn, pointerEvents: 'none' }}
-          />
-
-          {/* ── 3. Scène claire (la carte a explosé) ────────────────── */}
+          {/* ── 2/4. Plan clair : l'anneau vit autour de la carte puis
+              sur la page claire ; le bandeau défile en temps continu. */}
           <div
             className="hero-light-stage"
             aria-hidden="true"
-            style={{ opacity: lightOpacity, pointerEvents: 'none' }}
+            style={{ pointerEvents: 'none' }}
           >
             <div
-              className="hero-ticker"
-              style={{
-                opacity: bOpacity,
-                transform: `translate3d(0, ${bY.toFixed(1)}px, 0)`,
-                filter: bBlur > 0.2 ? `blur(${bBlur.toFixed(1)}px)` : undefined,
-              }}
+              className="hero-ring-wrap"
+              style={{ opacity: cOpacity }}
             >
-              <Marquee progress={progress} items={MOTTOS} />
-            </div>
-
-            <div className="hero-ring-wrap" style={{ opacity: cOpacity, pointerEvents: 'none' }}>
               <div
                 className="hero-ring"
                 style={{
@@ -335,7 +344,7 @@ export default function Hero() {
                       key={card.num}
                       style={{
                         '--ra': `${(i * 360) / RING_CARDS.length}deg`,
-                        transform: `rotateY(${(i * 360) / RING_CARDS.length}deg) translateZ(var(--rz, 360px))`,
+                        transform: `rotateY(${(i * 360) / RING_CARDS.length}deg) translateZ(var(--rz, 340px))`,
                       }}
                     >
                       <div className="ring-media">
@@ -352,6 +361,10 @@ export default function Hero() {
               </div>
             </div>
 
+            <div className="hero-ticker" style={{ opacity: bOpacity }}>
+              <Marquee items={MOTTOS} />
+            </div>
+
             {/* Pilule épinglée en bas, comme « Explore our services » */}
             <a
               className="hero-pill"
@@ -363,16 +376,30 @@ export default function Hero() {
             </a>
           </div>
 
-          {/* ── 4. Étoile signature — grandit à travers l'écran ────── */}
+          {/* ── 5. Fond de nuit : l'étoile et l'état final vivent dessus ── */}
+          <div
+            className="hero-night"
+            aria-hidden="true"
+            style={{ opacity: nightIn, pointerEvents: 'none' }}
+          />
+
+          {/* ── 5. Étoile signature — entre grande, rétrécit en feu orange */}
           <div
             className="hero-star"
             aria-hidden="true"
-            style={{ opacity: Math.min(starIn, starOut), pointerEvents: 'none' }}
+            style={{
+              opacity: Math.min(starIn, starOut),
+              '--orbit': (0.55 + 0.45 * starP).toFixed(3),
+              pointerEvents: 'none',
+            }}
           >
-            <StarBurst progress={starP} size={210} grow />
+            <div className="hero-star-orbit" aria-hidden="true">
+              <span className="hero-star-dot" />
+            </div>
+            <StarBurst progress={starP} size={200} settle />
           </div>
 
-          {/* ── 5. État final de la scène ───────────────────────────── */}
+          {/* ── 6. État final : composition diagonale du template ── */}
           <div
             className="hero-final"
             aria-hidden="true"
@@ -383,13 +410,20 @@ export default function Hero() {
               pointerEvents: eIn > 0.6 ? 'auto' : 'none',
             }}
           >
-            <p className="hero-final-kicker">Formation &amp; accompagnement professionnel</p>
-            <p className="hero-final-title">
-              Faire grandir les professionnels<span className="accent-dot">.</span>
+            <p className="hero-final-line hero-final-line1">
+              {lettersOn && <Letters text="Faire grandir" base={0} step={44} />}
             </p>
-            <a className="btn btn-solid" href="#contact" tabIndex={eIn > 0.6 ? 0 : -1}>
-              Réserver un appel gratuit <span className="arrow">→</span>
-            </a>
+            <p className="hero-final-line hero-final-line2">
+              {lettersOn && (
+                <Letters text="les professionnels." from={[50, 70]} base={160} step={44} />
+              )}
+            </p>
+            <div className="hero-final-side">
+              <p className="hero-final-kicker">Formation &amp; accompagnement professionnel</p>
+              <a className="btn btn-solid" href="#contact" tabIndex={eIn > 0.6 ? 0 : -1}>
+                Réserver un appel gratuit <span className="arrow">→</span>
+              </a>
+            </div>
           </div>
         </div>
       </div>
