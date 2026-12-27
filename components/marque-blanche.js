@@ -13,20 +13,13 @@ export default function MarqueBlanche() {
       <div className="container split split-reverse">
         <div className="split-copy">
           <Reveal as="h2" className="title" split="words">Votre partenaire pédagogique, sous votre identité.</Reveal>
+          {/* Retour 28/12 : premier paragraphe conservé ; deuxième et
+              troisième supprimés ; question au-dessus du CTA retirée. */}
           <Reveal as="p" className="lead" delay={70}>
             Vous êtes un organisme de formation et vous recherchez un formateur indépendant
-            pour renforcer votre capacité d’intervention ?
+            pour renforcer votre capacité d’intervention&nbsp;?
           </Reveal>
-          <Reveal as="p" delay={110}>
-            Je peux intervenir en sous-traitance et, selon le cadre de la mission, en
-            marque blanche.
-          </Reveal>
-          <Reveal as="p" delay={150}>
-            Cela signifie que je peux assurer les interventions qui me sont confiées en
-            adoptant l’identité de votre structure, dans le respect de vos exigences et de
-            votre organisation.
-          </Reveal>
-          <Reveal as="p" className="strong-line" delay={190}>
+          <Reveal as="p" className="strong-line" delay={110}>
             Une collaboration pensée pour être fluide, professionnelle et adaptée à vos besoins.
           </Reveal>
           <Reveal as="ul" className="check-list" delay={230}>
@@ -39,10 +32,7 @@ export default function MarqueBlanche() {
               </li>
             ))}
           </Reveal>
-          <Reveal as="p" className="strong-line" delay={270}>
-            Vous avez un besoin ponctuel ou un partenariat à construire ?
-          </Reveal>
-          <Reveal delay={310}>
+          <Reveal delay={150}>
             <a className="btn btn-solid" href="#contact">Discutons d’une collaboration <span className="arrow">→</span></a>
           </Reveal>
         </div>

@@ -5,6 +5,10 @@ import { BRAND } from '../lib/brand';
 /**
  * En-tête flottant — pastille pilule du template.
  *
+ * La pilule vit DANS le hero : son bord supérieur est aligné sur le
+ * bord supérieur de la carte (top = var(--hero-edge)), elle chevauche
+ * le haut du hero au lieu de vivre au-dessus.
+ *
  * Comportements repris du template et du site déployé : pastille qui se
  * resserre au défilement, menu mobile en voile, fermeture par Échap,
  * scroll-spy du lien de section visible — auxquels s'ajoute le
@@ -16,8 +20,8 @@ const NAV = [
   { href: '#expertises', label: 'Expertises', target: 'expertises' },
   { href: '#entreprises', label: 'Pour les entreprises', target: 'entreprises' },
   { href: '#organismes', label: 'Pour les organismes', target: 'organismes' },
-  { href: '#apropos', label: 'À propos', target: 'apropos' },
-  { href: '#contact', label: 'Contact', target: 'contact' },
+  // « À propos » et « Contact » vivent dans le footer — plus besoin
+  // de les dupliquer dans le header (retour utilisateur du 28/12).
 ];
 
 function RollLabel({ label }) {

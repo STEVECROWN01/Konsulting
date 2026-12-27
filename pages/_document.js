@@ -26,6 +26,7 @@ const jsonLd = {
     'Formation de formateurs',
     'Soft skills',
     'Intelligence artificielle',
+    'Accompagnement VAE',
   ],
 };
 

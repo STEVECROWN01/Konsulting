@@ -32,8 +32,8 @@ const MILESTONES = [
   },
   {
     time: 'Aujourd’hui',
-    title: 'Cinq domaines d’intervention',
-    body: 'Management, hôtellerie, formation de formateurs, soft skills et intelligence artificielle.',
+    title: 'Six domaines d’intervention',
+    body: 'Management, hôtellerie, formation de formateurs, soft skills, intelligence artificielle et accompagnement VAE.',
   },
 ];
 

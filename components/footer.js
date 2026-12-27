@@ -31,6 +31,7 @@ const EXPERTISES = [
   { href: '/#expertises', label: 'Formation de formateurs' },
   { href: '/#expertises', label: 'Soft skills' },
   { href: '/#expertises', label: 'Intelligence artificielle' },
+  { href: '/#expertises', label: 'Accompagnement VAE' },
 ];
 
 // Réseaux sociaux du fondateur — icônes affichées, liens par défaut
@@ -120,7 +121,10 @@ function Globe() {
     // régulier le long de la ligne orbitale, avec un décalage animé (le
     // texte circule autour du globe). L'alpha suit la profondeur : net sur
     // l'arc avant, estompé derrière.
+    // Le grand axe de l'orbite s'ajuste à la largeur réelle du canvas :
+    // la mention reste entière, jamais clippée par un bord (retour 28/12).
     const RING = { a: 1.62, b: 0.46, tilt: (14 * Math.PI) / 180 };
+    const ringScaleFor = (R, w) => Math.min(1, (w / 2 - 20) / (R * RING.a));
     const buildArcTable = (a, b) => {
       const N = 180;
       const step = (Math.PI * 2) / N;
@@ -140,8 +144,8 @@ function Globe() {
     const arcTables = {};
 
     const drawOrbitText = (now, cx, cy, R, w) => {
-      const a = R * RING.a;
-      const b = R * RING.b;
+      const a = R * RING.a * ringScaleFor(R, w);
+      const b = R * RING.b * ringScaleFor(R, w);
       const key = `${Math.round(R)}`;
       if (!arcTables[key]) arcTables[key] = buildArcTable(a, b);
       const { pts: tbl, len } = arcTables[key];
@@ -242,10 +246,13 @@ function Globe() {
 
       ctx.clearRect(0, 0, w, h);
 
-      // Halo chaud
-      const halo = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 2.1);
-      halo.addColorStop(0, 'rgba(255,110,40,0.16)');
-      halo.addColorStop(0.55, 'rgba(255,90,31,0.05)');
+      // Halo chaud — cercle STRICTEMENT CONTENU dans le canvas : le
+      // dégradé atteint l'alpha zéro avant le bord le plus proche,
+      // aucune limite rectangulaire du canvas n'est perceptible.
+      const haloR = Math.min(w, h) * 0.48;
+      const halo = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, haloR);
+      halo.addColorStop(0, 'rgba(255,110,40,0.14)');
+      halo.addColorStop(0.5, 'rgba(255,90,31,0.035)');
       halo.addColorStop(1, 'rgba(255,90,31,0)');
       ctx.fillStyle = halo;
       ctx.fillRect(0, 0, w, h);
@@ -375,14 +382,13 @@ export default function Footer() {
             <Reveal as="h2" className="footer-cta-title" split="words">
               Et si nous faisions progresser vos compétences ensemble ?
             </Reveal>
-            <Reveal as="p" className="footer-cta-lead" delay={70}>
-              Vous avez un projet de formation, un besoin d’intervention ou une
-              recherche de partenaire pédagogique ?
-            </Reveal>
+            {/* Retour 28/12 : une seule phrase de description (avec les
+                infos du site de référence : programmes sur demande,
+                devis sous 48 h), plus de note sous les CTA. */}
             <Reveal as="p" className="footer-cta-lead" delay={110}>
-              Que vous représentiez une entreprise, un organisme de formation
-              ou un établissement d’enseignement, je vous propose d’échanger
-              sur votre contexte et vos objectifs.
+              Programmes de formation sur demande, devis personnalisé sous
+              48&nbsp;h — que vous représentiez une entreprise, un organisme de
+              formation ou un établissement d’enseignement.
             </Reveal>
             <Reveal as="p" className="footer-cta-strong" delay={150}>
               Parlons de votre besoin. Construisons une réponse adaptée.
@@ -396,14 +402,10 @@ export default function Footer() {
               </a>
               <a
                 className="btn btn-ghost"
-                href={`mailto:${EMAIL}?subject=${encodeURIComponent(`Projet de formation — ${BRAND}`)}`}
+                href={`mailto:${EMAIL}?subject=${encodeURIComponent(`Demande du portfolio — ${BRAND}`)}`}
               >
-                Présenter mon projet par e-mail
+                Demander le portfolio (PDF)
               </a>
-            </Reveal>
-            <Reveal as="p" className="footer-cta-note" delay={230}>
-              Un premier échange pour comprendre votre besoin et envisager les
-              possibilités de collaboration.
             </Reveal>
           </div>
 
@@ -461,6 +463,11 @@ export default function Footer() {
                 Prendre rendez-vous
               </a>
             </li>
+            <li>
+              <a href={`mailto:${EMAIL}?subject=${encodeURIComponent(`Demande du portfolio — ${BRAND}`)}`}>
+                Portfolio (PDF)
+              </a>
+            </li>
           </ul>
           <ul className="footer-social" aria-label="Réseaux sociaux">
             {SOCIALS.map((s) => (
@@ -484,6 +491,14 @@ export default function Footer() {
           <a href="/confidentialite">Politique de confidentialité</a>
         </p>
       </div>
+
+      {/* Déclaration d'activité de formation — mention légale du site
+          de référence (lk-konsulting.com). */}
+      <p className="footer-declaration">
+        Déclaration d’activité enregistrée sous le numéro 93060895006 auprès du
+        préfet de région de Provence-Alpes-Côte d’Azur. Cet enregistrement ne
+        vaut pas agrément de l’État.
+      </p>
     </footer>
   );
 }

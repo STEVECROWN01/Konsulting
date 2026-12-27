@@ -3,6 +3,7 @@ import { BRAND, FOUNDER, ROLE, BASE } from '../lib/brand';
 import Header from '../components/header';
 import Hero from '../components/hero';
 import Collage from '../components/collage';
+import StartCard from '../components/start-card';
 import Dash from '../components/dash';
 import About from '../components/about';
 import Pratiques from '../components/pratiques';
@@ -12,9 +13,7 @@ import Publics from '../components/publics';
 import Methode from '../components/methode';
 import MarqueBlanche from '../components/marque-blanche';
 import Process from '../components/process';
-import References from '../components/references';
 import Quotes from '../components/quotes';
-import Themes from '../components/themes';
 import Faq from '../components/faq';
 import Footer from '../components/footer';
 
@@ -27,7 +26,7 @@ export default function Home() {
         <title>{`${BRAND} — Formation & accompagnement professionnel | ${FOUNDER}`}</title>
         <meta
           name="description"
-          content={`${ROLE}, ${FOUNDER} accompagne entreprises, organismes de formation et établissements d’enseignement : management, hôtellerie, formation de formateurs, soft skills et intelligence artificielle. ${BASE}, France entière.`}
+          content={`${ROLE}, ${FOUNDER} accompagne entreprises, organismes de formation et établissements d’enseignement : management, hôtellerie, formation de formateurs, soft skills, intelligence artificielle et accompagnement VAE. ${BASE}, France entière.`}
         />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content={BRAND} />
@@ -38,7 +37,7 @@ export default function Home() {
         />
         <meta
           property="og:description"
-          content="Faire progresser les compétences. Faire évoluer les pratiques. Faire grandir les professionnels. Management, hôtellerie, formation de formateurs, soft skills et intelligence artificielle."
+          content="Faire progresser les compétences. Faire évoluer les pratiques. Faire grandir les professionnels. Management, hôtellerie, formation de formateurs, soft skills, intelligence artificielle et accompagnement VAE."
         />
         <meta property="og:url" content={SITE_URL} />
         <meta property="og:image" content={`${SITE_URL}assets/images/og-image.jpg`} />
@@ -51,7 +50,7 @@ export default function Home() {
         />
         <meta
           name="twitter:description"
-          content="Formateur indépendant certifié : management, hôtellerie, formation de formateurs, soft skills et intelligence artificielle."
+          content="Formateur indépendant certifié : management, hôtellerie, formation de formateurs, soft skills, intelligence artificielle et accompagnement VAE."
         />
         <meta name="twitter:image" content={`${SITE_URL}assets/images/og-image.jpg`} />
       </Head>
@@ -62,6 +61,7 @@ export default function Home() {
       <main id="contenu">
         <Hero />
         <Collage />
+        <StartCard />
         <Dash />
         <About />
         <Pratiques />
@@ -71,9 +71,7 @@ export default function Home() {
         <Methode />
         <MarqueBlanche />
         <Process />
-        <References />
         <Quotes />
-        <Themes />
         <Faq />
       </main>
 

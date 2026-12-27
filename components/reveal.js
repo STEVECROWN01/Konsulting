@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /**
  * Révélations d'entrée / sortie au défilement — conventions Varrow.
@@ -71,30 +71,37 @@ export default function Reveal({
 }) {
   const ref = useRef(null);
 
+  // La visibilité vit dans l'ÉTAT React (plus jamais classList) : quand
+  // un parent re-rend (ex. carte « pratiques » qui s'ouvre au survol),
+  // React recalcule className en CONSERVANT « is-visible » — les cartes
+  // ne disparaissent plus au survol (bug critique du 28/12).
+  const [visible, setVisible] = useState(false);
+
   useEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      el.classList.add('is-visible');
-      return undefined;
+      // Mise en pose asynchrone (pas de setState synchrone dans l'effet).
+      const raf = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(raf);
     }
 
-    let visible = el.classList.contains('is-visible');
+    let vis = false;
 
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           const ratio = entry.intersectionRatio;
-          if (!visible && ratio >= 0.06) {
-            visible = true;
-          } else if (visible && ratio < 0.015) {
-            visible = false;
+          if (!vis && ratio >= 0.06) {
+            vis = true;
+          } else if (vis && ratio < 0.015) {
+            vis = false;
           } else {
             return; // hystérésis : état conservé entre les deux seuils
           }
-          el.style.transitionDelay = visible && delay ? `${delay}ms` : '0ms';
-          el.classList.toggle('is-visible', visible);
+          el.style.transitionDelay = vis && delay ? `${delay}ms` : '0ms';
+          setVisible(vis);
         });
       },
       // Seuils resserrés : les grands éléments (listes FAQ, grilles)
@@ -112,7 +119,7 @@ export default function Reveal({
   return (
     <Tag
       ref={ref}
-      className={`reveal ${isSplit ? 'wsplit ' : ''}${variant ? `reveal-${variant} ` : ''}${className}`.trim()}
+      className={`reveal ${visible ? 'is-visible ' : ''}${isSplit ? 'wsplit ' : ''}${variant ? `reveal-${variant} ` : ''}${className}`.trim()}
       {...rest}
     >
       {inner}

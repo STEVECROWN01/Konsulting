@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import Reveal from './reveal';
 import { useSceneProgress, mapRange } from './scene';
-import { BRAND } from '../lib/brand';
 
 /**
  * Section « layers » — la conviction en pile isométrique.
@@ -47,20 +46,14 @@ export default function Layers() {
             Une formation n’a de valeur<br />
             que lorsqu’elle <em>fait évoluer les pratiques.</em>
           </Reveal>
-          <Reveal as="p" delay={70}>
-            Former ne consiste pas simplement à transmettre des informations. C’est donner aux
-            professionnels les moyens de comprendre, d’agir différemment et de progresser
-            durablement dans leur environnement de travail.
-          </Reveal>
+          {/* Retour 28/12 : seul le paragraphe du milieu demeure (les
+              premier et troisième ont été supprimés), la bande « Mon
+              objectif » est retirée. */}
           <Reveal as="p" delay={110}>
             Mon parcours m’a conduit du management hôtelier à l’enseignement, puis à la
             formation professionnelle. J’y ai développé une vision exigeante de la
             transmission : comprendre les réalités du métier, tenir compte des personnes,
             adapter les méthodes et relier les apprentissages aux situations concrètes.
-          </Reveal>
-          <Reveal as="p" delay={150}>
-            Aujourd’hui, avec {BRAND}, je mets cette expérience au service des entreprises,
-            des organismes de formation et des établissements d’enseignement.
           </Reveal>
 
           {/* Rail de progression — jalons activés par le défilement */}
@@ -75,10 +68,6 @@ export default function Layers() {
               </div>
             ))}
           </div>
-
-          <Reveal as="p" className="layers-highlight" delay={90}>
-            Mon objectif : transformer les compétences en capacités d’action.
-          </Reveal>
         </div>
       </div>
     </section>
