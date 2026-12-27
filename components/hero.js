@@ -1,39 +1,40 @@
 import { useEffect, useRef, useState } from 'react';
-import Reveal from './reveal';
 import Marquee from './marquee';
 import StarBurst from './star-burst';
-import { useSceneProgress, mapRange } from './scene';
+import { useSceneProgress, mapRange, lerp } from './scene';
 import { QUOTES } from './quotes';
 import { BRAND, FOUNDER, ROLE, BASE } from '../lib/brand';
 
 /**
- * Hero épinglé — chorégraphie mesurée en direct sur le template Varrow
- * (scène de 660 vh, pin collant pendant 560 vh, comme le template :
- * 5 940 px de section pour 900 px de viewport).
+ * Hero épinglé — chorégraphie mesurée en direct sur le template Varrow.
  *
- * Phases (progression p 0 → 1 de la scène) :
- * 1. Ouverture posée : carte sombre plein cadre, contenu top-aligné
- *    (le header flotte AU-DESSUS, aucun espace de compensation à
- *    l'intérieur — pilule compacte ~44 px, titre 84 px, grand vide
- *    ~120 px, paragraphe étroit, boutons fantôme puis orange).
- * 2. Explosion (p 0.10-0.16) : la carte pivote en 3D et se dissout,
- *    révélant le plan clair de la page — l'ouverture reste lisible
- *    jusqu'au bout, comme sur le template.
- * 4. Plan clair (p 0.10-0.42) : l'anneau tourne (carte avant ~300×430),
- *    le bandeau de mots géants (150 px, texte sombre, ~35 % du haut)
- *    défile en TEMPS CONTINU (~73 px/s mesurés) — indépendant du
- *    scroll, exactement comme le template — et la pilule « Explorer »
- *    reste épinglée en bas.
- * 5. Nuit + étoile (p 0.42-0.68) : fond noir bord à bord, l'étoile
- *    blanche à quatre branches entre GRANDE (~45 vh) puis rétrécit
- *    en petite étoile orange à halo (anneau pointillé + point en
- *    orbite), comme mesuré sur le template.
- * 6. État final (p 0.68+) : titre diagonal — ligne 1 en haut à gauche,
- *    ligne 2 alignée à droite en bas — animé lettre par lettre
- *    (-40/60 px et +50/70 px, cascade 38 ms : conventions mesurées du
- *    template), kicker et appel à l'action en bas à gauche.
+ * La scène (≈ 6 écrans) vit entière dans UNE carte sombre arrondie,
+ * aux marges de la page, qui reste épinglée pendant tout le défilement :
  *
- * prefers-reduced-motion : la scène est court-circuitée.
+ * 1. Ouverture (p 0–0.15) : la carte est pleine — titre à mot tournant
+ *    aligné en haut (comme le template : 84 px, ~50 px sous le bord),
+ *    paragraphe étroit, boutons fantôme puis pilule blanche, portrait
+ *    3:4 à droite, et en bas la nouvelle barre de pied :
+ *    recommandations (sans fond) à gauche, « +20 ans » au centre,
+ *    « Depuis 2018 / Côte d'Azur » à droite.
+ * 2. Métamorphose (p 0.15–0.27) : la carte RÉTRÉCIT en douceur avec une
+ *    bascule 3D (rotateX/rotateY), son contenu se fond en carte 01 —
+ *    elle DEVIENT la première carte de l'anneau (template : 1397×857 →
+ *    330×431). Le plan clair apparaît autour d'elle.
+ * 3. Anneau (p 0.27–0.60) : cinq cartes (les cinq domaines), la 01 de
+ *    face au départ, la rotation mène à la 05 de face — chaque domaine
+ *    défile avant la nuit. Bandeau géant en temps continu, pilule
+ *    « Explorer » en bas.
+ * 4. Nuit + étoile (p 0.60–0.90) : l'étoile blanche GRANDIT
+ *    progressivement (petite → géante, croissance pilotée par le
+ *    scroll — template : 113 px → 5 864 px mesurés) puis se concentre
+ *    en petite étoile orange à halo, anneau pointillé et point en
+ *    orbite — elle ne repart pas.
+ * 5. État final (p 0.87+) : titre diagonal lettre par lettre
+ *    (« Faire grandir » en haut à gauche, « les professionnels. »
+ *    aligné à droite en bas), kicker et CTA en bas à gauche.
+ *
+ * Sans JS et prefers-reduced-motion : carte posée, contenu complet.
  */
 
 const MOTTOS = [
@@ -80,12 +81,6 @@ const RING_CARDS = [
   },
 ];
 
-const FACTS = [
-  { strong: '20+ ans', span: 'de management hôtelier' },
-  { strong: 'Depuis 2018', span: 'formateur indépendant' },
-  { strong: BASE, span: 'interventions partout en France' },
-];
-
 const WORDS = ['progresser', 'évoluer', 'grandir'];
 
 /* Découpage lettre à lettre — conventions mesurées sur le template :
@@ -125,7 +120,6 @@ function RotWord() {
     return () => clearInterval(t);
   }, []);
 
-  // Une fois la sortie terminée, le mot sortant est démonté.
   useEffect(() => {
     if (state.prev === null) return undefined;
     const t = setTimeout(() => setState((s) => ({ ...s, prev: null })), 760);
@@ -147,103 +141,158 @@ function RotWord() {
   );
 }
 
+const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
 export default function Hero() {
   const sceneRef = useRef(null);
+  const pinRef = useRef(null);
   const progress = useSceneProgress(sceneRef);
+  const [pinSize, setPinSize] = useState(null);
 
-  // ── 1. Ouverture : tenue jusqu'à l'explosion, puis basculement 3D ──
-  const tilt = mapRange(progress, 0.1, 0.16, 0, 1);
-  const aOpacity = 1 - mapRange(progress, 0.1, 0.15, 0, 1);
-  const cardOut = 1 - mapRange(progress, 0.12, 0.17, 0, 1);
+  // Taille du pin (la carte) — pour interpoler la réduction vers la
+  // taille de carte d'anneau (template : 1397×857 → 330×431).
+  useEffect(() => {
+    const measure = () => {
+      const el = pinRef.current;
+      if (!el) return;
+      setPinSize({ w: el.clientWidth, h: el.clientHeight });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
 
-  // ── 2/4. Anneau : entre au moment de l'explosion de la carte (le
-  //    template garde son ouverture parfaitement lisible — aucune
-  //    carte ne couvre le texte), orbite sur le plan clair pendant que
-  //    la progression pilote sa rotation, puis se dissout la nuit.
-  const cIn = mapRange(progress, 0.11, 0.19, 0, 1);
-  const cOut = 1 - mapRange(progress, 0.4, 0.46, 0, 1);
-  const cOpacity = Math.min(cIn, cOut);
-  // Redressement + grandissement mesurés sur le template.
-  const tiltX = 3.38 * (1 - cIn);
-  const tiltY = -4.65 * (1 - cIn);
-  const tiltZ = -2.96 * (1 - cIn);
-  const cScale = 0.9 + 0.24 * mapRange(progress, 0.11, 0.4, 0, 1);
-  // Décalage -36° (un demi-créneau) : à l'entrée, les cartes flanquent
-  // le centre (±36°) puis la rotation les fait défiler.
-  const ringTurn = -36 - 144 * mapRange(progress, 0.12, 0.4, 0, 1);
+  const p = progress;
 
-  // ── 4. Bandeau géant : n'existe qu'une fois la carte dissoute (sur
-  //    le template il vit DERRIÈRE la carte, donc invisible tant
-  //    qu'elle tient), puis dissolution la nuit. Le défilement est
-  //    purement temporel (voir Marquee), jamais lié au scroll.
-  const bOpacity = Math.min(
-    mapRange(progress, 0.115, 0.2, 0, 1),
-    1 - mapRange(progress, 0.4, 0.45, 0, 1),
-  );
+  /* ── 1 + 2. La carte : tenue, puis réduction douce vers l'anneau ── */
+  // Géométrie de l'anneau : carte 280×365, anneau RZ 300, perspective
+  // 1800. La carte de face paraît 280×f (f = 1800/(1800−300) = 1,2) —
+  // la carte du hero rétrécit EXACTEMENT vers cette taille apparente.
+  const mT = mapRange(p, 0.15, 0.27, 0, 1); // progression de la métamorphose
+  const mE = easeInOut(mT);
+  const RZ = 300;
+  const PERSP = 1800;
+  const f = PERSP / (PERSP - RZ);
+  const ringW = Math.round(280 * f);
+  const ringH = Math.round(365 * f);
+  const cardW = pinSize ? Math.round(lerp(pinSize.w, ringW, mE)) : null;
+  const cardH = pinSize ? Math.round(lerp(pinSize.h, ringH, mE)) : null;
+  // Bascule 3D au cœur de la réduction (mesurée : ~±10°), nulle aux extrémités.
+  const tiltK = Math.sin(mT * Math.PI);
+  const cardTransform =
+    `translate(-50%,-50%)` +
+    (mT <= 0
+      ? ''
+      : ` perspective(1300px) rotateX(${(7 * tiltK).toFixed(2)}deg) rotateY(${(-11 * tiltK).toFixed(2)}deg)`);
+  // Le contenu d'ouverture se fond pendant que la carte 01 apparaît dessus.
+  const openO = 1 - mapRange(p, 0.16, 0.225, 0, 1);
+  const c01O = mapRange(p, 0.205, 0.26, 0, 1);
+  // Métamorphose terminée : l'anneau porte la carte 01, l'original disparaît.
+  const cardO = mT >= 1 ? 0 : 1 - mapRange(p, 0.262, 0.272, 0, 1);
 
-  // Pilule « Explorer » épinglée en bas du plan clair.
-  const pillOpacity = Math.min(
-    mapRange(progress, 0.13, 0.18, 0, 1),
-    1 - mapRange(progress, 0.38, 0.42, 0, 1),
-  );
+  /* ── 3. Plan clair : fond, bandeau, anneau, pilule ──────────────── */
+  const lightO = mapRange(p, 0.155, 0.26, 0, 1) * (1 - mapRange(p, 0.6, 0.68, 0, 1));
+  const ringO =
+    mapRange(p, 0.175, 0.265, 0, 1) * (1 - mapRange(p, 0.596, 0.664, 0, 1));
+  const marqueeO =
+    mapRange(p, 0.165, 0.26, 0, 1) * (1 - mapRange(p, 0.588, 0.656, 0, 1));
+  const pillO =
+    mapRange(p, 0.19, 0.265, 0, 1) * (1 - mapRange(p, 0.578, 0.646, 0, 1));
+  // Rotation : la 01 de face au départ → la 05 de face à l'arrivée.
+  const ringTurn = -288 * mapRange(p, 0.27, 0.6, 0, 1);
+  // Redressement mesuré sur le template (l'anneau se pose en tournant).
+  const settle = mapRange(p, 0.175, 0.30, 0, 1);
+  const tiltX = 3.38 * (1 - settle);
+  const tiltY = -4.65 * (1 - settle);
+  const tiltZ = -2.96 * (1 - settle);
+  const ringScale = 0.9 + 0.1 * settle;
 
-  // ── 5. Nuit + étoile : entre GRANDE, rétrécit en petit feu orange.
-  const nightIn = mapRange(progress, 0.42, 0.47, 0, 1);
-  const starIn = mapRange(progress, 0.42, 0.48, 0, 1);
-  const starOut = 1 - mapRange(progress, 0.64, 0.72, 0, 1);
-  const starP = mapRange(progress, 0.44, 0.64, 0, 1);
+  /* ── 4. Nuit + étoile qui GRANDIT, puis se concentre ─────────────── */
+  const nightO = mapRange(p, 0.6, 0.68, 0, 1);
+  const starGrow = mapRange(p, 0.68, 0.83, 0, 1);
+  const starScale = 0.05 + 1.5 * starGrow;
+  const starO = mapRange(p, 0.665, 0.71, 0, 1) * (1 - mapRange(p, 0.83, 0.885, 0, 1));
+  const emberO = mapRange(p, 0.845, 0.9, 0, 1);
 
-  // ── 6. État final : lettres montées quand la phase s'installe
-  //    (montage conditionnel : les animations lettre par lettre
-  //    démarrent au bon moment, pas au chargement de la page).
-  const eIn = mapRange(progress, 0.68, 0.78, 0, 1);
+  /* ── 5. État final : lettres montées quand la phase s'installe ──── */
+  const eIn = mapRange(p, 0.87, 0.955, 0, 1);
   const eY = 44 * (1 - eIn);
   const eBlur = 8 * (1 - eIn);
-  const lettersOn = progress > 0.64;
+  const lettersOn = p > 0.86;
 
-  const cardStyle = {};
-  if (tilt > 0.001) {
-    cardStyle.transform =
-      `perspective(1300px) rotateX(${(3.5 * tilt).toFixed(2)}deg)` +
-      ` rotateY(${(-7.5 * tilt).toFixed(2)}deg) scale(${(1 - 0.05 * tilt).toFixed(3)})`;
+  const cardStyle = {
+    transform: cardTransform,
+    opacity: cardO,
+    pointerEvents: mT < 0.5 ? 'auto' : 'none',
+  };
+  if (cardW && cardH) {
+    cardStyle.width = `${cardW}px`;
+    cardStyle.height = `${cardH}px`;
   }
-  if (cardOut < 0.999) cardStyle.opacity = cardOut.toFixed(3);
-  // Une fois dissoute, la carte n'existe plus pour le layout.
-  if (cardOut <= 0.004) cardStyle.display = 'none';
 
   return (
-    <section className="hero-frame frame" id="top" aria-label="Introduction">
+    <section className="hero-frame" id="top" aria-label="Introduction">
       <div className="hero-scene" ref={sceneRef}>
-        <div className="hero-pin">
-          {/* ── La carte visuelle : c'est ELLE qui bascule en 3D ────── */}
+        <div className="hero-pin" ref={pinRef}>
+          {/* ── 3. Plan clair : vit SOUS la carte, puis l'anneau ─────── */}
+          <div className="hero-light-stage" aria-hidden="true" style={{ opacity: lightO }}>
+            <div className="hero-ticker" style={{ opacity: marqueeO }}>
+              <Marquee items={MOTTOS} />
+            </div>
+
+            <div className="hero-ring-wrap" style={{ opacity: ringO }}>
+              <div
+                className="hero-ring"
+                style={{
+                  transform: `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) rotateZ(${tiltZ.toFixed(2)}deg) scale(${ringScale.toFixed(3)})`,
+                }}
+              >
+                <div
+                  className="hero-rotor"
+                  style={{ transform: `rotateY(${ringTurn.toFixed(2)}deg)` }}
+                >
+                  {RING_CARDS.map((card, i) => (
+                    <article
+                      className={`ring-card${i === 0 ? ' is-front' : ''}`}
+                      key={card.num}
+                      style={{
+                        transform: `rotateY(${(i * 360) / RING_CARDS.length}deg) translateZ(300px)`,
+                      }}
+                    >
+                      <div className="ring-media">
+                        <img src={card.img} alt="" width={1200} height={800} loading="lazy" decoding="async" />
+                      </div>
+                      <div className="ring-body">
+                        <p className="ring-num">{card.num} <span>— {BRAND}</span></p>
+                        <h3 className="ring-name">{card.name}</h3>
+                        <p className="ring-meta">{card.meta}</p>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Pilule épinglée en bas, comme « Explore our services » */}
+            <a
+              className="hero-pill"
+              href="#expertises"
+              tabIndex={pillO > 0.6 ? 0 : -1}
+              style={{ opacity: pillO, pointerEvents: pillO > 0.6 ? 'auto' : 'none' }}
+            >
+              Explorer les expertises <span className="arrow">→</span>
+            </a>
+          </div>
+
+          {/* ── La carte visuelle : c'est ELLE qui rétrécit ──────────── */}
           <div className="hero-card" style={cardStyle}>
             {/* Fond de carte : dégradés exacts du template */}
             <div className="hero-card-bg" aria-hidden="true" />
 
-            {/* ── 1. Composition d'ouverture ─────────────────────── */}
-            <div
-              className="hero-content"
-              style={{
-                opacity: aOpacity,
-                pointerEvents: aOpacity > 0.5 ? 'auto' : 'none',
-              }}
-            >
-              <div className="container hero-grid">
+            {/* ── 1. Composition d'ouverture ─────────────────────────── */}
+            <div className="hero-content" style={{ opacity: openO, pointerEvents: openO > 0.5 ? 'auto' : 'none' }}>
+              <div className="hero-top">
                 <div className="hero-copy">
-                  {/* Barre de confiance du template : avatars empilés +
-                      nombre EXACT de recommandations publiées sur le site
-                      (les témoignages de la section Témoignages). */}
-                  <Reveal as="div" className="hero-trust">
-                    <span className="trust-faces" aria-hidden="true">
-                      {QUOTES.map((q) => (
-                        <span className="trust-face" key={q.initials}>{q.initials}</span>
-                      ))}
-                    </span>
-                    <span className="trust-text">
-                      Recommandé par <b>{QUOTES.length} professionnels</b>
-                    </span>
-                  </Reveal>
-
                   <h1 className="hero-title">
                     <span className="sr-only">Faire progresser les professionnels.</span>
                     <span aria-hidden="true">
@@ -257,22 +306,22 @@ export default function Hero() {
                     </span>
                   </h1>
 
-                  <Reveal as="p" className="hero-lead" delay={220}>
-                    J’accompagne les entreprises, les organismes de formation et les
-                    établissements d’enseignement dans le développement des compétences
-                    managériales, professionnelles et pédagogiques — des formations ancrées
-                    dans les réalités du terrain, utiles et directement mobilisables.
-                  </Reveal>
+                  <p className="hero-lead">
+                    Entreprises, organismes de formation &amp; établissements d’enseignement :
+                    développez des compétences managériales, professionnelles et pédagogiques —
+                    des formations ancrées dans les réalités du terrain, utiles et directement
+                    mobilisables.
+                  </p>
 
-                  <Reveal className="hero-actions" delay={300}>
+                  <div className="hero-actions">
                     <a className="btn btn-ghost" href="#expertises">Voir les expertises</a>
                     <a className="btn btn-solid" href="#contact">
                       Réserver un appel gratuit <span className="arrow">→</span>
                     </a>
-                  </Reveal>
+                  </div>
                 </div>
 
-                <Reveal className="hero-side" delay={160}>
+                <div className="hero-side">
                   <figure className="hero-portrait">
                     <img
                       src="/assets/images/hero-formation-atelier.webp"
@@ -293,113 +342,80 @@ export default function Hero() {
                     <b>05 domaines</b>
                     <span>Management · Hôtellerie ·<br />Formateurs · Soft skills · IA</span>
                   </div>
-                </Reveal>
+                </div>
               </div>
 
-              {/* Barre de repères — en bas de la carte, comme le template */}
-              <div className="container hero-foot-wrap">
-                <Reveal className="hero-foot" delay={380}>
-                  <ul className="hero-facts">
-                    {FACTS.map((f) => (
-                      <li key={f.strong}>
-                        <strong>{f.strong}</strong>
-                        <span>{f.span}</span>
-                      </li>
+              {/* Pied du hero — bande de recommandations (sans fond) à
+                  gauche, « +20 ans » au centre, repères à droite. */}
+              <div className="hero-foot">
+                <div className="hero-trust">
+                  <span className="trust-faces" aria-hidden="true">
+                    {QUOTES.map((q) => (
+                      <span className="trust-face" key={q.initials}>{q.initials}</span>
                     ))}
-                  </ul>
-                  <p className="hero-note">
-                    Management, hôtellerie, formation de formateurs, soft skills et
-                    intelligence artificielle : des formations pensées pour être mobilisées
-                    dès le retour au poste.
+                  </span>
+                  <span className="trust-text">
+                    Recommandé par <b>{QUOTES.length} professionnels</b>
+                  </span>
+                </div>
+                <p className="hero-fact-center">
+                  <strong>+20 ans</strong>
+                  <span>de management hôtelier</span>
+                </p>
+                <div className="hero-facts-right">
+                  <p>
+                    <strong>Depuis 2018</strong>
+                    <span>formateur indépendant</span>
                   </p>
-                </Reveal>
-              </div>
-            </div>
-          </div>
-
-          {/* ── 2/4. Plan clair : l'anneau vit autour de la carte puis
-              sur la page claire ; le bandeau défile en temps continu. */}
-          <div
-            className="hero-light-stage"
-            aria-hidden="true"
-            style={{ pointerEvents: 'none' }}
-          >
-            <div
-              className="hero-ring-wrap"
-              style={{ opacity: cOpacity }}
-            >
-              <div
-                className="hero-ring"
-                style={{
-                  transform: `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) rotateZ(${tiltZ.toFixed(2)}deg) scale(${cScale.toFixed(3)})`,
-                }}
-              >
-                <div
-                  className="hero-rotor"
-                  style={{ transform: `rotateY(${ringTurn.toFixed(2)}deg)` }}
-                >
-                  {RING_CARDS.map((card, i) => (
-                    <article
-                      className="ring-card"
-                      key={card.num}
-                      style={{
-                        '--ra': `${(i * 360) / RING_CARDS.length}deg`,
-                        transform: `rotateY(${(i * 360) / RING_CARDS.length}deg) translateZ(var(--rz, 340px))`,
-                      }}
-                    >
-                      <div className="ring-media">
-                        <img src={card.img} alt="" width={1200} height={800} loading="lazy" decoding="async" />
-                      </div>
-                      <div className="ring-body">
-                        <p className="ring-num">{card.num} <span>— {BRAND}</span></p>
-                        <h3 className="ring-name">{card.name}</h3>
-                        <p className="ring-meta">{card.meta}</p>
-                      </div>
-                    </article>
-                  ))}
+                  <p>
+                    <strong>{BASE}</strong>
+                    <span>interventions partout en France</span>
+                  </p>
                 </div>
               </div>
             </div>
 
-            <div className="hero-ticker" style={{ opacity: bOpacity }}>
-              <Marquee items={MOTTOS} />
+            {/* Carte 01 qui prend le relais pendant la réduction :
+                même gabarit que l'anneau, contenu fondu par-dessus. */}
+            <div className="hero-card-01" aria-hidden="true" style={{ opacity: c01O, transform: `scale(${f.toFixed(4)})` }}>
+              <div className="ring-media">
+                <img src={RING_CARDS[0].img} alt="" width={1200} height={800} loading="lazy" decoding="async" />
+              </div>
+              <div className="ring-body">
+                <p className="ring-num">{RING_CARDS[0].num} <span>— {BRAND}</span></p>
+                <h3 className="ring-name">{RING_CARDS[0].name}</h3>
+                <p className="ring-meta">{RING_CARDS[0].meta}</p>
+              </div>
             </div>
-
-            {/* Pilule épinglée en bas, comme « Explore our services » */}
-            <a
-              className="hero-pill"
-              href="#expertises"
-              tabIndex={pillOpacity > 0.6 ? 0 : -1}
-              style={{ opacity: pillOpacity, pointerEvents: pillOpacity > 0.6 ? 'auto' : 'none' }}
-            >
-              Explorer les expertises <span className="arrow">→</span>
-            </a>
           </div>
 
-          {/* ── 5. Fond de nuit : l'étoile et l'état final vivent dessus ── */}
-          <div
-            className="hero-night"
-            aria-hidden="true"
-            style={{ opacity: nightIn, pointerEvents: 'none' }}
-          />
+          {/* ── 4. Fond de nuit : l'étoile et l'état final vivent dessus ── */}
+          <div className="hero-night" aria-hidden="true" style={{ opacity: nightO }} />
 
-          {/* ── 5. Étoile signature — entre grande, rétrécit en feu orange */}
+          {/* Étoile blanche qui GRANDIT progressivement (croissance
+              pilotée par le scroll), puis se concentre. */}
           <div
             className="hero-star"
             aria-hidden="true"
-            style={{
-              opacity: Math.min(starIn, starOut),
-              '--orbit': (0.55 + 0.45 * starP).toFixed(3),
-              pointerEvents: 'none',
-            }}
+            style={{ opacity: starO, pointerEvents: 'none' }}
           >
-            <div className="hero-star-orbit" aria-hidden="true">
-              <span className="hero-star-dot" />
-            </div>
-            <StarBurst progress={starP} size={200} settle />
+            <StarBurst progress={1} size={520} glow={0.5} style={{ transform: `scale(${starScale.toFixed(3)})` }} />
           </div>
 
-          {/* ── 6. État final : composition diagonale du template ── */}
+          {/* Petite étoile orange à halo : anneau pointillé + point en
+              orbite. Elle ne repart pas — elle reste posée au centre. */}
+          <div
+            className="hero-star hero-star-ember"
+            aria-hidden="true"
+            style={{ opacity: emberO, pointerEvents: 'none' }}
+          >
+            <div className="hero-star-orbit">
+              <span className="hero-star-dot" />
+            </div>
+            <StarBurst progress={1} size={112} glow={0.9} color="#ff5a1f" style={{ transform: 'none' }} />
+          </div>
+
+          {/* ── 5. État final : composition diagonale du template ────── */}
           <div
             className="hero-final"
             aria-hidden="true"

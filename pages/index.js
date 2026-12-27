@@ -4,6 +4,8 @@ import Header from '../components/header';
 import Hero from '../components/hero';
 import Collage from '../components/collage';
 import Dash from '../components/dash';
+import About from '../components/about';
+import Pratiques from '../components/pratiques';
 import Layers from '../components/layers';
 import Folio from '../components/folio';
 import Publics from '../components/publics';
@@ -14,7 +16,6 @@ import References from '../components/references';
 import Quotes from '../components/quotes';
 import Themes from '../components/themes';
 import Faq from '../components/faq';
-import Cta from '../components/cta';
 import Footer from '../components/footer';
 
 const SITE_URL = 'https://lkonsulting.vercel.app/';
@@ -62,6 +63,8 @@ export default function Home() {
         <Hero />
         <Collage />
         <Dash />
+        <About />
+        <Pratiques />
         <Layers />
         <Folio />
         <Publics />
@@ -72,7 +75,6 @@ export default function Home() {
         <Quotes />
         <Themes />
         <Faq />
-        <Cta />
       </main>
 
       <Footer />

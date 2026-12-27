@@ -41,11 +41,18 @@ function wordsOf(children) {
   }
   if (Array.isArray(children)) {
     // Fragments texte → mots découpés ; éléments (em, span, br) intacts.
+    // Un espace est posé après chaque groupe de mots : celui qui suit un
+    // élément (<em>, <br>) ou une expression {' '} ne doit pas être
+    // perdu, sinon les mots se collent (« lorsqu’ellefait »).
     return children.flatMap((child, ci) => {
-      if (typeof child === 'string') {
-        return wordEls(child.split(' ').filter(Boolean), `w${ci}-`).reduce(
+      if (typeof child === 'string' && child.trim().length > 0) {
+        const els = wordEls(child.split(' ').filter(Boolean), `w${ci}-`).reduce(
           (acc, el, i) => (i === 0 ? [el] : [...acc, ' ', el]), []
         );
+        return [...els, ' '];
+      }
+      if (typeof child === 'string') {
+        return [' '];
       }
       return [child];
     });

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import Reveal from './reveal';
 import StarLogo from './star-logo';
 import { BRAND, FOUNDER, ROLE, EMAIL, BASE } from '../lib/brand';
 
@@ -361,9 +362,59 @@ function Globe() {
 export default function Footer() {
   return (
     <footer className="site-footer">
-      <div className="globe-zone" aria-label="Intervention dans toute la France">
-        <Globe />
-      </div>
+      {/* ── Première partie du footer : l'appel à l'action ──────────
+          Le 3D est totalement à droite ; le nom de section, le titre,
+          la description et les CTA sont alignés à gauche. Un trait
+          horizontal sépare cette partie des colonnes du footer :
+          l'ensemble forme UNE unité de pied de page, comme le
+          template. */}
+      <section className="footer-cta" id="contact" aria-label="Contact">
+        <div className="container footer-cta-grid">
+          <div className="footer-cta-copy">
+            <Reveal as="p" className="kicker">Contact</Reveal>
+            <Reveal as="h2" className="footer-cta-title" split="words">
+              Et si nous faisions progresser vos compétences ensemble ?
+            </Reveal>
+            <Reveal as="p" className="footer-cta-lead" delay={70}>
+              Vous avez un projet de formation, un besoin d’intervention ou une
+              recherche de partenaire pédagogique ?
+            </Reveal>
+            <Reveal as="p" className="footer-cta-lead" delay={110}>
+              Que vous représentiez une entreprise, un organisme de formation
+              ou un établissement d’enseignement, je vous propose d’échanger
+              sur votre contexte et vos objectifs.
+            </Reveal>
+            <Reveal as="p" className="footer-cta-strong" delay={150}>
+              Parlons de votre besoin. Construisons une réponse adaptée.
+            </Reveal>
+            <Reveal className="footer-cta-actions" delay={190}>
+              <a
+                className="btn btn-solid"
+                href={`mailto:${EMAIL}?subject=${encodeURIComponent(`Demande de rendez-vous — ${BRAND}`)}`}
+              >
+                Prendre rendez-vous <span className="arrow">→</span>
+              </a>
+              <a
+                className="btn btn-ghost"
+                href={`mailto:${EMAIL}?subject=${encodeURIComponent(`Projet de formation — ${BRAND}`)}`}
+              >
+                Présenter mon projet par e-mail
+              </a>
+            </Reveal>
+            <Reveal as="p" className="footer-cta-note" delay={230}>
+              Un premier échange pour comprendre votre besoin et envisager les
+              possibilités de collaboration.
+            </Reveal>
+          </div>
+
+          <div className="footer-globe" aria-label="Intervention dans toute la France">
+            <Globe />
+          </div>
+        </div>
+      </section>
+
+      {/* Trait horizontal de séparation entre l'appel et les colonnes */}
+      <div className="footer-sep" aria-hidden="true" />
 
       <div className="footer-grid">
         <div>

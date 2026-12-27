@@ -46,13 +46,13 @@ export default function Process() {
   const active = fill >= 0.99 ? 3 : fill >= 0.68 ? 2 : fill >= 0.34 ? 1 : 0;
 
   return (
-    <section className="process" id="apropos" aria-label="Parcours" ref={sceneRef}>
+    <section className="process" id="parcours" aria-label="Parcours" ref={sceneRef}>
       <div className="container process-grid">
         <div className="process-copy">
           <Reveal as="p" className="kicker">Parcours</Reveal>
           <Reveal as="h2" className="title" split="words">
-            Du management hôtelier à la formation professionnelle&nbsp;:{' '}
-            <em>transmettre ce que l’expérience apprend.</em>
+            Vingt ans d’expérience,{' '}
+            <em>du terrain hôtelier à la formation professionnelle.</em>
           </Reveal>
           <Reveal as="p" delay={80}>
             Je suis {FOUNDER}, formateur indépendant et fondateur de {BRAND}. Titulaire

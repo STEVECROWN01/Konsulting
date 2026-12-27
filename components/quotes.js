@@ -5,6 +5,10 @@ import Reveal from './reveal';
  * fondateur, intégrales (quatre au total). Pour préserver la vie privée
  * de ceux qui les ont écrites, les noms affichés sont volontairement
  * remplacés par des noms fictifs.
+ *
+ * Les quatre cartes forment UNE SEULE rangée horizontale, animée et
+ * dynamique (cascade de révélation, filet qui s'allume) — sur mobile la
+ * rangée défile horizontalement d'un geste, chaque carte restant entière.
  */
 export const QUOTES = [
   {
@@ -41,9 +45,16 @@ export default function Quotes() {
         <Reveal as="h2" className="quotes-title" split="words">
           La formation se mesure aussi à ce qu’elle laisse aux apprenants.
         </Reveal>
-        <div className="quotes-grid">
+      </div>
+      <div className="quotes-strip">
+        <div className="quotes-row">
           {QUOTES.map((q, i) => (
-            <Reveal as="figure" className="quote-card" key={q.initials} delay={(i % 2) * 120 + Math.floor(i / 2) * 60}>
+            <Reveal
+              as="figure"
+              className="quote-card"
+              key={q.initials}
+              delay={i * 110}
+            >
               <span className="quote-mark" aria-hidden="true">«</span>
               <blockquote className="quote-text">{q.text}</blockquote>
               <figcaption className="quote-author">
