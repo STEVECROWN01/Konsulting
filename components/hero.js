@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Marquee from './marquee';
-import StarBurst from './star-burst';
+import StarLogo from './star-logo';
 import { useSceneProgress, mapRange, lerp } from './scene';
 import { BRAND, FOUNDER, ROLE } from '../lib/brand';
 
@@ -18,10 +18,16 @@ import { BRAND, FOUNDER, ROLE } from '../lib/brand';
  * — L'anneau porte les SIX domaines : la 01 de face au départ, la
  *   rotation mène à la 06 de face ; la pilule « Explorer » vit SOUS les
  *   cartes.
- * — Puis l'étoile blanche GRANDIT depuis le centre (croissance pilotée
- *   par le scroll) jusqu'à ce qu'on ENTRE dedans : blanc complet, qui
- *   s'estompe pour révéler la section finale « Faire grandir les
- *   professionnels ».
+ * — Retours 29/12 : pendant la réduction, la CARTE 01 de l'anneau se
+ *   matérialise PAR-DESSUS la carte hero (même gabarit, même contenu) :
+ *   la carte hero DEVIENT visiblement la première carte de l'anneau,
+ *   puis la relève se fait à l'identique derrière elle.
+ * — Puis le VRAI logo (l'étoile orange du site) GRANDIT depuis le
+ *   centre ; dès qu'il atteint les bords du padding du site (les bords
+ *   de la carte hero), il se transforme DIRECTEMENT en la section
+ *   finale : la carte finale (même cadre, même fond) se fond par-dessus
+ *   pendant que l'étoile s'estompe — PLUS AUCUN blanc plein écran, plus
+ *   aucun scroll mort.
  *
  * Sans JS et prefers-reduced-motion : carte posée, contenu complet.
  */
@@ -194,11 +200,14 @@ export default function Hero() {
     (mT <= 0
       ? ''
       : ` perspective(1300px) rotateX(${(7 * tiltK).toFixed(2)}deg) rotateY(${(-11 * tiltK).toFixed(2)}deg)`);
-  // Le contenu d'ouverture se fond pendant que la carte 01 de l'anneau
-  // apparaît au même endroit : la carte hero DEVIENT la carte 01.
+  // Le contenu d'ouverture se fond pendant que la carte 01 se
+  // matérialise PAR-DESSUS la carte hero : c'est ça qui fait de la carte
+  // hero la première carte de l'anneau (retour 29/12 : rétablissement
+  // du gabarit « hero-card-01 » qui avait été retiré).
   const openO = 1 - mapRange(p, 0.02, 0.11, 0, 1);
+  const c01O = mapRange(p, 0.1, 0.168, 0, 1);
   // Métamorphose terminée : l'anneau porte la carte 01, l'original disparaît.
-  const cardO = mT >= 1 ? 0 : 1 - mapRange(p, 0.172, 0.184, 0, 1);
+  const cardO = mT >= 1 ? 0 : 1 - mapRange(p, 0.17, 0.182, 0, 1);
 
   /* ── 3. Plan clair PLEINE LARGEUR (derrière la carte) ──────────── */
   const lightO = mapRange(p, 0.01, 0.15, 0, 1) * (1 - mapRange(p, 0.56, 0.63, 0, 1));
@@ -208,9 +217,11 @@ export default function Hero() {
     mapRange(p, 0.01, 0.15, 0, 1) * (1 - mapRange(p, 0.53, 0.6, 0, 1));
   const pillO =
     mapRange(p, 0.02, 0.16, 0, 1) * (1 - mapRange(p, 0.52, 0.59, 0, 1));
-  // Rotation : la 01 de face au départ → la 06 de face à l'arrivée
-  // (étalée sur ~2,3 écrans de scroll : lisible et régulière).
-  const ringTurn = -300 * mapRange(p, 0.16, 0.56, 0, 1);
+  // Rotation : la 01 de face au départ → la 06 de face à l'arrivée.
+  // Elle ne démarre QUAND la relève est faite (p 0.18) : pendant le
+  // fondu final de la carte hero, la carte 01 de l'anneau est encore
+  // parfaitement en face, exactement sous sa remplaçante.
+  const ringTurn = -300 * mapRange(p, 0.18, 0.58, 0, 1);
   // Redressement mesuré sur le template (l'anneau se pose en tournant).
   const settle = mapRange(p, 0.02, 0.16, 0, 1);
   const tiltX = 3.38 * (1 - settle);
@@ -218,33 +229,37 @@ export default function Hero() {
   const tiltZ = -2.96 * (1 - settle);
   const ringScale = 0.9 + 0.1 * settle;
 
-  /* ── 4. Étoile qui GRANDIT jusqu'aux bords du site, puis blanc ──
-   * Retour 28/12 (3ᵉ revue) : l'étoile grandit jusqu'à ATTEINDRE les
-   * bords du padding/margin du site (les bords de la carte hero),
-   * puis SE FAIT INFINIE — le blanc envahit l'écran — et se transforme
-   * subtilement en la section suivante : le blanc et la section finale
-   * se fondent l'un dans l'autre (crossfade), AUCUN scroll mort après
-   * la révélation. */
-  const starO = mapRange(p, 0.56, 0.61, 0, 1) * (1 - mapRange(p, 0.73, 0.79, 0, 1));
-  const starGrow = mapRange(p, 0.57, 0.72, 0, 1);
-  // 560 px à l'échelle 1 → ~2,2 remplit exactement la carte hero (les
-  // bords du padding du site) ; le blanc prend le relais pour l'infini.
-  const starScale = 0.16 + 2.0 * easeInOut(starGrow);
-  // Le blanc envahit tout l'écran (on est DANS l'étoile), puis se fond
-  // dans la section finale pendant qu'il s'estompe.
-  const whiteO =
-    mapRange(p, 0.69, 0.76, 0, 1) * (1 - mapRange(p, 0.8, 0.87, 0, 1));
+  /* ── 4. Le VRAI logo qui GRANDIT jusqu'aux bords du site ──────────
+   * Retour 29/12 : c'est l'étoile ORANGE du site (le vrai logo, celui
+   * de l'en-tête) qui grandit — plus aucune déformation blanche. Dès
+   * que ses pointes atteignent les bords du padding du site (les bords
+   * de la carte hero), la section finale se fond PAR-DESSUS lui : la
+   * transformation est directe et subtile, SANS blanc plein écran ni
+   * scroll mort. */
+  const starO = mapRange(p, 0.55, 0.6, 0, 1) * (1 - mapRange(p, 0.78, 0.85, 0, 1));
+  const starGrow = mapRange(p, 0.56, 0.76, 0, 1);
+  // Échelle finale : les pointes de l'étoile (≈ 96 % de la boîte)
+  // atteignent les bords du cadre mesuré au repos, puis le débordent
+  // légèrement au moment de la transformation.
+  const starMax = rest ? (Math.max(rest.w, rest.h) / 560) * 1.08 : 2.1;
+  const starScale = 0.14 + starMax * easeInOut(starGrow);
 
-  /* ── 5. État final : révélé sous le blanc, encadré comme le hero ── */
-  const eIn = mapRange(p, 0.81, 0.9, 0, 1);
+  /* ── 5. État final : l'étoile se transforme EN cette section ──────
+   * La carte finale (même cadre, mêmes marges, même fond que la carte
+   * hero) se fond par-dessus l'étoile pendant que celle-ci s'estompe :
+   * le logo devient la section. */
+  const eIn = mapRange(p, 0.74, 0.88, 0, 1);
   const eY = 44 * (1 - eIn);
   const eBlur = 8 * (1 - eIn);
-  const lettersOn = p > 0.8;
+  const lettersOn = p > 0.74;
 
   const cardStyle = {
     transform: cardTransform,
     opacity: cardO,
     pointerEvents: mT < 0.5 ? 'auto' : 'none',
+    // Le rayon rejoint celui de la carte d'anneau (18 px × f) au fil de
+    // la réduction : la relève finale est invisible.
+    borderRadius: `${lerp(28, 18 * f, mE).toFixed(1)}px`,
   };
   if (cardW && cardH && mT > 0) {
     cardStyle.width = `${cardW}px`;
@@ -399,20 +414,38 @@ export default function Hero() {
                 </div>
               </div>
             </div>
+
+            {/* Carte 01 qui prend le relais PAR-DESSUS la carte hero pendant
+                la réduction : même gabarit que l'anneau (échelle f pour la
+                taille apparente), contenu fondu par-dessus — c'est ÇA qui
+                fait de la carte hero la première carte de l'anneau
+                (retour 29/12 : rétablissement du gabarit retiré). */}
+            <div
+              className="hero-card-01"
+              aria-hidden="true"
+              style={{ opacity: c01O, transform: `scale(${f.toFixed(4)})` }}
+            >
+              <div className="ring-media">
+                <img src={RING_CARDS[0].img} alt="" width={1200} height={800} loading="lazy" decoding="async" />
+              </div>
+              <div className="ring-body">
+                <p className="ring-num">{RING_CARDS[0].num} <span>— {BRAND}</span></p>
+                <h3 className="ring-name">{RING_CARDS[0].name}</h3>
+                <p className="ring-meta">{RING_CARDS[0].meta}</p>
+              </div>
+            </div>
           </div>
 
-          {/* ── 4. Étoile blanche qui GRANDIT depuis le centre ─────── */}
+          {/* ── 4. Le VRAI logo (étoile orange du site) qui GRANDIT ──── */}
           <div
             className="hero-star"
             aria-hidden="true"
             style={{ opacity: starO, pointerEvents: 'none' }}
           >
-            <StarBurst progress={1} size={560} glow={0.55} dot={false} style={{ transform: `scale(${starScale.toFixed(3)})` }} />
+            <div className="hero-star-scale" style={{ transform: `scale(${starScale.toFixed(3)})` }}>
+              <StarLogo size={560} />
+            </div>
           </div>
-
-          {/* Blanc complet : on est DANS l'étoile, il s'estompe pour
-              révéler la section suivante. */}
-          <div className="hero-white" aria-hidden="true" style={{ opacity: whiteO }} />
 
           {/* ── 5. État final : composition diagonale du template ──── */}
           <div

@@ -151,6 +151,20 @@ export default function Quotes() {
           ))}
         </div>
       </div>
+
+      {/* Retour 29/12 : un CTA occupe l'espace vide sous les cadres —
+          le visiteur vient de lire des témoignages, on l'invite à
+          devenir le prochain. */}
+      <div className="container quotes-cta">
+        <Reveal as="p" className="quotes-cta-lead">
+          Votre équipe est la prochaine ?
+        </Reveal>
+        <Reveal className="quotes-cta-actions" delay={90}>
+          <a className="btn btn-solid btn-quotes" href="#contact">
+            Démarrer votre projet de formation <span className="arrow">→</span>
+          </a>
+        </Reveal>
+      </div>
     </section>
   );
 }

@@ -62,12 +62,13 @@ const PUBLICS = [
   },
 ];
 
-/* Segments de transition entre pages (progression de la scène 0→1) :
-   page 1 posée dès le blocage, transition 1→2, page 2 posée, transition
-   2→3, page 3 posée à la fin. */
+/* Segments de transition entre pages (progression de la scène 0→1).
+   Retour 29/12 : chaque affichage se montre ENTIÈREMENT avant de
+   passer au suivant — page 1 posée (0 → 0.12), transition 1→2, page 2
+   POSÉE un vrai temps (0.44 → 0.66), transition 2→3, page 3 posée. */
 const SEGMENTS = [
-  { start: 0.03, end: 0.42 },
-  { start: 0.58, end: 0.97 },
+  { start: 0.12, end: 0.44 },
+  { start: 0.66, end: 0.95 },
 ];
 
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
@@ -113,7 +114,11 @@ export default function Publics() {
 
   const active = Math.min(
     PUBLICS.length - 1,
-    Math.round(mapRange(p, 0, 1, 0, PUBLICS.length - 1))
+    p < (SEGMENTS[0].start + SEGMENTS[0].end) / 2
+      ? 0
+      : p < (SEGMENTS[1].start + SEGMENTS[1].end) / 2
+        ? 1
+        : 2
   );
 
   return (

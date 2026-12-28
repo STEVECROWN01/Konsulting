@@ -1,30 +1,30 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Reveal from './reveal';
+import StarLogo from './star-logo';
 import { useSceneProgress, mapRange, lerp, clamp01 } from './scene';
+import { BRAND } from '../lib/brand';
 
 /**
  * « Comment nous travaillons » — contexte d'intervention.
  *
- * Retours du 28/12 (3ᵉ revue) :
+ * Retours du 29/12 :
  * — les images vivent EN DESSOUS du bouton « Démarrer », en PETITE
- *   taille, regroupées en FORME DE CERCLE, sans superposition :
- *   huit vignettes en anneau + une image CENTRALE au milieu du cercle ;
- * — à l'arrivée la section SE BLOQUE : au scroll TOUTES les images
- *   croissent et glissent DE L'INTÉRIEUR VERS L'EXTÉRIEUR, chacune dans
- *   son sens respectif (le long de son rayon du cercle), pendant que le
- *   texte (nom, titre, phrase, bouton) s'estompe et disparaît ;
- * — l'image qui est AU CENTRE du cercle s'agrandit jusqu'à PRESQUE la
- *   taille d'une section — et AVANT d'atteindre cette taille elle fait
- *   son fading et se transforme en la section suivante : le voile aux
- *   couleurs exactes de la carte suivante se fond pendant la croissance
- *   (plus jamais : grandir d'abord, fondre au scroll d'après) ;
- * — sans JS / mouvement réduit : composition posée, images en place.
+ *   taille, regroupées en FORME DE CERCLE, sans superposition ;
+ * — au scroll TOUTES les images croissent et glissent DE L'INTÉRIEUR
+ *   VERS L'EXTÉRIEUR, chacune le long de son rayon du cercle, pendant
+ *   que le texte s'estompe ;
+ * — l'image CENTRALE du cercle s'agrandit jusqu'à la carte « Notre
+ *   exigence » et SE TRANSFORME EN ELLE : la carte d'amorçage (même
+ *   cadre, mêmes marges, même fond que la carte hero) est INTÉGRÉE À
+ *   LA SCÈNE — son contenu se matérialise par-dessus l'image voilée
+ *   aux couleurs exactes de la carte. PLUS AUCUNE session vide entre
+ *   les deux : l'image DEVIENT la section « Notre exigence ».
+ *
+ * Sans JS / mouvement réduit : composition posée, la carte
+ * « Notre exigence » reste la section séparée (components/start-card).
  */
 
-/* Anneau de vignettes — cercle sous le bouton « Démarrer ».
-   Chaque vignette porte son angle sur le cercle (a, en degrés), son
-   rayon relatif (r, 1 = rayon nominal) et sa taille. Au scroll elle
-   croît et glisse vers l'extérieur LE LONG de son rayon (dx, dy). */
+/* Anneau de vignettes — cercle sous le bouton « Démarrer ». */
 const RING = [
   { src: '/assets/images/expertise-management.webp', a: -90, r: 1.0, w: 7.6, h: 13.5 },
   { src: '/assets/images/methode-01-comprendre.webp', a: -42, r: 1.08, w: 6.8, h: 12 },
@@ -36,9 +36,9 @@ const RING = [
   { src: '/assets/images/expertise-ia.webp', a: 248, r: 1.07, w: 7.0, h: 12 },
 ];
 
-/* L'image centrale du cercle : c'est ELLE qui s'agrandit jusqu'à
-   PRESQUE la taille d'une section (aucune image n'apparaît de nulle
-   part — c'est un membre du groupe). */
+/* L'image centrale du cercle : c'est ELLE qui s'agrandit jusqu'à la
+   carte « Notre exigence » — aucun membre du groupe n'apparaît de nulle
+   part, c'est elle qui devient la section. */
 const CENTER_SRC = '/assets/images/hero-formation-atelier.webp';
 /* Centre du cercle : sous le bouton « Démarrer ». */
 const CIRCLE = { x: 50, y: 67, rx: 23, ry: 16.5 };
@@ -49,39 +49,89 @@ const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)
 
 export default function Collage() {
   const sceneRef = useRef(null);
+  const stageRef = useRef(null);
+  const destRef = useRef(null);
   const progress = useSceneProgress(sceneRef);
   const p = progress;
 
-  /* Phase 1 — le texte s'estompe pendant que les images croissent et
-     viennent occuper l'espace, puis disparaît. */
+  /* Mesure de la carte d'arrivée (« Notre exigence ») DANS le repère du
+     stage : l'image centrale grandit EXACTEMENT vers cette boîte. */
+  const [boxes, setBoxes] = useState(null);
+  useEffect(() => {
+    const measure = () => {
+      const stage = stageRef.current;
+      const card = destRef.current;
+      if (!stage || !card) return;
+      const s = stage.getBoundingClientRect();
+      const c = card.getBoundingClientRect();
+      setBoxes({
+        sw: s.width,
+        sh: s.height,
+        dest: { x: c.left - s.left, y: c.top - s.top, w: c.width, h: c.height },
+      });
+    };
+    measure();
+    const t = setTimeout(measure, 400); // après chargement des polices
+    window.addEventListener('resize', measure);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+
+  /* Phase 1 — le texte s'estompe pendant que les images croissent. */
   const headO = 1 - mapRange(p, 0.1, 0.3, 0, 1);
 
   /* Phase 2 — TOUTES les images croissent et glissent de l'intérieur
-     vers l'extérieur, chacune le long de SON rayon du cercle. Le
-     mouvement dure : on les VOIT croître et circuler vers les bords,
-     elles ne s'estompent qu'en fin de course. */
-  const drift = easeInOut(mapRange(p, 0.06, 0.8, 0, 1));
-  const growK = 1 + 1.9 * drift; // croissance de chaque vignette
-  const outK = 1 + 1.7 * drift; // éloignement le long du rayon
-  /* Les vignettes restent LISIBLES pendant la circulation, puis
-     s'estompent en fin de course vers les bords. */
+     vers l'extérieur, chacune le long de SON rayon du cercle. */
+  const drift = easeInOut(mapRange(p, 0.06, 0.72, 0, 1));
+  const growK = 1 + 1.9 * drift;
+  const outK = 1 + 1.7 * drift;
   const itemO = 1 - mapRange(drift, 0.72, 1, 0, 0.95);
 
-  /* Phase 3 — l'image CENTRALE grandit vers PRESQUE la taille d'une
-     section ; le voile aux couleurs de la carte suivante se fond
-     PENDANT la croissance (avant l'arrivée à taille section). */
-  const grow = easeInOut(mapRange(p, 0.22, 0.88, 0, 1));
-  const centerW = lerp(CENTER_REST.w, 92, grow);
-  const centerH = lerp(CENTER_REST.h, 86, grow);
-  const centerX = lerp(CIRCLE.x, 50, grow);
-  const centerY = lerp(CIRCLE.y, 50, grow);
-  const centerR = lerp(16, 28, grow);
-  const veilO = mapRange(p, 0.55, 0.86, 0, 1);
+  /* Phase 3 — l'image CENTRALE grandit vers la boîte EXACTE de la carte
+     « Notre exigence » ; le voile aux couleurs de la carte se fond
+     PENDANT la croissance. */
+  const grow = easeInOut(mapRange(p, 0.16, 0.66, 0, 1));
+  const veilO = mapRange(p, 0.4, 0.62, 0, 1);
+
+  /* Boîte de l'image centrale : départ en % du stage, arrivée = la
+     carte d'amorçage mesurée en pixels. */
+  const cStart = {
+    x: (CIRCLE.x / 100) * (boxes ? boxes.sw : 1000),
+    y: (CIRCLE.y / 100) * (boxes ? boxes.sh : 700),
+    w: (CENTER_REST.w / 100) * (boxes ? boxes.sw : 1000),
+    h: (CENTER_REST.h / 100) * (boxes ? boxes.sh : 700),
+  };
+  const cEnd = boxes
+    ? boxes.dest
+    : { x: 60, y: 140, w: 880, h: 520 };
+  const cX = lerp(cStart.x, cEnd.x, grow);
+  const cY = lerp(cStart.y, cEnd.y, grow);
+  const cW = lerp(cStart.w, cEnd.w, grow);
+  const cH = lerp(cStart.h, cEnd.h, grow);
+  const cR = lerp(16, 28, grow);
+
+  /* Phase 4 — la carte « Notre exigence » se matérialise PAR-DESSUS
+     l'image voilée (même fond, même cadre) : l'image EST DEVENUE la
+     section. La coquille se fond en premier (le voile a déjà pris les
+     couleurs exactes de la carte : la relève est invisible), puis le
+     contenu entre en cascade douce — AUCUN instant vide. */
+  const cardO = mapRange(p, 0.56, 0.65, 0, 1);
+  const destO = cardO;
+  const kid = (a, b) => mapRange(p, a, b, 0, 1);
+  const kids = {
+    kicker: kid(0.59, 0.67),
+    title: kid(0.61, 0.7),
+    lead: kid(0.63, 0.72),
+    cta: kid(0.65, 0.74),
+  };
+  const rise = (t) => `translateY(${((1 - t) * 12).toFixed(1)}px)`;
 
   return (
     <section aria-label="Contextes d’intervention" className="collage" id="terrain">
       <div className="collage-scene" ref={sceneRef}>
-        <div className="collage-stage">
+        <div className="collage-stage" ref={stageRef}>
           {/* En-tête centré — s'estompe quand les images croissent */}
           <header className="collage-head" style={{ opacity: headO, pointerEvents: headO > 0.4 ? 'auto' : 'none' }}>
             <Reveal as="p" className="kicker">Comment nous travaillons</Reveal>
@@ -92,7 +142,7 @@ export default function Collage() {
               Des formations ancrées dans les réalités du terrain.
             </Reveal>
             <Reveal className="collage-actions" delay={140}>
-              <a className="btn btn-solid" href="#contact">
+              <a className="btn btn-solid btn-collage" href="#contact">
                 Démarrer <span className="arrow">→</span>
               </a>
             </Reveal>
@@ -104,9 +154,9 @@ export default function Collage() {
           <div className="collage-field" aria-hidden="true">
             {RING.map((it) => {
               const ang = (it.a * Math.PI) / 180;
-              const ux = Math.cos(ang); // direction du rayon
+              const ux = Math.cos(ang);
               const uy = Math.sin(ang);
-              const rx = CIRCLE.rx * it.r * outK; // position sur le rayon
+              const rx = CIRCLE.rx * it.r * outK;
               const ry = CIRCLE.ry * it.r * outK;
               const x = CIRCLE.x + rx * ux;
               const y = CIRCLE.y + ry * uy;
@@ -128,19 +178,18 @@ export default function Collage() {
               );
             })}
 
-            {/* L'image CENTRALE du cercle : c'est elle qui s'agrandit
-                jusqu'à PRESQUE la taille d'une section, en fondant vers
-                les couleurs de la carte suivante PENDANT la croissance. */}
+            {/* L'image CENTRALE du cercle : elle grandit EXACTEMENT vers
+                la boîte de la carte « Notre exigence » en se fondant
+                dans ses couleurs — c'est elle qui devient la section. */}
             <figure
               className="collage-center"
               aria-hidden="true"
               style={{
-                width: `${centerW.toFixed(2)}%`,
-                height: `${centerH.toFixed(2)}%`,
-                left: `${centerX.toFixed(2)}%`,
-                top: `${centerY.toFixed(2)}%`,
-                transform: 'translate(-50%, -50%)',
-                borderRadius: `${centerR.toFixed(1)}px`,
+                left: `${cX.toFixed(1)}px`,
+                top: `${cY.toFixed(1)}px`,
+                width: `${cW.toFixed(1)}px`,
+                height: `${cH.toFixed(1)}px`,
+                borderRadius: `${cR.toFixed(1)}px`,
                 opacity: 1,
               }}
             >
@@ -150,6 +199,57 @@ export default function Collage() {
                 style={{ opacity: veilO.toFixed(3) }}
               />
             </figure>
+          </div>
+
+          {/* ── La carte « Notre exigence », INTÉGRÉE à la scène :──────
+              l'image centrale se transforme en ELLE. Même gabarit que la
+              carte d'amorçage historique (marges, rayon, fond) — le
+              contenu se matérialise par-dessus le voile. */}
+          <div
+            className="collage-dest"
+            style={{
+              opacity: cardO,
+              pointerEvents: cardO > 0.9 ? 'auto' : 'none',
+            }}
+            aria-hidden={cardO < 0.5 ? 'true' : undefined}
+          >
+            <div className="startcard-card collage-dest-card" ref={destRef}>
+              <p
+                className="startcard-kicker collage-dest-kid"
+                style={{ opacity: kids.kicker, transform: rise(kids.kicker) }}
+              >
+                Notre exigence
+              </p>
+              <h2
+                className="startcard-title collage-dest-kid"
+                style={{ opacity: kids.title, transform: rise(kids.title) }}
+              >
+                Une formation sur mesure,<br />
+                sans place au hasard.
+              </h2>
+              <p
+                className="startcard-lead collage-dest-kid"
+                style={{ opacity: kids.lead, transform: rise(kids.lead) }}
+              >
+                Programmes de formation sur demande : chaque contenu est construit à
+                partir de vos besoins, validé avec vous avant le démarrage et
+                arrimé au quotidien professionnel de vos équipes — devis
+                personnalisé sous 48&nbsp;h.
+              </p>
+              <div
+                className="startcard-actions collage-dest-kid"
+                style={{ opacity: kids.cta, transform: rise(kids.cta) }}
+              >
+                <a className="btn btn-solid" href="#contact" tabIndex={destO > 0.6 ? 0 : -1}>
+                  Démarrer <span className="arrow">→</span>
+                </a>
+              </div>
+
+              {/* Étoile signature — angle inférieur droit de la carte */}
+              <div className="startcard-star" aria-hidden="true">
+                <StarLogo size={140} title="" />
+              </div>
+            </div>
           </div>
         </div>
       </div>

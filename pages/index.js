@@ -8,6 +8,7 @@ import Dash from '../components/dash';
 import About from '../components/about';
 import Pratiques from '../components/pratiques';
 import Layers from '../components/layers';
+import Partners from '../components/partners';
 import Folio from '../components/folio';
 import Publics from '../components/publics';
 import Methode from '../components/methode';
@@ -66,6 +67,7 @@ export default function Home() {
         <About />
         <Pratiques />
         <Layers />
+        <Partners />
         <Folio />
         <Publics />
         <Methode />

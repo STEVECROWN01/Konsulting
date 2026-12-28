@@ -4,6 +4,9 @@
   --hero-pad: clamp(20px, 4.2vw, 61px);
   --ring-w: 280px;
   --ring-h: 365px;
+  /* Retour 29/12 : la section « À propos » est à fond GRIS (ni blanc,
+     ni sombre) — gris neutre clair du panneau. */
+  --about-panel: #dcdad7;
   --bg: #f2f1ef;
   --bg-card: #ffffff;
   --ink: #16110d;
@@ -333,9 +336,12 @@ p + p {
 .nav-list a:hover {
   color: #fff;
 }
+/* Retour 29/12 : l'option ACTIVE n'a plus de pastille de fond — SEUL
+   le TEXTE passe à l'orange (la couleur du site), sans aucun fond
+   arrière gris qui l'entoure. */
 .nav-list a.is-active {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.1);
+  color: var(--accent);
+  background: none;
 }
 .btn-nav {
   padding: 11px 20px;
@@ -868,6 +874,10 @@ p + p {
 }
 .folio {
   padding: clamp(72px, 8vw, 110px) clamp(24px, 5vw, 72px) clamp(60px, 7vw, 96px);
+  /* Les cartes inclinées de la pile peuvent dépasser de quelques px en
+     tablette : on clippe SANS créer de contexte de défilement (le
+     sticky de la scène reste intact), plus aucun scroll horizontal. */
+  overflow-x: clip;
   background:
     radial-gradient(
       80% 60% at 50% -10%,
@@ -1201,7 +1211,9 @@ p + p {
 }
 .publics-scene {
   position: relative;
-  height: 340vh;
+  /* Retour 29/12 : la 2ᵉ page doit se montrer ENTIÈREMENT avant la
+     3ᵉ — la scène est plus haute pour que chaque pose dure. */
+  height: 400vh;
 }
 .publics-stage {
   position: sticky;
@@ -2687,7 +2699,7 @@ html:not(.js) .faq-body-inner .faq-a {
   transform: translateY(-1.5em);
 }
 .nav-list a.is-active .roll-line:last-child {
-  color: #fff;
+  color: var(--accent);
 }
 
 /* ── 10. FAQ : ouverture animée ──────────────────────────────────────── */
@@ -3177,7 +3189,7 @@ html:not(.js) .faq-body-inner .faq-a {
   position: relative;
 }
 .js .hero-scene {
-  height: 660vh;
+  height: 620vh;
 }
 
 /* Plan clair — PLEINE LARGEUR, vit DERRIÈRE la carte (z sous le pin) :
@@ -3414,6 +3426,31 @@ html:not(.js) .faq-body-inner .faq-a {
   );
 }
 
+/* Carte 01 qui se matérialise PAR-DESSUS la carte hero pendant la
+   réduction (retour 29/12) : gabarit identique à une carte d'anneau
+   (280 × 365), centrée dans la carte hero puis mise à l'échelle f
+   (= 1,2 : la taille apparente de la carte de face) — quand la carte
+   hero atteint la taille de la carte d'anneau, la relève derrière est
+   invisible : la carte hero EST devenue la première carte. */
+.hero-card-01 {
+  position: absolute;
+  left: calc(50% - var(--ring-w) / 2);
+  top: calc(50% - var(--ring-h) / 2);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  width: var(--ring-w);
+  height: var(--ring-h);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--dark);
+  box-shadow: 0 34px 80px -30px rgba(0, 0, 0, 0.5);
+  transform-origin: center;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
 /* Ouverture — le contenu démarre SOUS la pilule du header avec un
    VRAI dégagement (retour 28/12 : le header ne doit jamais être collé
    à l'image — l'espace est garanti par un padding haut plus grand et
@@ -3469,21 +3506,27 @@ html:not(.js) .faq-body-inner .faq-a {
   margin-top: clamp(14px, 3vh, 34px);
 }
 
-/* Portrait — format VERTICAL 4:5 STRICT (retour 3ᵉ demande : l'image du
-   hero est TOUJOURS en 4:5 — sa hauteur découle de sa largeur, aucun
-   plafond ne vient écraser le ratio). */
+/* Portrait — format VERTICAL 4:5 STRICT sur TOUS les écrans desktop,
+   quelle que soit leur taille (retour 29/12, 4ᵉ demande) : la HAUTEUR
+   de la rangée pilote la largeur (width: auto déduit du ratio 4:5) —
+   plus aucun étirement flex qui écrasait le ratio en carré sur les
+   écrans larges/courts. Mobile et tablette (≤ 960 px) : largeur
+   plafonnée comme avant, l'image reste posée et centrée. */
 .hero-side {
   position: relative;
   display: flex;
+  align-items: center;
+  justify-content: center;
   min-width: 0;
   min-height: 0;
 }
 .hero-portrait {
   position: relative;
   margin: 0;
-  width: 100%;
+  height: 100%;
+  width: auto;
   aspect-ratio: 4 / 5;
-  height: auto;
+  max-width: 100%;
   border-radius: 18px;
   overflow: hidden;
   box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.65);
@@ -3673,7 +3716,9 @@ html:not(.js) .faq-body-inner .faq-a {
   white-space: nowrap;
 }
 
-/* Étoile blanche qui GRANDIT depuis le centre de la section cartes */
+/* Étoile-orange (le VRAI logo du site) qui GRANDIT depuis le centre
+   de la section cartes — croissance pilotée par le scroll, puis se
+   transforme directement en la section finale (plus de blanc). */
 .hero-star {
   position: absolute;
   inset: 0;
@@ -3681,18 +3726,25 @@ html:not(.js) .faq-body-inner .faq-a {
   display: none;
   place-items: center;
   pointer-events: none;
+  /* L'étoile grandit au-delà des bords : on clippe (sans contexte de
+     défilement, le pin reste intact) — aucun débordement horizontal. */
+  overflow: clip;
 }
 .js .hero-star {
   display: grid;
 }
-/* Blanc complet : on est DANS l'étoile — il s'estompe pour révéler */
-.hero-white {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  background: #fff;
-  opacity: 0;
-  pointer-events: none;
+.hero-star-scale {
+  width: 560px;
+  height: 560px;
+  max-width: none;
+  display: block;
+  will-change: transform;
+  filter: drop-shadow(0 0 42px rgba(255, 90, 31, 0.35));
+}
+.hero-star-scale svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 /* État final — Retour 28/12 (3ᵉ revue) : présenté EXACTEMENT comme
@@ -3759,7 +3811,7 @@ html:not(.js) .faq-body-inner .faq-a {
 /* Sans JS / mouvement réduit : carte posée, contenu complet */
 html:not(.js) .hero-light-stage,
 html:not(.js) .hero-star,
-html:not(.js) .hero-white,
+html:not(.js) .hero-card-01,
 html:not(.js) .hero-final {
   display: none !important;
 }
@@ -3784,7 +3836,7 @@ html:not(.js) .hero-card {
   }
   .hero-light-stage,
   .hero-star,
-  .hero-white,
+  .hero-card-01,
   .hero-final {
     display: none !important;
   }
@@ -4076,7 +4128,7 @@ html:not(.js) .hero-card {
   height: auto;
 }
 .js .collage-scene {
-  height: 300vh;
+  height: 340vh;
 }
 .collage-stage {
   position: relative;
@@ -4125,6 +4177,25 @@ html:not(.js) .hero-card {
 }
 .collage-actions {
   margin-top: clamp(14px, 2.4vh, 26px);
+}
+/* Retour 29/12 : sur cette section à fond clair, le bouton « Démarrer »
+   est ORANGE (la deuxième couleur du site) — un bouton blanc sur fond
+   blanc n'avait aucune visibilité. */
+.collage-actions .btn-solid,
+.btn-collage {
+  background: var(--accent);
+  color: #fff;
+  border-color: transparent;
+}
+.collage-actions .btn-solid:hover,
+.btn-collage:hover {
+  background: var(--accent-deep);
+  color: #fff;
+  box-shadow: 0 12px 34px -14px rgba(255, 79, 16, 0.65);
+}
+.collage-actions .btn-solid .arrow,
+.btn-collage .arrow {
+  color: #fff;
 }
 /* Cercle d'images sous le bouton — le champ couvre la zone sous
    l'en-tête, les positions vivent en % du champ (cercle centré sur
@@ -4187,6 +4258,42 @@ html:not(.js) .hero-card {
     ),
     #050302;
 }
+
+/* ── La carte « Notre exigence », INTÉGRÉE à la scène du collage ────
+   (retour 29/12) : l'image centrale se transforme EN cette carte —
+   plus aucune session vide, plus aucune section « à part ». La carte
+   vit au-dessus du champ, centrée comme la section d'amorçage
+   historique (mêmes marges, même rayon, même fond). Le contenu entre
+   en cascade pilotée par la progression. */
+.collage-dest {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+}
+.collage-dest .startcard-card {
+  width: calc(100% - 2 * var(--hero-edge));
+  max-width: none;
+  min-height: min(72vh, 640px);
+  margin: 0;
+}
+.collage-dest-kid {
+  opacity: 0;
+  will-change: opacity, transform;
+}
+/* La section « Notre exigence » séparée ne sert plus qu'aux replis
+   sans JS et mouvement réduit : avec JS actif, c'est la scène du
+   collage qui la porte (transformation continue). */
+.js .startcard {
+  display: none;
+}
+html:not(.js) .collage-dest {
+  display: none;
+}
 @media (max-width: 760px) {
   .js .collage-scene {
     height: 260vh;
@@ -4214,6 +4321,14 @@ html:not(.js) .hero-card {
   }
   .collage-center-veil {
     display: none;
+  }
+  /* Mouvement réduit : la carte « Notre exigence » intégrée est
+     retirée au profit de la section posée. */
+  .collage-dest {
+    display: none !important;
+  }
+  .js .startcard {
+    display: block;
   }
 }
 
@@ -4382,8 +4497,10 @@ html:not(.js) .hero-card {
   display: flex;
   border-radius: 24px;
   overflow: hidden;
-  background: #fff;
-  border: 10px solid #fff;
+  /* Retour 29/12 : la section est à FOND GRIS, plus blanche — le
+     panneau et son cadre prennent un gris neutre clair. */
+  background: var(--about-panel);
+  border: 10px solid var(--about-panel);
   box-shadow:
     0 50px 120px -40px rgba(0, 0, 0, 0.7),
     0 0 90px -30px rgba(255, 110, 40, 0.4);
@@ -4441,7 +4558,7 @@ html:not(.js) .hero-card {
   position: relative;
   flex: 1 1 auto;
   min-width: 0;
-  background: #fff;
+  background: var(--about-panel);
   color: var(--ink);
   display: flex;
   flex-direction: column;
@@ -4549,6 +4666,87 @@ html:not(.js) .hero-card {
 }
 
 /* ═════════════════════════════════════════════════════════════════════
+   PARTENAIRES — bande défilante orange (retour 29/12) : entre
+   « Notre conviction » et « Mes formations », une bande pleine largeur
+   ORANGE qui défile de la droite vers la gauche à vitesse normale,
+   portant les logos des partenaires (par défaut : mots-clés fictifs).
+   ═════════════════════════════════════════════════════════════════════ */
+.partners {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      120% 170% at 50% -60%,
+      rgba(255, 255, 255, 0.16) 0,
+      rgba(255, 255, 255, 0) 55%
+    ),
+    linear-gradient(
+      96deg,
+      var(--accent-deep) 0%,
+      var(--accent) 38%,
+      var(--accent) 66%,
+      var(--accent-ember) 100%
+    );
+  color: #fff;
+  padding: clamp(17px, 2.5vh, 25px) 0;
+}
+.partners-row {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: partners-marquee var(--partners-duration, 38s) linear infinite;
+}
+.partners-item {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(10px, 1.2vw, 16px);
+  margin-right: clamp(32px, 3.8vw, 60px);
+  white-space: nowrap;
+}
+.partners-name {
+  font-size: clamp(15px, 1.55vw, 20px);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: #fff;
+}
+.partners-label {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: clamp(13px, 1.3vw, 16px);
+  font-weight: 700;
+  opacity: 0.92;
+}
+/* L'étoile signature devient blanche sur le fond orange. */
+.partners-star {
+  flex: 0 0 auto;
+  opacity: 0.9;
+  filter: brightness(0) invert(1);
+}
+@keyframes partners-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .partners-row {
+    animation: none;
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 12px;
+    padding: 0 24px;
+  }
+  .partners-item {
+    margin-right: clamp(20px, 2.4vw, 40px);
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════════════
    PRATIQUES — quatre pratiques en colonnes (« Four practices »).
    Retours 28/12 : la description est TOTALEMENT à droite (au bord,
    dans la marge de la section), le CTA intérieur est ORANGE à
@@ -4600,7 +4798,11 @@ html:not(.js) .hero-card {
   overflow: hidden;
   cursor: pointer;
   background: var(--dark);
-  transition: flex-grow 0.65s var(--ease);
+  /* Retour 29/12 : l'ouverture est SMOOTH ET FLUIDE — la colonne
+     s'élargit sur une courbe douce d'entrée/sortie (plus aucune
+     attaque brusque) et une durée plus longue, entièrement
+     interpolée. */
+  transition: flex-grow 0.95s cubic-bezier(0.65, 0, 0.35, 1);
   outline-offset: 2px;
 }
 .practice.is-open {
@@ -4625,7 +4827,7 @@ html:not(.js) .hero-card {
     rgba(5, 3, 2, 0.42) 42%,
     rgba(5, 3, 2, 0.14) 100%
   );
-  transition: background 0.5s var(--ease);
+  transition: background 0.8s cubic-bezier(0.65, 0, 0.35, 1);
 }
 .practice-num {
   position: absolute;
@@ -4676,7 +4878,7 @@ html:not(.js) .hero-card {
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.1;
-  transition: opacity 0.32s var(--ease), transform 0.32s var(--ease);
+  transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
 }
 /* Nom vertical (carte fermée) — couche absolue en bas à gauche :
      les deux couches se fondent l'une dans l'autre. Retour 28/12 (3ᵉ
@@ -4695,7 +4897,7 @@ html:not(.js) .hero-card {
   line-height: 1.05;
   white-space: nowrap;
   opacity: 0;
-  transition: opacity 0.32s var(--ease), transform 0.5s var(--ease);
+  transition: opacity 0.45s var(--ease), transform 0.6s var(--ease);
 }
 .practice:not(.is-open) .practice-name-h {
   opacity: 0;
@@ -4752,20 +4954,21 @@ html:not(.js) .hero-card {
   background: var(--accent-deep);
   transform: translateY(-1px);
 }
-/* Ouverture SMOOTH (retour 28/12) : le contenu caché se dévoile en
-   fondu + légère montée, AVEC un délai qui laisse la colonne finir
-   de s'ouvrir ; la fermeture est plus rapide et attend la fin du
-   fondu avant de masquer (visibility retardée). */
+/* Ouverture SMOOTH (retour 29/12 : l'ouverture devait être fluide,
+   pas brusque) : le contenu caché se dévoile en fondu + légère montée
+   AVEC un délai qui laisse la colonne terminer son élargissement
+   doucement ; la fermeture est plus rapide et attend la fin du fondu
+   avant de masquer (visibility retardée). */
 .practice-desc,
 .practice-chips,
 .btn-practice {
   opacity: 0;
-  transform: translateY(10px);
+  transform: translateY(12px);
   visibility: hidden;
   transition:
-    opacity 0.3s var(--ease),
-    transform 0.3s var(--ease),
-    visibility 0s linear 0.3s;
+    opacity 0.35s var(--ease),
+    transform 0.35s var(--ease),
+    visibility 0s linear 0.35s;
 }
 .practice.is-open .practice-desc,
 .practice.is-open .practice-chips,
@@ -4774,8 +4977,8 @@ html:not(.js) .hero-card {
   transform: none;
   visibility: visible;
   transition:
-    opacity 0.5s var(--ease) 0.16s,
-    transform 0.5s var(--ease) 0.16s,
+    opacity 0.65s var(--ease) 0.26s,
+    transform 0.65s var(--ease) 0.26s,
     visibility 0s linear 0s;
 }
 .practice:not(.is-open) .practice-body {
@@ -4977,6 +5180,34 @@ html:not(.js) .hero-card {
   font-size: 11.5px;
   color: var(--muted);
 }
+/* Retour 29/12 : le CTA sous les témoignages — l'espace vide sous les
+   cadres est occupé par une invitation claire, à la couleur du site. */
+.quotes-cta {
+  text-align: center;
+  margin-top: clamp(30px, 5vh, 56px);
+}
+.quotes-cta-lead {
+  margin: 0 0 clamp(18px, 2.6vh, 28px);
+  font-size: clamp(20px, 2.6vw, 32px);
+  font-weight: 550;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: #fff;
+}
+.btn-quotes {
+  background: var(--accent);
+  color: #fff;
+  border-color: transparent;
+  padding: 15px 28px;
+}
+.btn-quotes:hover {
+  background: var(--accent-deep);
+  color: #fff;
+  box-shadow: 0 14px 38px -14px rgba(255, 79, 16, 0.7);
+}
+.btn-quotes .arrow {
+  color: #fff;
+}
 @media (max-width: 760px) {
   .quotes .kicker,
   .quotes-title {
@@ -4984,6 +5215,13 @@ html:not(.js) .hero-card {
   }
   .quote-card {
     width: 78vw;
+  }
+  .quotes-cta-lead {
+    font-size: clamp(18px, 6vw, 24px);
+  }
+  .btn-quotes {
+    padding: 13px 20px;
+    font-size: 13px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

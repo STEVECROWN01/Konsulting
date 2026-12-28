@@ -78,7 +78,11 @@ export default function About() {
       ticking = false;
       const vh = window.innerHeight;
       const rect = el.getBoundingClientRect();
-      const entry = clamp01(1 - rect.top / vh);
+      /* Retour 29/12 : l'entrée de la carte commence à MOITIÉ
+         d'affichage de la section (rect.top = vh/2) et se termine à
+         l'affichage complet (rect.top = 0, carte centrée) — plus
+         jamais d'entrée dès le premier pixel d'affichage. */
+      const entry = clamp01(1 - rect.top / (vh * 0.5));
       const scrollable = rect.height - vh;
       const pin = scrollable <= 0 ? 1 : clamp01(-rect.top / scrollable);
       const key = `${entry.toFixed(4)}|${pin.toFixed(4)}`;

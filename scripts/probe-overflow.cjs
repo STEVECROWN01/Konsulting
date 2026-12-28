@@ -1,20 +1,21 @@
 const { chromium } = require('playwright');
 (async () => {
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  await page.goto('http://localhost:3100', { waitUntil: 'networkidle', timeout: 60000 });
-  await page.waitForTimeout(800);
-  const data = await page.evaluate(() => {
-    const wide = [];
+  const page = await browser.newPage({ viewport: { width: 768, height: 1024 } });
+  await page.goto('http://localhost:3005', { waitUntil: 'networkidle', timeout: 60000 });
+  await page.waitForTimeout(1300);
+  const out = await page.evaluate(() => {
     const vw = document.documentElement.clientWidth;
+    const bad = [];
     document.querySelectorAll('*').forEach((el) => {
       const r = el.getBoundingClientRect();
-      if (r.right > vw + 8 || r.left < -8) {
-        if (r.width > 40) wide.push({ cls: (el.className || el.tagName).toString().slice(0, 50), left: Math.round(r.left), right: Math.round(r.right), w: Math.round(r.width) });
+      if (r.right > vw + 1 || r.left < -1) {
+        if (r.width > 4)
+          bad.push(`${el.tagName}.${(el.className && el.className.toString().split(' ')[0]) || ''} L${Math.round(r.left)} R${Math.round(r.right)} W${Math.round(r.width)}`);
       }
     });
-    return { vw, scrollW: document.documentElement.scrollWidth, wide: wide.slice(0, 12) };
+    return { vw, bad: bad.slice(0, 25) };
   });
-  console.log(JSON.stringify(data, null, 1));
+  console.log(JSON.stringify(out, null, 1));
   await browser.close();
 })();
