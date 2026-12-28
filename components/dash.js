@@ -143,11 +143,8 @@ export default function Dash() {
             ))}
           </ul>
 
-          <div className="container dash-cta" style={{ opacity: statsO }}>
-            <a className="btn btn-solid" href="#contact">
-              Démarrer un projet <span className="arrow">→</span>
-            </a>
-          </div>
+          {/* Retour 28/12 (3ᵉ revue) : le CTA « Démarrer un projet »
+              est SUPPRIMÉ de cette section. */}
         </div>
       </div>
     </section>

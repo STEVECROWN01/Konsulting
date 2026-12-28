@@ -171,13 +171,14 @@ export default function Hero() {
 
   const p = progress;
 
-  /* ── 1 + 2. La carte : tenue, puis réduction douce vers l'anneau ── */
-  // Géométrie de l'anneau : carte 280×365, anneau RZ 300, perspective
-  // 1800. La carte de face paraît 280×f (f = 1800/(1800−300) = 1,2) —
-  // la carte du hero rétrécit EXACTEMENT vers cette taille apparente.
-  // Retour 28/12 (soir) : la transition démarre au PREMIER scroll —
-  // plus aucun palier mort en début de scène, tout est progressif.
-  const mT = mapRange(p, 0.01, 0.13, 0, 1); // progression de la métamorphose
+  /* ── 1 + 2. La carte : tenue, puis réduction douce vers l'anneau ──
+   * Géométrie de l'anneau : carte 280×365, anneau RZ 300, perspective
+   * 1800. La carte de face paraît 280×f (f = 1800/(1800−300) = 1,2) —
+   * la carte du hero rétrécit EXACTEMENT vers cette taille apparente.
+   * Retour 28/12 (3ᵉ revue) : la transition est RALENTIE — chaque
+   * phase s'étale sur nettement plus de scroll pour que la qualité de
+   * la transformation soit bien visible. */
+  const mT = mapRange(p, 0.01, 0.18, 0, 1); // progression de la métamorphose
   const mE = easeInOut(mT);
   const RZ = 300;
   const PERSP = 1800;
@@ -195,41 +196,50 @@ export default function Hero() {
       : ` perspective(1300px) rotateX(${(7 * tiltK).toFixed(2)}deg) rotateY(${(-11 * tiltK).toFixed(2)}deg)`);
   // Le contenu d'ouverture se fond pendant que la carte 01 de l'anneau
   // apparaît au même endroit : la carte hero DEVIENT la carte 01.
-  const openO = 1 - mapRange(p, 0.015, 0.075, 0, 1);
+  const openO = 1 - mapRange(p, 0.02, 0.11, 0, 1);
   // Métamorphose terminée : l'anneau porte la carte 01, l'original disparaît.
-  const cardO = mT >= 1 ? 0 : 1 - mapRange(p, 0.122, 0.132, 0, 1);
+  const cardO = mT >= 1 ? 0 : 1 - mapRange(p, 0.172, 0.184, 0, 1);
 
   /* ── 3. Plan clair PLEINE LARGEUR (derrière la carte) ──────────── */
-  const lightO = mapRange(p, 0.008, 0.11, 0, 1) * (1 - mapRange(p, 0.5, 0.58, 0, 1));
+  const lightO = mapRange(p, 0.01, 0.15, 0, 1) * (1 - mapRange(p, 0.56, 0.63, 0, 1));
   const ringO =
-    mapRange(p, 0.015, 0.115, 0, 1) * (1 - mapRange(p, 0.48, 0.56, 0, 1));
+    mapRange(p, 0.02, 0.16, 0, 1) * (1 - mapRange(p, 0.54, 0.61, 0, 1));
   const marqueeO =
-    mapRange(p, 0.01, 0.11, 0, 1) * (1 - mapRange(p, 0.47, 0.55, 0, 1));
+    mapRange(p, 0.01, 0.15, 0, 1) * (1 - mapRange(p, 0.53, 0.6, 0, 1));
   const pillO =
-    mapRange(p, 0.02, 0.115, 0, 1) * (1 - mapRange(p, 0.46, 0.54, 0, 1));
-  // Rotation : la 01 de face au départ → la 06 de face à l'arrivée.
-  const ringTurn = -300 * mapRange(p, 0.13, 0.47, 0, 1);
+    mapRange(p, 0.02, 0.16, 0, 1) * (1 - mapRange(p, 0.52, 0.59, 0, 1));
+  // Rotation : la 01 de face au départ → la 06 de face à l'arrivée
+  // (étalée sur ~2,3 écrans de scroll : lisible et régulière).
+  const ringTurn = -300 * mapRange(p, 0.16, 0.56, 0, 1);
   // Redressement mesuré sur le template (l'anneau se pose en tournant).
-  const settle = mapRange(p, 0.015, 0.13, 0, 1);
+  const settle = mapRange(p, 0.02, 0.16, 0, 1);
   const tiltX = 3.38 * (1 - settle);
   const tiltY = -4.65 * (1 - settle);
   const tiltZ = -2.96 * (1 - settle);
   const ringScale = 0.9 + 0.1 * settle;
 
-  /* ── 4. Étoile qui GRANDIT depuis le centre, puis blanc complet ─── */
-  const starO = mapRange(p, 0.47, 0.53, 0, 1) * (1 - mapRange(p, 0.6, 0.66, 0, 1));
-  const starGrow = mapRange(p, 0.49, 0.64, 0, 1);
-  const starScale = 0.16 + 8.8 * easeInOut(starGrow);
-  // Le blanc envahit tout l'écran (on entre dans l'étoile), puis
-  // s'estompe pour RÉVÉLER la section suivante.
+  /* ── 4. Étoile qui GRANDIT jusqu'aux bords du site, puis blanc ──
+   * Retour 28/12 (3ᵉ revue) : l'étoile grandit jusqu'à ATTEINDRE les
+   * bords du padding/margin du site (les bords de la carte hero),
+   * puis SE FAIT INFINIE — le blanc envahit l'écran — et se transforme
+   * subtilement en la section suivante : le blanc et la section finale
+   * se fondent l'un dans l'autre (crossfade), AUCUN scroll mort après
+   * la révélation. */
+  const starO = mapRange(p, 0.56, 0.61, 0, 1) * (1 - mapRange(p, 0.73, 0.79, 0, 1));
+  const starGrow = mapRange(p, 0.57, 0.72, 0, 1);
+  // 560 px à l'échelle 1 → ~2,2 remplit exactement la carte hero (les
+  // bords du padding du site) ; le blanc prend le relais pour l'infini.
+  const starScale = 0.16 + 2.0 * easeInOut(starGrow);
+  // Le blanc envahit tout l'écran (on est DANS l'étoile), puis se fond
+  // dans la section finale pendant qu'il s'estompe.
   const whiteO =
-    mapRange(p, 0.6, 0.67, 0, 1) * (1 - mapRange(p, 0.73, 0.81, 0, 1));
+    mapRange(p, 0.69, 0.76, 0, 1) * (1 - mapRange(p, 0.8, 0.87, 0, 1));
 
-  /* ── 5. État final : révélé sous le blanc ──────────────────────── */
-  const eIn = mapRange(p, 0.73, 0.8, 0, 1);
+  /* ── 5. État final : révélé sous le blanc, encadré comme le hero ── */
+  const eIn = mapRange(p, 0.81, 0.9, 0, 1);
   const eY = 44 * (1 - eIn);
   const eBlur = 8 * (1 - eIn);
-  const lettersOn = p > 0.715;
+  const lettersOn = p > 0.8;
 
   const cardStyle = {
     transform: cardTransform,
@@ -370,7 +380,7 @@ export default function Hero() {
                     ))}
                   </span>
                   <span className="trust-text">
-                    Plus de <b>250 personnes formées</b>
+                    <b>+250 personnes formées</b>
                   </span>
                 </div>
                 <p className="hero-fact-center">

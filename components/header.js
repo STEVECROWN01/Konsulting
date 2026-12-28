@@ -138,7 +138,11 @@ export default function Header() {
         </button>
       </div>
 
-      <div className="nav-overlay" aria-hidden="true" onClick={() => setOpen(false)} />
+      <div
+        className={`nav-overlay${open ? ' is-visible' : ''}`}
+        aria-hidden="true"
+        onClick={() => setOpen(false)}
+      />
     </header>
   );
 }

@@ -1,10 +1,32 @@
+import { useRef } from 'react';
 import Reveal from './reveal';
+import { useSceneProgress, mapRange } from './scene';
+
+/**
+ * « Publics accompagnés » — redesign des trois cartes d'après le design
+ * « Animated Scroll » (21st.dev / @minhxthanh), adapté intelligemment :
+ *
+ * — chaque public devient une PAGE PLEIN ÉCRAN en deux moitiés : une
+ *   moitié IMAGE plein cadre et une moitié CONTENU, en alternance
+ *   (image à gauche / contenu à droite, puis l'inverse) ;
+ * — la section SE BLOQUE à l'écran : au scroll, les moitiés glissent
+ *   verticalement en sens opposés — la moitié gauche entre par le bas,
+ *   la moitié droite par le haut — exactement comme le composant de
+ *   référence, mais pilotées par le scroll (scrub) pour rester
+ *   cohérentes avec le reste du site ;
+ * — compteur 01/03 + pastille de progression, CTA à la couleur du
+ *   site ;
+ * — mobile / sans JS / mouvement réduit : les trois cartes posées
+ *   (grille d'origine) — l'expérience plein écran est réservée aux
+ *   écrans larges.
+ */
 
 const PUBLICS = [
   {
     id: 'entreprises',
     img: '/assets/images/public-entreprise.webp',
-    alt: 'Équipe d’entreprise en collaboration autour d’une table dans un bureau moderne',
+    imgSide: 'left',
+    kicker: 'Pour les entreprises',
     question: 'Vous dirigez une entreprise ?',
     body: [
       'Développez les compétences de vos collaborateurs, accompagnez vos managers et faites évoluer les pratiques au plus près de vos réalités opérationnelles.',
@@ -15,7 +37,8 @@ const PUBLICS = [
   {
     id: 'organismes',
     img: '/assets/images/public-organisme.webp',
-    alt: 'Adultes en formation professionnelle écoutant un intervenant dans une salle lumineuse',
+    imgSide: 'right',
+    kicker: 'Pour les organismes de formation',
     question: 'Vous représentez un organisme de formation ?',
     body: [
       'Renforcez votre capacité à répondre aux besoins de vos clients avec un formateur indépendant expérimenté, capable de s’intégrer à vos dispositifs.',
@@ -27,7 +50,8 @@ const PUBLICS = [
   {
     id: 'ecoles',
     img: '/assets/images/public-ecole.webp',
-    alt: 'Amphithéâtre d’école supérieure avec des étudiants attentifs',
+    imgSide: 'left',
+    kicker: 'Pour les écoles & l’enseignement supérieur',
     question: 'Vous dirigez une école ou un établissement d’enseignement supérieur ?',
     body: [
       'Apportez à vos apprenants une expérience pédagogique reliée aux réalités professionnelles.',
@@ -38,33 +62,137 @@ const PUBLICS = [
   },
 ];
 
+/* Segments de transition entre pages (progression de la scène 0→1) :
+   page 1 posée dès le blocage, transition 1→2, page 2 posée, transition
+   2→3, page 3 posée à la fin. */
+const SEGMENTS = [
+  { start: 0.03, end: 0.42 },
+  { start: 0.58, end: 0.97 },
+];
+
+const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+function PublicCard({ pub }) {
+  return (
+    <Reveal as="article" id={pub.id} className="public-card" delay={60}>
+      <div className="public-media">
+        <img src={pub.img} alt="" width={1200} height={800} loading="lazy" decoding="async" />
+      </div>
+      <div className="public-body">
+        <h3 className="public-h">{pub.question}</h3>
+        {pub.body.map((t, j) => (
+          <p key={j}>{t}</p>
+        ))}
+        {pub.strong ? <p className="public-strong">{pub.strong}</p> : null}
+        <a className="arrow-link" href="#contact">{pub.link}</a>
+      </div>
+    </Reveal>
+  );
+}
+
 export default function Publics() {
+  const sceneRef = useRef(null);
+  const p = useSceneProgress(sceneRef);
+
+  /* Décalage vertical de chaque moitié de page : 0 % = posée,
+     ±100 % = hors écran. La moitié gauche entre par le BAS et sort par
+     le bas, la moitié droite entre par le HAUT et sort par le haut —
+     elles se croisent comme dans le composant de référence. */
+  const offsets = PUBLICS.map((_, k) => {
+    const inT =
+      k === 0
+        ? 1
+        : easeInOut(mapRange(p, SEGMENTS[k - 1].start, SEGMENTS[k - 1].end, 0, 1));
+    const outT =
+      k === PUBLICS.length - 1
+        ? 0
+        : easeInOut(mapRange(p, SEGMENTS[k].start, SEGMENTS[k].end, 0, 1));
+    const off = 1 - inT + outT;
+    return { left: 100 * off, right: -100 * off };
+  });
+
+  const active = Math.min(
+    PUBLICS.length - 1,
+    Math.round(mapRange(p, 0, 1, 0, PUBLICS.length - 1))
+  );
+
   return (
     <section className="publics section-pad" id="publics" aria-label="Publics accompagnés">
       <div className="container">
-        <div className="section-head">
+        <div className="section-head publics-head">
           <Reveal as="p" className="kicker">Publics accompagnés</Reveal>
           <Reveal as="h2" className="h-lg" split="words">
             Votre métier, votre organisation, vos enjeux.<br />
             <span className="dim">Une réponse adaptée.</span>
           </Reveal>
         </div>
-        <div className="public-grid">
-          {PUBLICS.map((pub, i) => (
-            <Reveal as="article" key={pub.id} id={pub.id} className="public-card" delay={i * 90}>
-              <div className="public-media">
-                <img src={pub.img} alt={pub.alt} width={1200} height={800} loading="lazy" decoding="async" />
-              </div>
-              <div className="public-body">
-                <h3 className="public-h">{pub.question}</h3>
-                {pub.body.map((t, j) => (
-                  <p key={j}>{t}</p>
+      </div>
+
+      {/* ── Cartes posées : mobile, sans JS, mouvement réduit ──────── */}
+      <div className="publics-static">
+        <div className="container">
+          <div className="public-grid">
+            {PUBLICS.map((pub) => (
+              <PublicCard key={pub.id} pub={pub} />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Animated scroll : trois pages plein écran en deux moitiés,
+              alternées image / contenu, pilotées par le scroll ─────── */}
+      <div className="publics-anim" aria-hidden="true">
+        <div className="publics-scene" ref={sceneRef}>
+          <div className="publics-stage">
+            {PUBLICS.map((pub, k) => {
+              const off = offsets[k];
+              const imgLeft = pub.imgSide === 'left';
+              return (
+                <div className="pub-page" key={pub.id}>
+                  {/* Moitié image — entre par le bas, sort par le bas */}
+                  <div
+                    className={`pub-half pub-media-half${imgLeft ? ' is-left' : ' is-right'}`}
+                    style={{
+                      transform: `translateY(${(imgLeft ? off.left : off.right).toFixed(2)}%)`,
+                    }}
+                  >
+                    <img src={pub.img} alt="" width={1200} height={800} loading="lazy" decoding="async" />
+                  </div>
+
+                  {/* Moitié contenu — entre par le haut, sort par le haut */}
+                  <div
+                    className={`pub-half pub-copy-half${imgLeft ? ' is-right' : ' is-left'}`}
+                    style={{
+                      transform: `translateY(${(imgLeft ? off.right : off.left).toFixed(2)}%)`,
+                    }}
+                  >
+                    <div className="pub-copy">
+                      <p className="pub-kicker">{pub.kicker}</p>
+                      <h3 className="pub-h2">{pub.question}</h3>
+                      {pub.body.map((t, j) => (
+                        <p key={j} className="pub-txt">{t}</p>
+                      ))}
+                      {pub.strong ? <p className="pub-strong">{pub.strong}</p> : null}
+                      <a className="btn btn-solid" href="#contact" tabIndex={-1}>
+                        {pub.link} <span className="arrow">→</span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* Compteur + progression */}
+            <div className="pub-counter">
+              <b>0{active + 1}</b>
+              <span className="pub-counter-track" aria-hidden="true">
+                {PUBLICS.map((pub, i) => (
+                  <span key={pub.id} className={`pub-dot${i === active ? ' is-on' : ''}`} />
                 ))}
-                {pub.strong ? <p className="public-strong">{pub.strong}</p> : null}
-                <a className="arrow-link" href="#contact">{pub.link}</a>
-              </div>
-            </Reveal>
-          ))}
+              </span>
+              <b>0{PUBLICS.length}</b>
+            </div>
+          </div>
         </div>
       </div>
     </section>

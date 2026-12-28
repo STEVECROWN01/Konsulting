@@ -14,6 +14,11 @@ import Reveal from './reveal';
  *   cadre et tout le contenu apparaît (description, pastilles, CTA).
  */
 
+/* Noms des services : EXACTEMENT ceux du site de référence
+   (lk-konsulting.com) — Management, Hôtellerie, Formation de
+   formateurs, Soft skills (les six domaines couvrent aussi
+   Intelligence artificielle et Accompagnement VAE, présentés dans
+   l'anneau du hero et la section « Mes formations »). */
 const PRACTICES = [
   {
     num: '01',
@@ -24,7 +29,7 @@ const PRACTICES = [
   },
   {
     num: '02',
-    name: 'Management hôtelier',
+    name: 'Hôtellerie',
     img: '/assets/images/expertise-hotellerie.webp',
     desc: 'Organisation, qualité de service et expérience client pour les métiers de l’hôtellerie.',
     chips: ['Organisation', 'Service', 'Expérience client'],
@@ -38,10 +43,10 @@ const PRACTICES = [
   },
   {
     num: '04',
-    name: 'Soft skills & IA',
+    name: 'Soft skills',
     img: '/assets/images/expertise-softskills.webp',
-    desc: 'Compétences comportementales et usages de l’intelligence artificielle, avec vigilance.',
-    chips: ['Écoute', 'Collaboration', 'Usages'],
+    desc: 'Compétences comportementales : écoute, collaboration et prévention des conflits au travail.',
+    chips: ['Écoute', 'Collaboration', 'Conflits'],
   },
 ];
 

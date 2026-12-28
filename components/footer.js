@@ -57,14 +57,15 @@ const SOCIALS = [
 
 const ORBIT_TEXT = 'INTERVENTION DANS TOUTE LA FRANCE';
 
+
 /* Les DEUX lignes orbitales portent la mention — chacune avec sa
-   géométrie propre (retour 28/12 soir : « sur chacun des deux traits
-   circulaires doit avoir ce texte »). Les facteurs s'ajustent à la
-   largeur réelle du canvas : AUCUN anneau n'est coupé à gauche ni à
-   droite. */
+   géométrie propre et sa PHASE (retour 28/12, 3ᵉ revue) : la seconde
+   ligne est décalée d'une DEMI-ORBITE. Quand le texte de l'une passe
+   DERRIÈRE le globe, celui de l'autre est déjà EN VUE sur l'arc avant —
+   il y a TOUJOURS un texte qui circule à la vue. */
 const RINGS = [
-  { ax: 1.28, ay: 0.36, tilt: (-18 * Math.PI) / 180 },
-  { ax: 1.62, ay: 0.46, tilt: (14 * Math.PI) / 180 },
+  { ax: 1.28, ay: 0.36, tilt: (-18 * Math.PI) / 180, phase: 0 },
+  { ax: 1.62, ay: 0.46, tilt: (14 * Math.PI) / 180, phase: 0.5 },
 ];
 
 function Globe() {
@@ -164,8 +165,9 @@ function Globe() {
       // raisonnablement horizontale (une lettre posée sur une tangente
       // verticale serait illisible — on n'y écrit pas). Sur écran compact,
       // on resserre encore : les lettres ne vivent que sur l'arc bas, le
-      // globe reste dégagé et le texte reste lisible.
-      const compact = w < 760 * dpr;
+      // globe reste dégagé et le texte reste lisible. (Compact se
+      // mesure en PIXELS CSS : w est déjà multiplié par le dpr.)
+      const compact = w / dpr < 620;
       const SLOPE_MAX = compact ? 0.5 : 0.85;
       const FRONT_MIN = compact ? 0.16 : 0.04;
       // Gabarit VISIBLE complet : tangente assez plate ET lettre sur l'arc
@@ -198,8 +200,12 @@ function Globe() {
 
       // Révolution : ~26 s le tour complet de l'orbite (pose immédiate si
       // mouvement réduit : le texte reste alors posé sur l'arc avant).
+      // La PHASE de chaque anneau décale son départ : les deux mentions
+      // ne sont JAMAIS derrière le globe en même temps.
       const speed = len / 26000;
-      const S = reduce ? len * 0.25 : (now * speed) % len;
+      const S = reduce
+        ? len * (0.25 + ring.phase * 0.5)
+        : (now * speed + ring.phase * len) % len;
 
       // Position (et visibilité) d'un point d'arc sur l'ellipse inclinée.
       const pointAt = (sRaw) => {
@@ -381,12 +387,64 @@ function Globe() {
   return <canvas ref={ref} className="globe-canvas" aria-hidden="true" />;
 }
 
-export default function Footer() {
-  // Nom géant en arrière-plan — apparaît quand le pied de page entre
-  // à l'écran (parallaxe simple : montée + pose, sans bibliothèque).
-  const giantRef = useRef(null);
+const GIANT_WORD = 'Konsulting';
+
+/* Définition du filtre liquide — turbulence + carte de déplacement.
+   La turbulence ondule en continu (SMIL) ; l'intensité de la
+   déformation est pilotée en JS (attribut scale de feDisplacementMap). */
+function LiquidDefs() {
+  return (
+    <svg className="liquid-defs" aria-hidden="true" focusable="false">
+      <defs>
+        <filter
+          id="liquid-warp"
+          x="-45%"
+          y="-45%"
+          width="190%"
+          height="190%"
+          colorInterpolationFilters="sRGB"
+        >
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.016 0.064"
+            numOctaves="2"
+            seed="9"
+            result="noise"
+          >
+            <animate
+              attributeName="baseFrequency"
+              dur="7s"
+              values="0.016 0.064;0.024 0.098;0.016 0.064"
+              repeatCount="indefinite"
+            />
+          </feTurbulence>
+          <feDisplacementMap
+            id="liquid-disp"
+            in="SourceGraphic"
+            in2="noise"
+            scale="0"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </defs>
+    </svg>
+  );
+}
+
+/* Nom géant « liquide » — retour 28/12 (3ᵉ revue) : au survol du nom
+   Konsulting affiché en grand, un LIQUID MOTION vit À L'INTÉRIEUR DES
+   LETTRES — chaque lettre réagit individuellement, uniquement la
+   partie survolée. La déformation ondule tant que la lettre est
+   survolée puis s'apaise en douceur quand le curseur s'éloigne. */
+function GiantName() {
+  const lettersRef = useRef([]);
+  const wrapRef = useRef(null);
+  const hoverCount = useRef(0);
+
+  /* Pose en montant quand le footer arrive à l'écran. */
   useEffect(() => {
-    const el = giantRef.current;
+    const el = wrapRef.current;
     if (!el) return undefined;
     const io = new IntersectionObserver(
       (entries) => {
@@ -400,15 +458,100 @@ export default function Footer() {
     return () => io.disconnect();
   }, []);
 
+  useEffect(() => {
+    const letters = lettersRef.current.filter(Boolean);
+    if (letters.length === 0) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return undefined;
+    }
+    const disp = document.getElementById('liquid-disp');
+    if (!disp) return undefined;
+
+    let raf = 0;
+    let scale = 0;
+    let running = true;
+    const timers = new Map();
+
+    const tick = (now) => {
+      // Enveloppe liquide : la déformation ondule tant qu'une lettre
+      // est survolée, puis s'apaise vers zéro quand le curseur sort.
+      const target =
+        hoverCount.current > 0 ? 12 + 4.5 * Math.sin(now / 240) : 0;
+      scale += (target - scale) * 0.12;
+      disp.setAttribute('scale', scale.toFixed(2));
+      if (running) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+
+    const onEnter = (i) => () => {
+      const t = timers.get(i);
+      if (t) {
+        clearTimeout(t);
+        timers.delete(i);
+      } else {
+        hoverCount.current += 1;
+      }
+      letters[i].classList.add('is-liquid');
+    };
+    const onLeave = (i) => () => {
+      // Grâce de 550 ms : la déformation retombe pendant que le filtre
+      // est encore appliqué — aucune coupure brusque.
+      timers.set(
+        i,
+        setTimeout(() => {
+          timers.delete(i);
+          hoverCount.current = Math.max(0, hoverCount.current - 1);
+          letters[i].classList.remove('is-liquid');
+        }, 550)
+      );
+    };
+
+    const handlers = letters.map((el, i) => {
+      const enter = onEnter(i);
+      const leave = onLeave(i);
+      el.addEventListener('pointerenter', enter);
+      el.addEventListener('pointerleave', leave);
+      return { enter, leave };
+    });
+
+    return () => {
+      running = false;
+      cancelAnimationFrame(raf);
+      timers.forEach((t) => clearTimeout(t));
+      letters.forEach((el, i) => {
+        el.removeEventListener('pointerenter', handlers[i].enter);
+        el.removeEventListener('pointerleave', handlers[i].leave);
+        el.classList.remove('is-liquid');
+      });
+    };
+  }, []);
+
+  return (
+    <div className="footer-giant" ref={wrapRef} aria-hidden="true">
+      {GIANT_WORD.split('').map((ch, i) => (
+        <b
+          className="gl"
+          key={`${ch}-${i}`}
+          ref={(el) => {
+            lettersRef.current[i] = el;
+          }}
+        >
+          {ch}
+        </b>
+      ))}
+    </div>
+  );
+}
+
+export default function Footer() {
   return (
     <footer className="site-footer">
-      {/* Nom du site en GRAND, en arrière-plan, tout en bas —
-          d'après le design « cinematic footer » (motif SOBERS) :
-          lettres dessinées, remplissage dégradé subtil, pose en
-          montant quand le footer arrive. */}
-      <div className="footer-giant" ref={giantRef} aria-hidden="true">
-        <span>Konsulting</span>
-      </div>
+      {/* Nom du site en GRAND, en arrière-plan, tout en bas — d'après
+          le design « cinematic footer » : lettres dessinées, remplissage
+          dégradé subtil. Au survol : LIQUID MOTION à l'intérieur des
+          lettres (retour 28/12, 3ᵉ revue). */}
+      <GiantName />
+      <LiquidDefs />
 
       {/* ── Première partie du footer : l'appel à l'action ──────────
           Le 3D est totalement à droite ; le nom de section, le titre,
@@ -531,14 +674,6 @@ export default function Footer() {
           <a href="/confidentialite">Politique de confidentialité</a>
         </p>
       </div>
-
-      {/* Déclaration d'activité de formation — mention légale du site
-          de référence (lk-konsulting.com). */}
-      <p className="footer-declaration">
-        Déclaration d’activité enregistrée sous le numéro 93060895006 auprès du
-        préfet de région de Provence-Alpes-Côte d’Azur. Cet enregistrement ne
-        vaut pas agrément de l’État.
-      </p>
     </footer>
   );
 }

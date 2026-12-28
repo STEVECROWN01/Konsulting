@@ -4,19 +4,19 @@ import { BRAND, FOUNDER, ROLE } from '../lib/brand';
 
 /**
  * « About » — scène mesurée sur le template Varrow, revue selon les
- * retours du 28/12 (soir) :
+ * retours du 28/12 (3ᵉ revue) :
  *
- * 1. Le nom de la section (« À propos de … ») apparaît DÈS l'arrivée,
- *    centré en haut, pendant que la section entre à l'écran.
- * 2. La carte photo n'est JAMAIS posée à l'écran à l'avance : elle
- *    sort DE NULLE PART — de l'angle inférieur DROIT, au-delà du coin
- *    (clippée par la scène) — et entre pendant qu'on scrolle.
- * 3. À MOITIÉ d'affichage de la section, la carte est déjà PRESQUE AU
- *    CENTRE ; à 100 % d'affichage (début du blocage), elle y est.
- * 4. Le scroll suivant fait GRANDIR la carte : la photo reste rangée à
+ * 1. La carte sort DE NULLE PART — de l'angle inférieur DROIT, au-delà
+ *    du coin (clippée par la scène) : on la voit COMMENCER à sortir
+ *    dans l'angle dès l'affichage partiel de la section ;
+ * 2. à l'affichage COMPLET de la section (début du blocage), elle est
+ *    déjà positionnée AU CENTRE ;
+ * 3. le scroll suivant fait GRANDIR la carte : la photo reste rangée à
  *    droite pendant qu'une portion blanche prend la gauche — la carte
  *    se transforme en section pleine (titre en haut, description TOUT
- *    EN BAS de la portion blanche, puis la rangée de repères).
+ *    EN BAS de la portion blanche, puis la rangée de repères) ;
+ * 4. le NOM de la section (« À propos de … ») apparaît automatiquement
+ *    AU-DESSUS DU TITRE, en même temps que le contenu s'affiche.
  *
  * Sans JS / mouvement réduit : le panneau posé (même contenu).
  */
@@ -61,16 +61,18 @@ export default function About() {
   const sceneRef = useRef(null);
   /* entry : 0 quand le haut de la section touche le BAS de l'écran,
      1 quand il touche le HAUT (section entièrement affichée).
-     pin : progression classique de la scène épinglée (blocage). */
-  const [phase, setPhase] = useState({ entry: 0, pin: 0 });
+     pin : progression classique de la scène épinglée (blocage).
+     stageTop : décalage du cadre par rapport au haut de l'ÉCRAN — la
+     carte vit dans le repère de l'ÉCRAN pendant l'entrée (elle sort de
+     l'angle inférieur droit de l'écran, jamais du bas). */
+  const [phase, setPhase] = useState({ entry: 0, pin: 0, stageTop: 0 });
 
   useEffect(() => {
     const el = sceneRef.current;
     if (!el) return undefined;
     let raf = 0;
     let ticking = false;
-    let lastE = -1;
-    let lastP = -1;
+    let lastKey = '';
 
     const update = () => {
       ticking = false;
@@ -79,10 +81,10 @@ export default function About() {
       const entry = clamp01(1 - rect.top / vh);
       const scrollable = rect.height - vh;
       const pin = scrollable <= 0 ? 1 : clamp01(-rect.top / scrollable);
-      if (Math.abs(entry - lastE) > 0.0005 || Math.abs(pin - lastP) > 0.0005) {
-        lastE = entry;
-        lastP = pin;
-        setPhase({ entry, pin });
+      const key = `${entry.toFixed(4)}|${pin.toFixed(4)}`;
+      if (key !== lastKey) {
+        lastKey = key;
+        setPhase({ entry, pin, stageTop: Math.max(0, rect.top) });
       }
     };
 
@@ -128,16 +130,22 @@ export default function About() {
   const mR = 48;
   const mB = 48;
 
-  /* ── 1. L'entrée : DE NULLE PART (au-delà de l'angle inférieur
-     droit) jusqu'au centre, pendant que la section s'affiche.
-     easeOut : à mi-affichage la carte est déjà PRESQUE au centre. */
-  const enterE = easeOut(phase.entry);
-  const startX = stage.w + card0.w * 0.32;
-  const startY = stage.h + card0.h * 0.32;
+  /* ── 1. L'entrée : la carte vit dans le repère de l'ÉCRAN — elle
+     sort de l'ANGLE INFÉRIEUR DROIT DE L'ÉCRAN (un coin de carte
+     visible dès le premier pixel d'affichage de la section), puis
+     glisse en diagonale jusqu'au centre, atteint exactement à
+     l'affichage complet. On la voit sortir de l'angle, jamais du bas. */
+  const enterE = easeInOut(phase.entry);
+  const startVX = stage.w + card0.w * 0.28;
+  const startVY = stage.h + card0.h * 0.28;
+  const cardVX = lerp(startVX, stage.w / 2, enterE);
+  const cardVY = lerp(startVY, stage.h / 2, enterE);
+  /* Conversion écran → cadre : pendant l'entrée le cadre monte avec la
+     section, la carte reste fixée à l'écran. */
+  const cardX = cardVX;
+  const cardY = cardVY - phase.stageTop;
   const centerX = stage.w / 2;
   const centerY = stage.h / 2;
-  const cardX = lerp(startX, centerX, enterE);
-  const cardY = lerp(startY, centerY, enterE);
   /* Inclinée pendant le trajet (2D dans l'espace), droite au centre. */
   const cardRot = lerp(-9, 0, enterE);
 
@@ -151,9 +159,10 @@ export default function About() {
   const whiteW = lerp(0, 62, growP); // portion blanche à gauche (%)
   const photoW = 100 - whiteW;
 
-  /* ── 3. Le texte : se révèle une fois le panneau posé ──────────── */
-  const labelO = clamp01(phase.entry * 1.6);
+  /* ── 3. Le texte : se révèle une fois le panneau posé — le NOM de la
+     section apparaît AU-DESSUS DU TITRE en même temps que lui. */
   const headO = mapRange(phase.pin, 0.5, 0.6, 0, 1);
+  const labelO = headO;
   const bodyO = mapRange(phase.pin, 0.56, 0.66, 0, 1);
   const statsO = mapRange(phase.pin, 0.62, 0.72, 0, 1);
 
@@ -200,13 +209,17 @@ export default function About() {
       <div className="about-anim">
         <div className="about-scene" ref={sceneRef}>
           <div className="about-stage">
-            <p className="about-label" style={{ opacity: labelO }}>
-              À propos de {FOUNDER}
-            </p>
-
             <div className="about-card" style={cardStyle}>
               <div className="about-white" style={{ width: `${whiteW.toFixed(2)}%` }}>
                 <div className="about-copy">
+                  {/* Nom de section — apparaît AU-DESSUS du titre quand
+                      le contenu s'affiche (retour 28/12, 3ᵉ revue). */}
+                  <p
+                    className="about-label about-label-in"
+                    style={{ opacity: labelO, transform: `translateY(${(1 - labelO) * 8}px)` }}
+                  >
+                    À propos de {FOUNDER}
+                  </p>
                   <h2 className="about-title" style={{ opacity: headO }}>
                     Transmettre ce que l’expérience apprend.
                   </h2>

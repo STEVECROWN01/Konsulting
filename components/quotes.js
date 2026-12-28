@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import Reveal from './reveal';
 
 /**
@@ -114,7 +115,19 @@ function QuoteCard({ q }) {
 export default function Quotes() {
   // Deux copies de la rangée : le tapis défile de la droite vers la
   // gauche sans couture (translation de −50 % = une copie complète).
+  // Retour 28/12 (3ᵉ revue) : la pause se fait UNIQUEMENT au survol
+  // des CARTES (plus jamais à côté) — la classe .is-hovered est posée
+  // par événement pointer sur les cartes elles-mêmes.
+  const rowRef = useRef(null);
   const doubled = [...QUOTES, ...QUOTES];
+
+  const syncHover = () => {
+    const row = rowRef.current;
+    if (!row) return;
+    const hovered = row.querySelector('.quote-card:hover');
+    row.classList.toggle('is-hovered', Boolean(hovered));
+  };
+
   return (
     <section className="quotes" id="temoignages" aria-label="Témoignages">
       <div className="container">
@@ -123,8 +136,16 @@ export default function Quotes() {
           La formation se mesure aussi à ce qu’elle laisse aux apprenants.
         </Reveal>
       </div>
-      <div className="quotes-strip" aria-label={`Carrousel de ${QUOTES.length} témoignages`}>
-        <div className="quotes-row" style={{ '--quotes-duration': '110s' }}>
+      <div
+        className="quotes-strip"
+        aria-label={`Carrousel de ${QUOTES.length} témoignages`}
+        onPointerEnter={syncHover}
+        onPointerMove={syncHover}
+        onPointerLeave={() => {
+          if (rowRef.current) rowRef.current.classList.remove('is-hovered');
+        }}
+      >
+        <div className="quotes-row" ref={rowRef} style={{ '--quotes-duration': '110s' }}>
           {doubled.map((q, i) => (
             <QuoteCard q={q} key={`${q.name}-${i}`} />
           ))}
