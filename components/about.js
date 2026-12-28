@@ -1,29 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSceneProgress, mapRange, lerp } from './scene';
+import { mapRange, lerp, clamp01 } from './scene';
 import { BRAND, FOUNDER, ROLE } from '../lib/brand';
 
 /**
  * « About » — scène mesurée sur le template Varrow, revue selon les
- * retours du 28/12 :
+ * retours du 28/12 (soir) :
  *
  * 1. Le nom de la section (« À propos de … ») apparaît DÈS l'arrivée,
- *    centré en haut, pendant que la carte photo arrive.
- * 2. La carte photo — verticale, bordure blanche, TOUJOURS en 2D avec
- *    ses quatre coins arrondis — sort de l'angle inférieur DROIT de la
- *    section AVEC ses marges droite/bas, inclinée, et glisse en douceur
- *    jusqu'au centre en taille moyenne.
- * 3. Toujours au scroll, la carte GRANDIT progressivement (elle ne
- *    rétrécit jamais, ne disparaît jamais puis n'apparaît plus
- *    brutalement) : la photo reste rangée à droite pendant qu'une
- *    portion blanche prend la gauche — la carte se transforme en
- *    section pleine.
- * 4. Le texte apparaît : titre en haut, description TOUT EN BAS de la
- *    portion blanche, puis la rangée de repères.
+ *    centré en haut, pendant que la section entre à l'écran.
+ * 2. La carte photo n'est JAMAIS posée à l'écran à l'avance : elle
+ *    sort DE NULLE PART — de l'angle inférieur DROIT, au-delà du coin
+ *    (clippée par la scène) — et entre pendant qu'on scrolle.
+ * 3. À MOITIÉ d'affichage de la section, la carte est déjà PRESQUE AU
+ *    CENTRE ; à 100 % d'affichage (début du blocage), elle y est.
+ * 4. Le scroll suivant fait GRANDIR la carte : la photo reste rangée à
+ *    droite pendant qu'une portion blanche prend la gauche — la carte
+ *    se transforme en section pleine (titre en haut, description TOUT
+ *    EN BAS de la portion blanche, puis la rangée de repères).
  *
  * Sans JS / mouvement réduit : le panneau posé (même contenu).
  */
 
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 
 const STATS = [
   { strong: '+20 ans', span: 'de management hôtelier' },
@@ -60,11 +59,54 @@ function Body() {
 
 export default function About() {
   const sceneRef = useRef(null);
-  const p = useSceneProgress(sceneRef);
+  /* entry : 0 quand le haut de la section touche le BAS de l'écran,
+     1 quand il touche le HAUT (section entièrement affichée).
+     pin : progression classique de la scène épinglée (blocage). */
+  const [phase, setPhase] = useState({ entry: 0, pin: 0 });
+
+  useEffect(() => {
+    const el = sceneRef.current;
+    if (!el) return undefined;
+    let raf = 0;
+    let ticking = false;
+    let lastE = -1;
+    let lastP = -1;
+
+    const update = () => {
+      ticking = false;
+      const vh = window.innerHeight;
+      const rect = el.getBoundingClientRect();
+      const entry = clamp01(1 - rect.top / vh);
+      const scrollable = rect.height - vh;
+      const pin = scrollable <= 0 ? 1 : clamp01(-rect.top / scrollable);
+      if (Math.abs(entry - lastE) > 0.0005 || Math.abs(pin - lastP) > 0.0005) {
+        lastE = entry;
+        lastP = pin;
+        setPhase({ entry, pin });
+      }
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        raf = requestAnimationFrame(update);
+      }
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
 
   // Mesures du cadre pour placer la carte : taille de départ (carte
-  // verticale moyenne) et position de départ (angle inférieur droit
-  // AVEC marges droite/bas).
+  // verticale moyenne) et position de départ (AU-DELÀ de l'angle
+  // inférieur droit, clippée par la scène : la carte n'est jamais
+  // posée à l'écran avant l'entrée).
   const [stage, setStage] = useState({ w: 1280, h: 800 });
   const [card0, setCard0] = useState({ w: 360, h: 462 });
   useEffect(() => {
@@ -86,19 +128,22 @@ export default function About() {
   const mR = 48;
   const mB = 48;
 
-  /* ── 1. L'arrivée : de l'angle inférieur droit vers le centre ──── */
-  const inP = easeInOut(mapRange(p, 0.0, 0.3, 0, 1));
-  const startX = stage.w - mR - card0.w / 2;
-  const startY = stage.h - mB - card0.h / 2;
+  /* ── 1. L'entrée : DE NULLE PART (au-delà de l'angle inférieur
+     droit) jusqu'au centre, pendant que la section s'affiche.
+     easeOut : à mi-affichage la carte est déjà PRESQUE au centre. */
+  const enterE = easeOut(phase.entry);
+  const startX = stage.w + card0.w * 0.32;
+  const startY = stage.h + card0.h * 0.32;
   const centerX = stage.w / 2;
   const centerY = stage.h / 2;
-  const cardX = lerp(startX, centerX, inP);
-  const cardY = lerp(startY, centerY, inP);
+  const cardX = lerp(startX, centerX, enterE);
+  const cardY = lerp(startY, centerY, enterE);
   /* Inclinée pendant le trajet (2D dans l'espace), droite au centre. */
-  const cardRot = lerp(-9, 0, inP);
+  const cardRot = lerp(-9, 0, enterE);
 
-  /* ── 2. La croissance : la carte devient le panneau pleine ─────── */
-  const growP = easeInOut(mapRange(p, 0.32, 0.56, 0, 1));
+  /* ── 2. La croissance (une fois la section bloquée) : la carte
+     devient le panneau pleine. */
+  const growP = easeInOut(mapRange(phase.pin, 0.1, 0.52, 0, 1));
   const fullW = stage.w - 2 * Math.max(24, mR - 24);
   const fullH = stage.h - 2 * Math.max(24, mB - 24);
   const cardW = lerp(card0.w, fullW, growP);
@@ -107,10 +152,10 @@ export default function About() {
   const photoW = 100 - whiteW;
 
   /* ── 3. Le texte : se révèle une fois le panneau posé ──────────── */
-  const labelO = mapRange(p, 0.0, 0.1, 0, 1);
-  const headO = mapRange(p, 0.56, 0.66, 0, 1);
-  const bodyO = mapRange(p, 0.62, 0.72, 0, 1);
-  const statsO = mapRange(p, 0.68, 0.78, 0, 1);
+  const labelO = clamp01(phase.entry * 1.6);
+  const headO = mapRange(phase.pin, 0.5, 0.6, 0, 1);
+  const bodyO = mapRange(phase.pin, 0.56, 0.66, 0, 1);
+  const statsO = mapRange(phase.pin, 0.62, 0.72, 0, 1);
 
   const cardStyle = {
     left: `${cardX.toFixed(1)}px`,

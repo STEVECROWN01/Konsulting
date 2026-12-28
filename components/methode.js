@@ -8,14 +8,17 @@ import { useSceneProgress, clamp01 } from './scene';
  * Diagnostic des besoins → Conception de la formation → Animation de
  * la formation → Évaluation et bilan → Suivi après la formation.
  *
- * Retours du 28/12 :
- * — la section se BLOQUE à l'écran : la première étape est affichée
- *   en premier, les autres s'alternent UNIQUEMENT au scroll (plus
- *   aucun défilement automatique) ;
- * — le trait de progression ORANGE se remplit au-dessus de chaque
- *   étape pendant qu'on la traverse, puis on passe à la suivante ;
- * — les modalités et formats d'intervention du site sont listés en
- *   pastilles sous la méthode.
+ * Retours du 28/12 (soir) :
+ * — la section porte un NOM comme toutes les sections (kicker) ;
+ * — elle se BLOQUE dès qu'elle est entièrement visible : le contenu
+ *   de la carte ET les étapes tiennent dans un écran (image raccourcie,
+ *   plus de bloc « modalités / formats » — supprimé définitivement, il
+ *   chevauchait la section suivante) ;
+ * — le trait de progression au-dessus de chaque étape : piste GRIS
+ *   CLAIR toujours visible, l'ORANGE ne remplit que l'étape COURANTE
+ *   au scroll — quand il est totalement rempli, on passe à l'étape
+ *   suivante (plus jamais plusieurs barres pleines à la fois) ;
+ * — les étapes s'alternent UNIQUEMENT au scroll.
  */
 
 const STEPS = [
@@ -81,31 +84,32 @@ const STEPS = [
   },
 ];
 
-const MODALITES = ['Présentiel', 'Distanciel', 'Hybride', 'Comodalité', 'MOOC', 'Tutorat'];
-const FORMATS = ['Intra-entreprise', 'Inter-entreprise', 'Sous-traitance', 'Un ou plusieurs jours'];
-
 export default function Methode() {
   const sceneRef = useRef(null);
   const p = useSceneProgress(sceneRef);
 
   /* Cinq étapes traversées par le scroll : la première affichée en
-     premier, le trait orange se remplit au-dessus de l'étape courante,
-     puis on passe à la suivante — uniquement au scroll. */
+     premier, le trait ORANGE ne remplit que l'étape COURANTE (piste
+     grise visible ailleurs) — quand il est totalement rempli, on
+     passe à l'étape suivante. */
   const n = STEPS.length;
   const seg = clamp01(p) * n;
   const index = Math.min(n - 1, Math.floor(seg));
   const local = index === n - 1 ? clamp01((seg - index) * 2.2) : seg - index;
 
-  const fillOf = (i) => (i < index ? 1 : i === index ? local : 0);
+  const fillOf = (i) => (i === index ? local : 0);
   const step = STEPS[index];
 
   return (
-    <section className="section-pad" id="methode" aria-label="Méthode de travail" style={{ paddingBottom: 0 }}>
+    <section className="method section-pad" id="methode" aria-label="Méthode de travail" style={{ paddingTop: 0, paddingBottom: 0 }}>
       <div className="container method-wrap">
         <Reveal>
           <div className="method-scene" ref={sceneRef}>
             <div className="method-stage">
               <div className="method-card">
+                {/* Nom de section — toutes les sections ont un nom */}
+                <p className="kicker method-kicker">Méthode de travail</p>
+
                 <div className="method-tabs" role="tablist" aria-label="Choix du point de vue">
                   <button type="button" role="tab" aria-selected="true" className="tab-pill is-on">Notre méthode</button>
                   <a className="tab-pill" href="#marque-blanche" role="tab" aria-selected="false">Marque blanche</a>
@@ -134,13 +138,14 @@ export default function Methode() {
                   </div>
                 </div>
 
-                {/* Jalons — le trait de progression orange se remplit
-                    au-dessus de l'étape courante, au scroll. */}
+                {/* Jalons — piste grise clair toujours visible ; le
+                    trait ORANGE ne remplit que l'étape COURANTE ; quand
+                    il est totalement rempli on passe à la suivante. */}
                 <div className="method-cols" role="tablist" aria-label="Étapes de la méthode">
                   {STEPS.map((s, i) => (
                     <div
                       key={s.num}
-                      className={`method-col${i === index ? ' is-on' : i > index ? ' is-off' : ''}`}
+                      className={`method-col${i === index ? ' is-on' : i > index ? ' is-off' : ' is-done'}`}
                     >
                       <small>Étape {s.num}</small>
                       <b>{s.short}</b>
@@ -153,18 +158,6 @@ export default function Methode() {
                     </div>
                   ))}
                 </div>
-              </div>
-
-              {/* Modalités & formats — infos du site de référence */}
-              <div className="method-chips-wrap">
-                <p className="method-chips-label">Modalités</p>
-                <ul className="method-chips">
-                  {MODALITES.map((m) => <li key={m}>{m}</li>)}
-                </ul>
-                <p className="method-chips-label">Formats</p>
-                <ul className="method-chips">
-                  {FORMATS.map((f) => <li key={f}>{f}</li>)}
-                </ul>
               </div>
             </div>
           </div>

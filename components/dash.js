@@ -1,31 +1,34 @@
 import { useEffect, useRef, useState } from 'react';
 import Reveal from './reveal';
 import CountUp from './count-up';
-import StarLogo from './star-logo';
 import { useSceneProgress, mapRange } from './scene';
 
 /**
  * « Repères chiffrés » — le tableau de bord du template Varrow, revu
- * selon les retours du 28/12 :
+ * selon les retours du 28/12 (soir) :
  *
  * — la section se BLOQUE à l'écran : le nom, le titre et la carte
  *   inclinée sont entièrement visibles d'emblée (tailles revues) ;
  * — le scroll REDRESSE simplement la carte (rotateX 13° → 0, rotation
  *   −2° → 0), de façon smooth et réversible ;
- * — une fois la carte droite, les statistiques apparaissent JUSTE EN
- *   DESSOUS, élégamment : chaque colonne porte un petit trait vertical
- *   à sa gauche, AUCUNE séparation horizontale ;
- * — l'étoile signature vit dans l'angle inférieur droit de la section
- *   (un peu grande, comme le template) ;
+ * — une fois la carte droite, la BANDE de statistiques apparaît JUSTE
+ *   EN DESSOUS, DEUX FOIS PLUS PETITE (taille et hauteur réduites de
+ *   moitié) ; chaque colonne porte un petit trait vertical à sa gauche,
+ *   AUCUNE séparation horizontale ;
+ * — « +20 ans » sur UNE SEULE LIGNE, le « + » DEVANT le nombre, avec
+ *   exactement le même style gras et la même taille d'écriture que
+ *   « 2018 », « 6 » et « 250+ » ;
+ * — PLUS D'ÉTOILE dans l'angle inférieur droit (supprimée, retour
+ *   28/12 soir) ;
  * — chiffres mis à jour depuis lk-konsulting.com : plus de 250
  *   personnes formées en 2026.
  */
 
 const STATS = [
-  { count: 20, suffix: '+', unit: 'ans', label: 'D’expérience en management hôtelier.' },
+  { count: 20, prefix: '+', unit: ' ans', label: 'D’expérience en management hôtelier.' },
   { value: '2018', label: 'Lancement de l’activité indépendante de formation.' },
   { value: '6', label: 'Domaines d’intervention, des formateurs à l’accompagnement VAE.' },
-  { count: 250, suffix: '+', unit: '', label: 'Personnes formées au cours de l’année 2026.' },
+  { count: 250, suffix: '+', label: 'Personnes formées au cours de l’année 2026.' },
 ];
 
 const MONTHS = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
@@ -116,8 +119,11 @@ export default function Dash() {
             </div>
           </div>
 
-          {/* Statistiques — juste sous la carte, un petit trait vertical
-              à gauche de chaque colonne, sans séparation horizontale. */}
+          {/* Statistiques — bande compacte (taille et hauteur
+              réduites de moitié) juste sous la carte, un petit trait
+              vertical à gauche de chaque colonne, sans séparation
+              horizontale. « +20 ans » sur UNE ligne, même style et
+              même taille que 2018 / 6 / 250+. */}
           <ul
             className="container dash-stats"
             style={{ opacity: statsO, transform: `translate3d(0, ${statsY.toFixed(1)}px, 0)` }}
@@ -126,13 +132,11 @@ export default function Dash() {
               <li className="dash-stat" key={s.label}>
                 <strong>
                   {s.count !== undefined ? (
-                    <>
-                      <CountUp end={s.count} suffix={s.suffix} />
-                      {s.unit ? <span className="unit">{s.unit}</span> : null}
-                    </>
+                    <CountUp end={s.count} prefix={s.prefix} suffix={s.suffix} />
                   ) : (
                     s.value
                   )}
+                  {s.unit || ''}
                 </strong>
                 <span>{s.label}</span>
               </li>
@@ -143,12 +147,6 @@ export default function Dash() {
             <a className="btn btn-solid" href="#contact">
               Démarrer un projet <span className="arrow">→</span>
             </a>
-          </div>
-
-          {/* Étoile signature — angle inférieur droit de la section
-              (dans la scène collante : toujours visible). */}
-          <div className="dash-star" aria-hidden="true">
-            <StarLogo size={120} title="" />
           </div>
         </div>
       </div>

@@ -1,20 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import Reveal from './reveal';
-import { useSceneProgress, mapRange, clamp01 } from './scene';
+import { useSceneProgress, clamp01 } from './scene';
 
 /**
- * « Des expertises complémentaires » — les six domaines d'intervention
- * de lk-konsulting.com, présentés comme le portfolio du template.
+ * « Mes formations » — six domaines d'intervention, présentés comme un
+ * empilement de grandes cartes (design « tilt stack scroll » fourni par
+ * l'utilisateur, réimplémenté sans dépendance : le scroll pilote la
+ * pile via la progression de scène).
  *
- * Retours du 28/12 :
- * — la section se BLOQUE à l'écran : le scroll fait défiler les cartes
- *   du premier domaine au dernier, puis continue vers la suite ;
- * — cadres texte/image réduits : la section est presque entièrement
- *   visible à l'écran ;
- * — contenu aligné sur le site de référence : certifications et
- *   formations détaillées de chaque domaine (titre professionnel TP
- *   FPA, Teaching the AI Fluency Framework — Anthropic, Ennéagramme
- *   CEE Paris, FFP® VAE, +20 ans d'expérience…).
+ * Retours du 28/12 (soir) :
+ * — le texte qui s'affichait SOUS chaque carte vit désormais SUR la
+ *   carte elle-même (description, certification, pastilles) ;
+ * — chaque carte entre en glissant depuis le bas, inclinée
+ *   (rotateX / rotateZ), se pose à plat, puis bascule en arrière et
+ *   s'estompe quand les suivantes se posent sur elle ;
+ * — compteur « 01 / 06 » + rail de progression à droite du titre ;
+ * — sans JS / mouvement réduit : la pile devient une liste posée.
  */
 
 const DOMAINS = [
@@ -98,101 +99,105 @@ const DOMAINS = [
   },
 ];
 
+/* ── Pose des cartes (mathématiques du design de référence) ──────────
+   Une carte glisse depuis le bas en se penchant (rotateX + rotateZ),
+   se pose à plat, puis bascule en arrière et rétrécit quand les
+   suivantes se posent dessus. y est un pourcentage de la hauteur
+   propre de la carte. */
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+
+const pose = (p, i) => {
+  const enter = i === 0 ? 1 : clamp(p - (i - 1), 0, 1);
+  const depth = clamp(p - i, 0, 3);
+  const e = easeOut(enter);
+  return {
+    y: (1 - e) * 130 - depth * 3.2,
+    scale: (1 - depth * 0.07) * (0.9 + 0.1 * e),
+    rx: (1 - e) * 22 - depth * 9,
+    rz: (1 - e) * (i % 2 ? 5 : -5),
+    shade: Math.min(depth, 2) * 0.34,
+    opacity: depth > 2.6 ? clamp((3 - depth) / 0.4, 0, 1) : 1,
+  };
+};
+
+const toTransform = (q) =>
+  `translate3d(0, ${q.y.toFixed(3)}%, 0) perspective(1400px) rotateX(${q.rx.toFixed(3)}deg) rotateZ(${q.rz.toFixed(3)}deg) scale(${q.scale.toFixed(4)})`;
+
+const pad2 = (n) => (n < 10 ? `0${n}` : `${n}`);
+
 export default function Folio() {
   const sceneRef = useRef(null);
-  const p = useSceneProgress(sceneRef);
-  const [touched, setTouched] = useState(false);
+  const progress = useSceneProgress(sceneRef);
 
-  /* Le scroll traverse les six domaines : 0 → 1 sur la scène, la carte
-     courante est l'entier correspondant, du premier au dernier. */
   const n = DOMAINS.length;
-  const seg = clamp01(p) * n;
-  const index = Math.min(n - 1, Math.floor(seg));
-
-  const card = DOMAINS[index];
-
-  /* Flèches : elles font avancer le SCROLL d'un cran (la section est
-     pilotée par le défilement, plus aucun autoplay). */
-  const stepScroll = (dir) => {
-    const el = sceneRef.current;
-    if (!el) return;
-    const scrollable = el.offsetHeight - window.innerHeight;
-    const step = scrollable / n;
-    const target = el.offsetTop + step * Math.min(n - 1, Math.max(0, index + dir)) + 2;
-    window.scrollTo({ top: target, behavior: 'smooth' });
-  };
-
-  const goTo = (i) => {
-    const el = sceneRef.current;
-    if (!el) return;
-    const scrollable = el.offsetHeight - window.innerHeight;
-    const step = scrollable / n;
-    window.scrollTo({ top: el.offsetTop + step * i + 2, behavior: 'smooth' });
-  };
+  const p = clamp01(progress) * Math.max(n - 1, 0);
+  const index = Math.min(n - 1, Math.round(p));
 
   return (
     <section className="folio" id="expertises" aria-label="Domaines d’expertise">
-      <div className="folio-scene" ref={sceneRef}>
+      <div className="folio-track" ref={sceneRef}>
         <div className="folio-stage">
-          <div className="container">
-            <Reveal className="folio-head">
+          <div className="container folio-inner">
+            <header className="folio-head">
               <div>
-                <p className="kicker">Mes formations</p>
-                <h2 className="folio-title">
+                <Reveal as="p" className="kicker">Mes formations</Reveal>
+                <Reveal as="h2" className="folio-title" split="words">
                   Six domaines d’intervention<span className="accent-dot">.</span>
-                </h2>
-                <p className="folio-lead">
-                  Chaque organisation rencontre ses propres enjeux : mes interventions
-                  s’articulent autour de six domaines qui répondent à des besoins concrets.
-                </p>
+                </Reveal>
               </div>
-              <div className="folio-controls" role="group" aria-label="Navigation du carrousel">
-                <button type="button" className="folio-btn" onClick={() => stepScroll(-1)} aria-label="Expertise précédente">←</button>
-                <button type="button" className="folio-btn" onClick={() => stepScroll(1)} aria-label="Expertise suivante">→</button>
+              <div className="folio-count" aria-hidden="true">
+                <b>{pad2(index + 1)}</b> / 0{n}
+                <span className="folio-rail">
+                  <i style={{ transform: `scaleX(${(n > 1 ? p / (n - 1) : 1).toFixed(4)})` }} />
+                </span>
               </div>
-            </Reveal>
-          </div>
+            </header>
 
-          <div className="container folio-viewport">
-            <article
-              className={`folio-card${touched ? ' has-anim' : ''}`}
-              key={card.num}
-              aria-live="polite"
-            >
-              <img src={card.img} alt={card.alt} width={1400} height={933} loading="lazy" decoding="async" />
-              <div className="folio-scrim" aria-hidden="true" />
-              <span className="folio-num">{card.num} / 0{n}</span>
-              <div className="folio-body">
-                <div>
-                  <h3 className="folio-name">{card.name}</h3>
-                  <p className="folio-cert">{card.cert}</p>
-                  <ul className="folio-bullets">
-                    {card.bullets.map((b) => (
-                      <li key={b}>{b}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-              <div className="folio-cta">
-                <a className="btn btn-solid" href="#contact">
-                  Découvrir cette formation <span className="arrow">→</span>
-                </a>
-              </div>
-            </article>
-
-            <p className="folio-desc" key={`d-${card.num}`}>{card.heading}</p>
-
-            <div className="folio-pagi" role="tablist" aria-label="Choisir une expertise">
-              {DOMAINS.map((d, i) => (
-                <button
-                  type="button"
-                  key={d.num}
-                  className={`folio-dot${i === index ? ' is-on' : ''}`}
-                  onClick={() => { setTouched(true); goTo(i); }}
-                  aria-label={`Expertise ${d.name}`}
-                  aria-current={i === index}
-                />
-              ))}
+            <div className="folio-deck">
+              {DOMAINS.map((d, i) => {
+                const q = pose(p, i);
+                return (
+                  <article
+                    key={d.num}
+                    className="folio-tcard"
+                    style={{
+                      zIndex: i + 1,
+                      transform: toTransform(q),
+                      opacity: q.opacity,
+                    }}
+                    aria-roledescription="slide"
+                    aria-label={`${pad2(i + 1)} sur 0${n} : ${d.name}`}
+                  >
+                    <img src={d.img} alt={d.alt} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+                    <div className="folio-tscrim" aria-hidden="true" />
+                    <div className="folio-tbody">
+                      <div className="folio-ttop">
+                        <span className="folio-tnum">{pad2(i + 1)}</span>
+                        <span className="folio-tkick">{d.cert}</span>
+                      </div>
+                      <div className="folio-tbottom">
+                        <div className="folio-tcopy">
+                          <h3 className="folio-tname">{d.name}</h3>
+                          <p className="folio-tdesc">{d.heading}</p>
+                          <ul className="folio-ttags">
+                            {d.bullets.map((b) => (
+                              <li key={b}>{b}</li>
+                            ))}
+                          </ul>
+                        </div>
+                        <a className="folio-tcta" href="#contact">
+                          Découvrir cette formation
+                          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                            <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        </a>
+                      </div>
+                    </div>
+                    <div className="folio-tshade" style={{ opacity: q.shade.toFixed(3) }} aria-hidden="true" />
+                  </article>
+                );
+              })}
             </div>
           </div>
         </div>

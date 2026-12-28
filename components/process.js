@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 import Reveal from './reveal';
-import CountUp from './count-up';
 import { useSceneProgress, mapRange } from './scene';
 import { FOUNDER, BRAND } from '../lib/brand';
 
@@ -69,10 +68,8 @@ export default function Process() {
             toute leur valeur lorsqu’elles permettent aux personnes de mieux comprendre
             leur rôle, de faire évoluer leurs pratiques et de progresser ensemble.
           </Reveal>
-          <Reveal className="process-stat">
-            <b><CountUp end={20} suffix="+" /></b>
-            <span>années d’expérience, du terrain hôtelier à la formation professionnelle</span>
-          </Reveal>
+          {/* Retour 28/12 soir : le bloc « 20+ années d'expérience… »
+              est SUPPRIMÉ DÉFINITIVEMENT (demande explicite). */}
         </div>
 
         <Reveal className="timeline-card">

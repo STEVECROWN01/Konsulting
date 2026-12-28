@@ -18,6 +18,7 @@ import { useEffect, useRef, useState } from 'react';
  */
 export default function CountUp({
   end,
+  prefix = '',
   suffix = '',
   duration = 1400,
   className = '',
@@ -77,6 +78,7 @@ export default function CountUp({
       data-final={end}
       {...rest}
     >
+      {prefix}
       {value}
       {suffix}
     </span>

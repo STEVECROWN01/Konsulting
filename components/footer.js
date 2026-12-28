@@ -57,6 +57,16 @@ const SOCIALS = [
 
 const ORBIT_TEXT = 'INTERVENTION DANS TOUTE LA FRANCE';
 
+/* Les DEUX lignes orbitales portent la mention — chacune avec sa
+   géométrie propre (retour 28/12 soir : « sur chacun des deux traits
+   circulaires doit avoir ce texte »). Les facteurs s'ajustent à la
+   largeur réelle du canvas : AUCUN anneau n'est coupé à gauche ni à
+   droite. */
+const RINGS = [
+  { ax: 1.28, ay: 0.36, tilt: (-18 * Math.PI) / 180 },
+  { ax: 1.62, ay: 0.46, tilt: (14 * Math.PI) / 180 },
+];
+
 function Globe() {
   const ref = useRef(null);
 
@@ -121,10 +131,10 @@ function Globe() {
     // régulier le long de la ligne orbitale, avec un décalage animé (le
     // texte circule autour du globe). L'alpha suit la profondeur : net sur
     // l'arc avant, estompé derrière.
-    // Le grand axe de l'orbite s'ajuste à la largeur réelle du canvas :
-    // la mention reste entière, jamais clippée par un bord (retour 28/12).
-    const RING = { a: 1.62, b: 0.46, tilt: (14 * Math.PI) / 180 };
-    const ringScaleFor = (R, w) => Math.min(1, (w / 2 - 20) / (R * RING.a));
+    // Le grand axe de CHAQUE orbite s'ajuste à la largeur réelle du
+    // canvas : les mentions restent entières, jamais clippées par un
+    // bord, et chaque anneau est ENTIER (retour 28/12 soir).
+    const ringFit = (R, w, ax) => Math.min(1, (w / 2 - 16) / (R * ax));
     const buildArcTable = (a, b) => {
       const N = 180;
       const step = (Math.PI * 2) / N;
@@ -143,10 +153,10 @@ function Globe() {
     };
     const arcTables = {};
 
-    const drawOrbitText = (now, cx, cy, R, w) => {
-      const a = R * RING.a * ringScaleFor(R, w);
-      const b = R * RING.b * ringScaleFor(R, w);
-      const key = `${Math.round(R)}`;
+    const drawOrbitText = (now, cx, cy, R, w, ring) => {
+      const a = R * ring.ax * ringFit(R, w, ring.ax);
+      const b = R * ring.ay * ringFit(R, w, ring.ax);
+      const key = `${Math.round(R)}-${ring.ax}`;
       if (!arcTables[key]) arcTables[key] = buildArcTable(a, b);
       const { pts: tbl, len } = arcTables[key];
 
@@ -162,8 +172,8 @@ function Globe() {
       // avant (au-dessus de la ligne médiane, la lettre est derrière le
       // globe). La taille du texte s'ajuste à ce gabarit réel : centrée,
       // une copie complète est lisible en entier.
-      const cosT = Math.cos(RING.tilt);
-      const sinT = Math.sin(RING.tilt);
+      const cosT = Math.cos(ring.tilt);
+      const sinT = Math.sin(ring.tilt);
       const yMax = Math.sqrt((a * sinT) ** 2 + (b * cosT) ** 2);
       let band = 0;
       for (let i = 1; i < tbl.length; i += 1) {
@@ -208,8 +218,8 @@ function Globe() {
         const t = p1.t + (p2.t - p1.t) * f;
         const ex = a * Math.cos(t);
         const ey = b * Math.sin(t);
-        const x = ex * Math.cos(RING.tilt) - ey * Math.sin(RING.tilt);
-        const y = ex * Math.sin(RING.tilt) + ey * Math.cos(RING.tilt);
+        const x = ex * Math.cos(ring.tilt) - ey * Math.sin(ring.tilt);
+        const y = ex * Math.sin(ring.tilt) + ey * Math.cos(ring.tilt);
         return { x: cx + x, y: cy + y, front: y / (yMax || 1), slope: seg === 1 ? 0 : Math.abs((p2.y - p1.y) / (Math.abs(p2.x - p1.x) || 1e-4)) };
       };
 
@@ -257,17 +267,22 @@ function Globe() {
       ctx.fillStyle = halo;
       ctx.fillRect(0, 0, w, h);
 
-      // Anneaux orbitaux
+      // Anneaux orbitaux — ajustés à la largeur réelle du canvas :
+      // AUCUN bord ne coupe l'ellipse (retour 28/12 soir).
       ctx.lineWidth = dpr;
-      [0.34, 0.5].forEach((e, t) => {
+      RINGS.forEach((ring, t) => {
+        const fit = ringFit(R, w, ring.ax);
         ctx.strokeStyle = `rgba(255,122,53,${0.24 - 0.08 * t})`;
         ctx.beginPath();
-        ctx.ellipse(cx, cy, R * (1.28 + 0.34 * t), R * (0.36 + 0.1 * t), (Math.PI / 180) * (-18 + 32 * t), 0, 2 * Math.PI);
+        ctx.ellipse(cx, cy, R * ring.ax * fit, R * ring.ay * fit, ring.tilt, 0, 2 * Math.PI);
         ctx.stroke();
       });
 
-      // Texte en orbite — la mention circule autour du globe, sur la ligne.
-      drawOrbitText(now, cx, cy, R, w);
+      // Texte en orbite — la mention circule sur CHACUNE des deux
+      // lignes orbitales.
+      RINGS.forEach((ring) => {
+        drawOrbitText(now, cx, cy, R, w, ring);
+      });
 
       // Particules
       const cos = Math.cos(rot);
@@ -367,20 +382,45 @@ function Globe() {
 }
 
 export default function Footer() {
+  // Nom géant en arrière-plan — apparaît quand le pied de page entre
+  // à l'écran (parallaxe simple : montée + pose, sans bibliothèque).
+  const giantRef = useRef(null);
+  useEffect(() => {
+    const el = giantRef.current;
+    if (!el) return undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          el.classList.toggle('is-in', entry.isIntersecting);
+        });
+      },
+      { threshold: 0.15 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
     <footer className="site-footer">
+      {/* Nom du site en GRAND, en arrière-plan, tout en bas —
+          d'après le design « cinematic footer » (motif SOBERS) :
+          lettres dessinées, remplissage dégradé subtil, pose en
+          montant quand le footer arrive. */}
+      <div className="footer-giant" ref={giantRef} aria-hidden="true">
+        <span>Konsulting</span>
+      </div>
+
       {/* ── Première partie du footer : l'appel à l'action ──────────
           Le 3D est totalement à droite ; le nom de section, le titre,
-          la description et les CTA sont alignés à gauche. Un trait
-          horizontal sépare cette partie des colonnes du footer :
-          l'ensemble forme UNE unité de pied de page, comme le
-          template. */}
+          la description et les CTA sont alignés à gauche. */}
       <section className="footer-cta" id="contact" aria-label="Contact">
         <div className="container footer-cta-grid">
           <div className="footer-cta-copy">
-            <Reveal as="p" className="kicker">Contact</Reveal>
+            {/* Retour 28/12 soir : « Contact » n'est pas un nom de
+                section professionnel — renommé. */}
+            <Reveal as="p" className="kicker">Parlons-en</Reveal>
             <Reveal as="h2" className="footer-cta-title" split="words">
-              Et si nous faisions progresser vos compétences ensemble ?
+              Et si nous faisions progresser vos compétences ensemble&nbsp;?
             </Reveal>
             {/* Retour 28/12 : une seule phrase de description (avec les
                 infos du site de référence : programmes sur demande,

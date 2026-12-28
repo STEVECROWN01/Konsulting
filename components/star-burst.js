@@ -12,6 +12,7 @@ export default function StarBurst({
   size = 210,
   glow = 0.85,
   color = '#ffffff',
+  dot = true,
   className = '',
   style,
   ...rest
@@ -40,7 +41,10 @@ export default function StarBurst({
         d="M50 2Q57 43 98 50Q57 57 50 98Q43 57 2 50Q43 43 50 2Z"
         fill={color}
       />
-      <circle cx="50" cy="50" r="2.2" fill="#ffb98f" />
+      {/* Point central — optionnel (retiré sur l'étoile géante du hero :
+          une fois l'étoile plein écran, il resterait un « cercle » orange
+          au milieu, ce qui n'est pas logique — retour 28/12). */}
+      {dot ? <circle cx="50" cy="50" r="2.2" fill="#ffb98f" /> : null}
     </svg>
   );
 }

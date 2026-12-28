@@ -12,6 +12,8 @@ export default function MarqueBlanche() {
     <section className="section-pad white-label" id="marque-blanche" aria-label="Marque blanche">
       <div className="container split split-reverse">
         <div className="split-copy">
+          {/* Retour 28/12 soir : toutes les sections portent un nom. */}
+          <Reveal as="p" className="kicker">Marque blanche</Reveal>
           <Reveal as="h2" className="title" split="words">Votre partenaire pédagogique, sous votre identité.</Reveal>
           {/* Retour 28/12 : premier paragraphe conservé ; deuxième et
               troisième supprimés ; question au-dessus du CTA retirée. */}

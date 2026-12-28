@@ -85,7 +85,14 @@ export default function Pratiques() {
                 <div className="practice-veil" aria-hidden="true" />
                 <div className="practice-body">
                   <span className="practice-num" aria-hidden="true">{prac.num}</span>
-                  <h3 className="practice-name">{prac.name}</h3>
+                  {/* Deux couches pour un basculement DOUX au survol :
+                      le nom horizontal (ouvert) et le nom vertical
+                      (fermé) se fondent l'un dans l'autre — plus aucun
+                      basculement brusque de writing-mode (retour 28/12). */}
+                  <h3 className="practice-name">
+                    <span className="practice-name-h">{prac.name}</span>
+                    <span className="practice-name-v" aria-hidden="true">{prac.name}</span>
+                  </h3>
                   <p className="practice-desc">{prac.desc}</p>
                   <ul className="practice-chips" aria-hidden={!isOpen}>
                     {prac.chips.map((c) => (
