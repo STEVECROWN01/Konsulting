@@ -1,4 +1,5 @@
 import { Inter } from 'next/font/google';
+import RouteProvider from '../components/route-provider';
 import '../styles/globals.css';
 
 const inter = Inter({
@@ -10,8 +11,10 @@ const inter = Inter({
 
 export default function App({ Component, pageProps }) {
   return (
-    <div className={`font-root ${inter.variable}`}>
-      <Component {...pageProps} />
-    </div>
+    <RouteProvider>
+      <div className={`font-root ${inter.variable}`}>
+        <Component {...pageProps} />
+      </div>
+    </RouteProvider>
   );
 }

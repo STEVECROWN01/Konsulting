@@ -2,51 +2,48 @@ import { useState } from 'react';
 import Reveal from './reveal';
 
 /**
- * « Services » — quatre pratiques en colonnes, reproduites du template
- * Varrow (« Four practices, one senior team ») :
+ * « Marque blanche » — quatre pratiques en colonnes (retour du 29/12,
+ * 5ᵉ revue) :
  *
- * — en-tête : titre à gauche, description à droite en petit corps stylé ;
- * — la première pratique est présentée OUVERTE (carte horizontale :
- *   image plein cadre, numérotée, sous-titre, pastilles, CTA) ;
- * — les trois autres sont implantées verticalement : image assombrie,
- *   numérotée, titre écrit verticalement dans l'angle inférieur gauche ;
- * — au survol, la colonne s'ouvre : l'image intérieure devient plein
- *   cadre et tout le contenu apparaît (description, pastilles, CTA).
+ * — la section s'appelle désormais « Marque blanche » : ses quatre
+ *   verticales portent le contenu des QUATRE PUCEs de l'ancienne
+ *   section « Marque blanche » (intervention, cadre & objectifs,
+ *   modalités pédagogiques, ingénierie pédagogique) ;
+ * — l'ouverture des colonnes est TRÈS SMOOTH : élargissement long
+ *   sur une courbe douce, contenu qui se dévoile en douceur, image
+ *   qui se pose par un zoom lent — jamais brusque ;
+ * — les images sont de nouvelles photographies professionnelles,
+ *   choisies pour coller exactement au nouveau contenu.
  */
 
-/* Noms des services : EXACTEMENT ceux du site de référence
-   (lk-konsulting.com) — Management, Hôtellerie, Formation de
-   formateurs, Soft skills (les six domaines couvrent aussi
-   Intelligence artificielle et Accompagnement VAE, présentés dans
-   l'anneau du hero et la section « Mes formations »). */
 const PRACTICES = [
   {
     num: '01',
-    name: 'Management',
-    img: '/assets/images/expertise-management.webp',
-    desc: 'Décisions, communication et équipes : développer un management qui fait tenir les performances.',
-    chips: ['Décisions', 'Communication', 'Équipes'],
+    name: 'Intervention',
+    img: '/assets/images/mb-intervention.webp',
+    desc: 'Intervention directement auprès de vos publics : les sessions sont animées dans votre cadre, avec vos apprenants.',
+    chips: ['Vos publics', 'Vos sessions', 'Terrain'],
   },
   {
     num: '02',
-    name: 'Hôtellerie',
-    img: '/assets/images/expertise-hotellerie.webp',
-    desc: 'Organisation, qualité de service et expérience client pour les métiers de l’hôtellerie.',
-    chips: ['Organisation', 'Service', 'Expérience client'],
+    name: 'Cadre & objectifs',
+    img: '/assets/images/mb-cadre.webp',
+    desc: 'Respect du cadre et des objectifs de votre dispositif : le programme suit vos exigences, du lancement au bilan.',
+    chips: ['Vos objectifs', 'Votre dispositif', 'Livraison'],
   },
   {
     num: '03',
-    name: 'Formation de formateurs',
-    img: '/assets/images/expertise-formateurs.webp',
-    desc: 'Pédagogie, posture et animation : professionnaliser ceux qui transmettent.',
-    chips: ['Pédagogie', 'Posture', 'Animation'],
+    name: 'Modalités pédagogiques',
+    img: '/assets/images/mb-modalites.webp',
+    desc: 'Adaptation aux modalités pédagogiques de votre structure : présentiel, distanciel ou hybride — la méthode épouse vos formats.',
+    chips: ['Présentiel', 'Distanciel', 'Hybride'],
   },
   {
     num: '04',
-    name: 'Soft skills',
-    img: '/assets/images/expertise-softskills.webp',
-    desc: 'Compétences comportementales : écoute, collaboration et prévention des conflits au travail.',
-    chips: ['Écoute', 'Collaboration', 'Conflits'],
+    name: 'Ingénierie pédagogique',
+    img: '/assets/images/mb-conception.webp',
+    desc: 'Contribution possible à la conception des supports et à l’ingénierie pédagogique, selon la mission confiée.',
+    chips: ['Supports', 'Scénarisation', 'Ingénierie'],
   },
 ];
 
@@ -54,19 +51,21 @@ export default function Pratiques() {
   const [active, setActive] = useState(0);
 
   return (
-    <section className="pratiques section-pad" id="pratiques" aria-label="Pratiques">
+    <section className="pratiques section-pad" id="marque-blanche" aria-label="Marque blanche">
       <div className="container">
         <div className="pratiques-head">
           <div className="pratiques-head-copy">
-            <Reveal as="p" className="kicker">Services</Reveal>
+            <Reveal as="p" className="kicker">Marque blanche</Reveal>
             <Reveal as="h2" className="pratiques-title" split="words">
               Quatre pratiques, <em>une même exigence.</em>
             </Reveal>
           </div>
+          {/* Description adaptée au contenu marque blanche — même
+              gabarit, même taille, même position (retour 29/12). */}
           <Reveal as="p" className="pratiques-desc" delay={90}>
-            La plupart des clients commencent par un besoin précis, puis
-            étendent la collaboration une fois les premiers résultats là.
-            Survolez une pratique pour voir comment elle fonctionne.
+            Un formateur indépendant qui intervient sous votre identité,
+            dans votre cadre et selon vos modalités. Survolez une
+            pratique pour voir comment elle fonctionne.
           </Reveal>
         </div>
 
@@ -92,8 +91,7 @@ export default function Pratiques() {
                   <span className="practice-num" aria-hidden="true">{prac.num}</span>
                   {/* Deux couches pour un basculement DOUX au survol :
                       le nom horizontal (ouvert) et le nom vertical
-                      (fermé) se fondent l'un dans l'autre — plus aucun
-                      basculement brusque de writing-mode (retour 28/12). */}
+                      (fermé) se fondent l'un dans l'autre. */}
                   <h3 className="practice-name">
                     <span className="practice-name-h">{prac.name}</span>
                     <span className="practice-name-v" aria-hidden="true">{prac.name}</span>
@@ -106,11 +104,11 @@ export default function Pratiques() {
                   </ul>
                   <a
                     className="btn btn-practice"
-                    href="#contact"
+                    href="/contact"
                     tabIndex={isOpen ? 0 : -1}
                     aria-hidden={!isOpen}
                   >
-                    Démarrer <span className="arrow">→</span>
+                    Discutons d’une collaboration <span className="arrow">→</span>
                   </a>
                 </div>
               </Reveal>

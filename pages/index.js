@@ -6,17 +6,16 @@ import Collage from '../components/collage';
 import StartCard from '../components/start-card';
 import Dash from '../components/dash';
 import About from '../components/about';
-import Pratiques from '../components/pratiques';
-import Layers from '../components/layers';
 import Partners from '../components/partners';
 import Folio from '../components/folio';
-import Publics from '../components/publics';
 import Methode from '../components/methode';
-import MarqueBlanche from '../components/marque-blanche';
-import Process from '../components/process';
+import Pratiques from '../components/pratiques';
 import Quotes from '../components/quotes';
+import Publics from '../components/publics';
 import Faq from '../components/faq';
 import Footer from '../components/footer';
+import ChatWidget from '../components/chat-widget';
+import DevisModal from '../components/devis-modal';
 
 const SITE_URL = 'https://lkonsulting.vercel.app/';
 
@@ -60,24 +59,33 @@ export default function Home() {
       <Header />
 
       <main id="contenu">
+        {/* Ordre demandé (retour 29/12, 5ᵉ revue) :
+            Hero → Comment nous travaillons / Notre exigence →
+            Repères chiffrés → À propos + Parcours (une seule scène) →
+            Partenaires + Formations → Méthode de travail →
+            Marque blanche (pratiques) → Témoignages →
+            Publics accompagnés → Questions fréquentes → Parlons-en.
+            Sections supprimées : « Notre conviction », l'ancienne
+            « Marque blanche » (fusionnée dans les pratiques) et
+            l'ancien « Parcours » (remplacé par la timeline intégrée
+            à « À propos »). */}
         <Hero />
         <Collage />
         <StartCard />
         <Dash />
         <About />
-        <Pratiques />
-        <Layers />
         <Partners />
         <Folio />
-        <Publics />
         <Methode />
-        <MarqueBlanche />
-        <Process />
+        <Pratiques />
         <Quotes />
+        <Publics />
         <Faq />
       </main>
 
       <Footer />
+      <ChatWidget />
+      <DevisModal />
     </>
   );
 }

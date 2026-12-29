@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import Marquee from './marquee';
 import StarLogo from './star-logo';
+import ArrowFillButton from './ui/arrow-fill-button';
 import { useSceneProgress, mapRange, lerp } from './scene';
-import { BRAND, FOUNDER, ROLE } from '../lib/brand';
+import { BRAND, FOUNDER, ROLE, CALENDLY_URL } from '../lib/brand';
 
 /**
  * Hero épinglé — chorégraphie mesurée sur le template Varrow.
@@ -28,6 +29,14 @@ import { BRAND, FOUNDER, ROLE } from '../lib/brand';
  *   finale : la carte finale (même cadre, même fond) se fond par-dessus
  *   pendant que l'étoile s'estompe — PLUS AUCUN blanc plein écran, plus
  *   aucun scroll mort.
+ *
+ * — Retours 29/12 (5ᵉ revue) : la transformation est RALENTIE un peu
+ *   (scène 620 → 700 vh, métamorphose étalée), les cartes de l'anneau
+ *   sont PLUS PETITES sur un cercle PLUS GRAND, leur image COUVRE la
+ *   carte entière (texte sur l'image, lisibilité réglée), la pilule
+ *   « Explorer » est ORANGE au design « Arrow Fill Button », le badge
+ *   « +250 personnes formées » mène aux témoignages, et l'état final
+ *   lit « Développons vos compétences. »
  *
  * Sans JS et prefers-reduced-motion : carte posée, contenu complet.
  */
@@ -153,26 +162,68 @@ function RotWord() {
 
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
+/* Anneau PLUS GRAND, cartes PLUS PETITES (retour 29/12, 5ᵉ revue) :
+   rayon 380 px (au lieu de 300) et cartes 250 × 325 (au lieu de
+   280 × 365) — le cercle occupe nettement plus d'espace à l'écran. */
+const RING_RZ = 380;
+
 export default function Hero() {
   const sceneRef = useRef(null);
   const cardRef = useRef(null);
+  const actionsRef = useRef(null);
+  const leadRef = useRef(null);
+  const portraitRef = useRef(null);
   const progress = useSceneProgress(sceneRef);
   const [rest, setRest] = useState(null);
+  const [leadWidth, setLeadWidth] = useState(null);
+  const [portraitShift, setPortraitShift] = useState(0);
+  const [ringBase, setRingBase] = useState({ w: 250, h: 325 });
   const pRef = useRef(0);
   useEffect(() => {
     pRef.current = progress;
   }, [progress]);
 
-  // Taille au repos de la carte (avant réduction) — mesurée quand la
-  // scène est en haut, pour interpoler vers la taille de carte d'anneau.
+  /* Mesures au repos de la carte (avant réduction) — pour interpoler
+     vers la taille de carte d'anneau ; largeur de la description
+     calée sur CELLE DES DEUX CTA (retour 29/12) ; décalage du portrait
+     vers la droite (l'espace qui le sépare du padding droit du hero
+     est RÉDUIT DE MOITIÉ). */
   useEffect(() => {
     const el = cardRef.current;
     const measure = () => {
       if (el && pRef.current < 0.02) setRest({ w: el.clientWidth, h: el.clientHeight });
+      // Description : EXACTEMENT la largeur occupée par les deux CTA
+      // (desktop uniquement — en mobile la description garde son rythme).
+      const actions = actionsRef.current;
+      if (actions && actions.offsetWidth > 0) {
+        setLeadWidth(window.innerWidth > 960 ? actions.offsetWidth : null);
+      }
+      // Gabarit réel des cartes de l'anneau (suit les points de rupture).
+      const ringBox = document.querySelector('.hero-ring');
+      if (ringBox && ringBox.clientWidth > 0) {
+        setRingBase({ w: ringBox.clientWidth, h: ringBox.clientHeight });
+      }
+      // Portrait : l'espace qui le sépare du padding droit du hero est
+      // RÉDUIT DE MOITIÉ — avec le centrage flex, une marge gauche
+      // égale à l'espace libre le décale de la moitié de cet espace.
+      const portrait = portraitRef.current;
+      if (portrait) {
+        const side = portrait.parentElement;
+        if (side && window.innerWidth > 960) {
+          const gap = Math.max(0, side.getBoundingClientRect().right - portrait.getBoundingClientRect().right);
+          setPortraitShift(Math.round(gap));
+        } else {
+          setPortraitShift(0);
+        }
+      }
     };
     measure();
+    const t = setTimeout(measure, 500); // après chargement des polices
     window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener('resize', measure);
+    };
   }, []);
 
   const p = progress;
@@ -184,13 +235,13 @@ export default function Hero() {
    * Retour 28/12 (3ᵉ revue) : la transition est RALENTIE — chaque
    * phase s'étale sur nettement plus de scroll pour que la qualité de
    * la transformation soit bien visible. */
-  const mT = mapRange(p, 0.01, 0.18, 0, 1); // progression de la métamorphose
+  const mT = mapRange(p, 0.01, 0.2, 0, 1); // progression de la métamorphose
   const mE = easeInOut(mT);
-  const RZ = 300;
+  const RZ = RING_RZ;
   const PERSP = 1800;
   const f = PERSP / (PERSP - RZ);
-  const ringW = Math.round(280 * f);
-  const ringH = Math.round(365 * f);
+  const ringW = Math.round(ringBase.w * f);
+  const ringH = Math.round(ringBase.h * f);
   const cardW = rest ? Math.round(lerp(rest.w, ringW, mE)) : null;
   const cardH = rest ? Math.round(lerp(rest.h, ringH, mE)) : null;
   // Bascule 3D au cœur de la réduction (mesurée : ~±10°), nulle aux extrémités.
@@ -204,24 +255,24 @@ export default function Hero() {
   // matérialise PAR-DESSUS la carte hero : c'est ça qui fait de la carte
   // hero la première carte de l'anneau (retour 29/12 : rétablissement
   // du gabarit « hero-card-01 » qui avait été retiré).
-  const openO = 1 - mapRange(p, 0.02, 0.11, 0, 1);
-  const c01O = mapRange(p, 0.1, 0.168, 0, 1);
+  const openO = 1 - mapRange(p, 0.02, 0.12, 0, 1);
+  const c01O = mapRange(p, 0.11, 0.19, 0, 1);
   // Métamorphose terminée : l'anneau porte la carte 01, l'original disparaît.
-  const cardO = mT >= 1 ? 0 : 1 - mapRange(p, 0.17, 0.182, 0, 1);
+  const cardO = mT >= 1 ? 0 : 1 - mapRange(p, 0.19, 0.21, 0, 1);
 
   /* ── 3. Plan clair PLEINE LARGEUR (derrière la carte) ──────────── */
-  const lightO = mapRange(p, 0.01, 0.15, 0, 1) * (1 - mapRange(p, 0.56, 0.63, 0, 1));
+  const lightO = mapRange(p, 0.01, 0.15, 0, 1) * (1 - mapRange(p, 0.58, 0.65, 0, 1));
   const ringO =
     mapRange(p, 0.02, 0.16, 0, 1) * (1 - mapRange(p, 0.54, 0.61, 0, 1));
   const marqueeO =
-    mapRange(p, 0.01, 0.15, 0, 1) * (1 - mapRange(p, 0.53, 0.6, 0, 1));
+    mapRange(p, 0.01, 0.15, 0, 1) * (1 - mapRange(p, 0.55, 0.62, 0, 1));
   const pillO =
-    mapRange(p, 0.02, 0.16, 0, 1) * (1 - mapRange(p, 0.52, 0.59, 0, 1));
+    mapRange(p, 0.02, 0.16, 0, 1) * (1 - mapRange(p, 0.54, 0.61, 0, 1));
   // Rotation : la 01 de face au départ → la 06 de face à l'arrivée.
   // Elle ne démarre QUAND la relève est faite (p 0.18) : pendant le
   // fondu final de la carte hero, la carte 01 de l'anneau est encore
   // parfaitement en face, exactement sous sa remplaçante.
-  const ringTurn = -300 * mapRange(p, 0.18, 0.58, 0, 1);
+  const ringTurn = -300 * mapRange(p, 0.21, 0.61, 0, 1);
   // Redressement mesuré sur le template (l'anneau se pose en tournant).
   const settle = mapRange(p, 0.02, 0.16, 0, 1);
   const tiltX = 3.38 * (1 - settle);
@@ -236,8 +287,8 @@ export default function Hero() {
    * de la carte hero), la section finale se fond PAR-DESSUS lui : la
    * transformation est directe et subtile, SANS blanc plein écran ni
    * scroll mort. */
-  const starO = mapRange(p, 0.55, 0.6, 0, 1) * (1 - mapRange(p, 0.78, 0.85, 0, 1));
-  const starGrow = mapRange(p, 0.56, 0.76, 0, 1);
+  const starO = mapRange(p, 0.6, 0.65, 0, 1) * (1 - mapRange(p, 0.8, 0.87, 0, 1));
+  const starGrow = mapRange(p, 0.61, 0.79, 0, 1);
   // Échelle finale : les pointes de l'étoile (≈ 96 % de la boîte)
   // atteignent les bords du cadre mesuré au repos, puis le débordent
   // légèrement au moment de la transformation.
@@ -248,10 +299,10 @@ export default function Hero() {
    * La carte finale (même cadre, mêmes marges, même fond que la carte
    * hero) se fond par-dessus l'étoile pendant que celle-ci s'estompe :
    * le logo devient la section. */
-  const eIn = mapRange(p, 0.74, 0.88, 0, 1);
+  const eIn = mapRange(p, 0.78, 0.9, 0, 1);
   const eY = 44 * (1 - eIn);
   const eBlur = 8 * (1 - eIn);
-  const lettersOn = p > 0.74;
+  const lettersOn = p > 0.78;
 
   const cardStyle = {
     transform: cardTransform,
@@ -291,7 +342,7 @@ export default function Hero() {
                     className="ring-card"
                     key={card.num}
                     style={{
-                      transform: `rotateY(${(i * 360) / RING_CARDS.length}deg) translateZ(300px)`,
+                      transform: `rotateY(${(i * 360) / RING_CARDS.length}deg) translateZ(${RZ}px)`,
                     }}
                   >
                     <div className="ring-media">
@@ -308,15 +359,18 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* Pilule SOUS les cartes, comme « Explore our services » */}
-          <a
-            className="hero-pill"
-            href="#expertises"
-            tabIndex={pillO > 0.6 ? 0 : -1}
+          {/* Pilule SOUS les cartes, comme « Explore our services » —
+              ORANGE, au design « Arrow Fill Button » (retour 29/12). */}
+          <div
+            className="hero-pill-wrap"
             style={{ opacity: pillO, pointerEvents: pillO > 0.6 ? 'auto' : 'none' }}
           >
-            Explorer les expertises <span className="arrow">→</span>
-          </a>
+            <ArrowFillButton
+              btnText="Explorer les expertises"
+              href="/expertises"
+              tabIndex={pillO > 0.6 ? 0 : -1}
+            />
+          </div>
         </div>
 
         {/* ── Le pin : conteneur collant transparent ───────────────── */}
@@ -343,23 +397,33 @@ export default function Hero() {
                     </span>
                   </h1>
 
-                  <p className="hero-lead">
+                  <p className="hero-lead" ref={leadRef} style={leadWidth ? { maxWidth: `${leadWidth}px` } : undefined}>
                     Entreprises, organismes de formation &amp; établissements d’enseignement :
                     développez des compétences managériales, professionnelles et pédagogiques —
                     des formations ancrées dans les réalités du terrain, utiles et directement
                     mobilisables.
                   </p>
 
-                  <div className="hero-actions">
-                    <a className="btn btn-ghost" href="#expertises">Voir les expertises</a>
-                    <a className="btn btn-solid" href="#contact">
-                      Réserver un appel gratuit <span className="arrow">→</span>
-                    </a>
+                  {/* La description occupe EXACTEMENT la largeur de
+                      l'ensemble des deux CTA (retour 29/12). */}
+                  <div className="hero-actions" ref={actionsRef}>
+                    <a className="btn btn-ghost" href="/expertises">Voir les expertises</a>
+                    <ArrowFillButton
+                      btnText="Réserver un appel gratuit"
+                      href={CALENDLY_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-hero-solid"
+                    />
                   </div>
                 </div>
 
                 <div className="hero-side">
-                  <figure className="hero-portrait">
+                  <figure
+                    className="hero-portrait"
+                    ref={portraitRef}
+                    style={portraitShift ? { marginLeft: `${portraitShift}px` } : undefined}
+                  >
                     <img
                       src="/assets/images/hero-formation-atelier.webp"
                       alt="Formateur animant un atelier de formation pour des professionnels dans une salle chaleureuse et lumineuse"
@@ -370,14 +434,15 @@ export default function Hero() {
                     />
                     <figcaption className="hero-chip">
                       <b>{FOUNDER}</b>
-                      <span>{ROLE}, fondateur de {BRAND}</span>
+                      <span>{ROLE} · Fondateur de {BRAND}</span>
                     </figcaption>
                   </figure>
                   {/* Badge épinglé au-dessus du portrait (supérieur droit) :
-                      numérotation des domaines du template. */}
+                      RACCOURCI (retour 29/12) — la fin à droite s'arrête
+                      exactement au début du padding droit du hero. */}
                   <div className="hero-float" aria-hidden="true">
                     <b>06 domaines</b>
-                    <span>Management · Hôtellerie · Formateurs<br />Soft skills · IA · VAE</span>
+                    <span>Management · Hôtellerie<br />Formateurs · Soft skills<br />IA · VAE</span>
                   </div>
                 </div>
               </div>
@@ -386,7 +451,9 @@ export default function Hero() {
                   gauche, « +20 ans » centré sur UNE ligne, repères à
                   droite. */}
               <div className="hero-foot">
-                <div className="hero-trust">
+                {/* Badge « +250 personnes formées » — CLICABLE : il mène
+                    directement à la section Témoignages (retour 29/12). */}
+                <a className="hero-trust" href="/temoignages" aria-label="+250 personnes formées — voir les témoignages">
                   <span className="trust-faces" aria-hidden="true">
                     {AVATARS.map((src) => (
                       <span className="trust-face" key={src}>
@@ -397,7 +464,7 @@ export default function Hero() {
                   <span className="trust-text">
                     <b>+250 personnes formées</b>
                   </span>
-                </div>
+                </a>
                 <p className="hero-fact-center">
                   <strong>+20 ans</strong>
                   <span>de management hôtelier</span>
@@ -459,18 +526,23 @@ export default function Hero() {
             }}
           >
             <p className="hero-final-line hero-final-line1">
-              {lettersOn && <Letters text="Faire grandir" base={0} step={44} />}
+              {lettersOn && <Letters text="Développons" base={0} step={44} />}
             </p>
             <p className="hero-final-line hero-final-line2">
               {lettersOn && (
-                <Letters text="les professionnels." from={[50, 70]} base={160} step={44} />
+                <Letters text="vos compétences." from={[50, 70]} base={160} step={44} />
               )}
             </p>
             <div className="hero-final-side">
               <p className="hero-final-kicker">Formation &amp; accompagnement professionnel</p>
-              <a className="btn btn-solid" href="#contact" tabIndex={eIn > 0.6 ? 0 : -1}>
-                Réserver un appel gratuit <span className="arrow">→</span>
-              </a>
+              <ArrowFillButton
+                btnText="Réserver un appel gratuit"
+                href={CALENDLY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                tabIndex={eIn > 0.6 ? 0 : -1}
+                className="btn-hero-solid"
+              />
             </div>
           </div>
         </div>

@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import Reveal from './reveal';
 import StarLogo from './star-logo';
-import { BRAND, FOUNDER, ROLE, EMAIL, BASE } from '../lib/brand';
+import ArrowFillButton from './ui/arrow-fill-button';
+import { BRAND, FOUNDER, ROLE, EMAIL, PHONE, BASE, CALENDLY_URL } from '../lib/brand';
 
 /**
  * Globe de particules — signature du pied de page du template.
@@ -16,22 +17,25 @@ import { BRAND, FOUNDER, ROLE, EMAIL, BASE } from '../lib/brand';
  * écran (IntersectionObserver) et respecte prefers-reduced-motion.
  */
 
+/* Navigation du pied de page (retour 29/12, 5ᵉ revue) : plus
+   d'« Accueil » ni de « Contact » ; « Pour les entreprises » devient
+   « Entreprises », « Pour les organismes de formation » devient
+   « Organismes », et « Témoignages » vient s'ajouter à leur suite. */
 const NAV = [
-  { href: '/#top', label: 'Accueil' },
-  { href: '/#expertises', label: 'Expertises' },
-  { href: '/#entreprises', label: 'Pour les entreprises' },
-  { href: '/#organismes', label: 'Pour les organismes de formation' },
-  { href: '/#apropos', label: 'À propos' },
-  { href: '/#contact', label: 'Contact' },
+  { href: '/formations', label: 'Expertises' },
+  { href: '/entreprises', label: 'Entreprises' },
+  { href: '/organismes', label: 'Organismes' },
+  { href: '/temoignages', label: 'Témoignages' },
+  { href: '/apropos', label: 'À propos' },
 ];
 
 const EXPERTISES = [
-  { href: '/#expertises', label: 'Management' },
-  { href: '/#expertises', label: 'Hôtellerie' },
-  { href: '/#expertises', label: 'Formation de formateurs' },
-  { href: '/#expertises', label: 'Soft skills' },
-  { href: '/#expertises', label: 'Intelligence artificielle' },
-  { href: '/#expertises', label: 'Accompagnement VAE' },
+  { href: '/formations', label: 'Management' },
+  { href: '/formations', label: 'Hôtellerie' },
+  { href: '/formations', label: 'Formation de formateurs' },
+  { href: '/formations', label: 'Soft skills' },
+  { href: '/formations', label: 'Intelligence artificielle' },
+  { href: '/formations', label: 'Accompagnement VAE' },
 ];
 
 // Réseaux sociaux du fondateur — icônes affichées, liens par défaut
@@ -41,16 +45,19 @@ const SOCIALS = [
   {
     name: 'LinkedIn',
     href: 'https://www.linkedin.com/',
+    color: '#0A66C2', // couleur officielle LinkedIn
     path: 'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z',
   },
   {
     name: 'Instagram',
     href: 'https://www.instagram.com/',
+    color: '#E4405F', // couleur officielle Instagram
     path: 'M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z',
   },
   {
     name: 'Facebook',
     href: 'https://www.facebook.com/',
+    color: '#1877F2', // couleur officielle Facebook
     path: 'M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z',
   },
 ];
@@ -187,13 +194,15 @@ function Globe() {
         if (slope < SLOPE_MAX && front > FRONT_MIN + 0.08) band += Math.hypot(dx, dy);
       }
 
-      // Corps du texte ajusté au gabarit : la copie complète tient sur la
-      // portion lisible, avec 10 % de marge.
+      // Retour 29/12 (5ᵉ revue) : la mention PARCOURT LA LIGNE
+      // ENTIÈRE. Elle ne disparaît plus sur les côtés — le corps est
+      // calé sur une portion confortable de la circonférence complète
+      // et chaque lettre reste visible du début à la fin du tour.
       const chars = Array.from(ORBIT_TEXT);
       const TRACK = 0.22;
       ctx.font = `600 ${dpr}px Inter, system-ui, -apple-system, sans-serif`;
       const unit = chars.reduce((v, c) => v + ctx.measureText(c).width + TRACK * dpr, 0);
-      let fs = (band * 0.9 * dpr) / unit;
+      let fs = (len * 0.44 * dpr) / unit;
       fs = Math.max(8 * dpr, Math.min(14.5 * dpr, fs));
       ctx.font = `600 ${fs}px Inter, system-ui, -apple-system, sans-serif`;
       const widths = chars.map((c) => ctx.measureText(c).width + fs * TRACK);
@@ -229,28 +238,26 @@ function Globe() {
         return { x: cx + x, y: cy + y, front: y / (yMax || 1), slope: seg === 1 ? 0 : Math.abs((p2.y - p1.y) / (Math.abs(p2.x - p1.x) || 1e-4)) };
       };
 
-      // Deux copies diamétralement opposées : pendant qu'une copie glisse
-      // derrière le globe, l'autre reste lisible sur l'arc avant. Chaque
-      // lettre s'efface près des bords (tangente trop verticale) comme
-      // derrière le globe : jamais de pile de lettres illisible.
+      // UNE copie par ligne, qui parcourt LE CERCLE COMPLET : la
+      // mention suit la ligne orbitale sur TOUTE sa longueur — jamais
+      // de fondu de disparition sur les côtés. Derrière le globe (qui
+      // est une sphère de particules transparente, on voit le derrière
+      // tourner), les lettres s'attèdent à peine, sans jamais
+      // s'effacer.
       const drawCopy = (origin) => {
         let cursor = 0;
         for (let k = 0; k < chars.length; k += 1) {
           const w = widths[k];
           cursor += w / 2;
           const p = pointAt(origin - cursor);
-          const aFront = Math.min(1, Math.max(0, (p.front - FRONT_MIN) * 1.6));
-          const aSlope = Math.min(1, Math.max(0, (SLOPE_MAX - p.slope) / 0.5));
-          const alpha = aFront * aSlope;
-          if (alpha > 0.05) {
-            ctx.fillStyle = `rgba(255,208,176,${alpha.toFixed(3)})`;
-            ctx.fillText(chars[k], p.x - w / 2, p.y + fs * 0.34);
-          }
+          const front = Math.min(1, Math.max(-1, p.front));
+          const alpha = 0.5 + 0.5 * (front * 0.5 + 0.5);
+          ctx.fillStyle = `rgba(255,208,176,${alpha.toFixed(3)})`;
+          ctx.fillText(chars[k], p.x - w / 2, p.y + fs * 0.34);
           cursor += w / 2;
         }
       };
       drawCopy(S);
-      if (!compact) drawCopy(S - len / 2);
     };
 
     const draw = (now) => {
@@ -576,19 +583,33 @@ export default function Footer() {
             <Reveal as="p" className="footer-cta-strong" delay={150}>
               Parlons de votre besoin. Construisons une réponse adaptée.
             </Reveal>
+            {/* Retour 29/12 (5ᵉ revue) : « Demander un devis » à
+                GAUCHE, fond BLANC (ouvre le modal de devis) ;
+                « Prendre rendez-vous » à DROITE, fond ORANGE, ouvre
+                Calendly — tous deux au design « Arrow Fill Button ». */}
             <Reveal className="footer-cta-actions" delay={190}>
-              <a
-                className="btn btn-solid"
-                href={`mailto:${EMAIL}?subject=${encodeURIComponent(`Demande de rendez-vous — ${BRAND}`)}`}
-              >
-                Prendre rendez-vous <span className="arrow">→</span>
-              </a>
-              <a
-                className="btn btn-ghost"
-                href={`mailto:${EMAIL}?subject=${encodeURIComponent(`Demande du portfolio — ${BRAND}`)}`}
-              >
-                Demander le portfolio (PDF)
-              </a>
+              <ArrowFillButton
+                className="btn-devis"
+                btnText="Demander un devis"
+                href="#devis"
+                bgColor="#ffffff"
+                textColor="#16110d"
+                fillBgColor="#ff5a1f"
+                fillTextColor="#ffffff"
+                arrowColor="#ff5a1f"
+                hoverArrowColor="#ffffff"
+                onClick={(e) => {
+                  e.preventDefault();
+                  window.dispatchEvent(new CustomEvent('open-devis'));
+                }}
+              />
+              <ArrowFillButton
+                className="btn-rdv"
+                btnText="Prendre rendez-vous"
+                href={CALENDLY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              />
             </Reveal>
           </div>
 
@@ -602,14 +623,26 @@ export default function Footer() {
       <div className="footer-sep" aria-hidden="true" />
 
       <div className="footer-grid">
+        {/* Première colonne : logo cliquable (retour au HAUT par le
+            scroll — le logo du HEADER, lui, RECHARGE la page), ligne
+            d'activité raccourcie, identité, lieu, e-mail et téléphone
+            par défaut, puis les trois réseaux sociaux en couleurs
+            officielles SOUS le numéro. */}
         <div>
-          <p className="footer-logo">
+          <a
+            href="/"
+            className="footer-logo"
+            aria-label={`${BRAND} — revenir en haut de la page`}
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          >
             <StarLogo size={28} title={`${BRAND} — logo étoile`} />
             {BRAND}
-          </p>
+          </a>
           <p className="footer-domains">
-            Formation &amp; accompagnement professionnel : management, hôtellerie,
-            formation de formateurs, soft skills et intelligence artificielle.
+            Formation &amp; accompagnement professionnel
           </p>
           <p className="footer-identity">{FOUNDER} · {ROLE}</p>
           <p className="footer-place">
@@ -617,6 +650,33 @@ export default function Footer() {
             <br />
             Interventions en région PACA et dans toute la France.
           </p>
+          <ul className="footer-contact-list">
+            <li>
+              <a href={`mailto:${EMAIL}`} className="footer-mail">{EMAIL}</a>
+            </li>
+            <li>
+              <a href="tel:+33612345678" className="footer-phone">{PHONE}</a>
+            </li>
+          </ul>
+          <ul className="footer-social" aria-label="Réseaux sociaux">
+            {SOCIALS.map((soc) => (
+              <li key={soc.name}>
+                <a
+                  href={soc.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={soc.name}
+                  title={soc.name}
+                  className="footer-social-link"
+                  style={{ '--brand-color': soc.color }}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d={soc.path} fill="currentColor" />
+                  </svg>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <nav aria-label="Domaines d’expertise">
@@ -637,42 +697,23 @@ export default function Footer() {
           </ul>
         </nav>
 
-        <div>
-          <p className="footer-label">Contact</p>
+        {/* Quatrième colonne : les AUTRES LIENS — mentions légales,
+            confidentialité, cookies, conditions générales. */}
+        <nav aria-label="Autres liens">
+          <p className="footer-label">Autres liens</p>
           <ul className="footer-list">
-            <li><a href={`mailto:${EMAIL}`}>E-mail : {EMAIL}</a></li>
-            <li>
-              <a href={`mailto:${EMAIL}?subject=${encodeURIComponent(`Demande de rendez-vous — ${BRAND}`)}`}>
-                Prendre rendez-vous
-              </a>
-            </li>
-            <li>
-              <a href={`mailto:${EMAIL}?subject=${encodeURIComponent(`Demande du portfolio — ${BRAND}`)}`}>
-                Portfolio (PDF)
-              </a>
-            </li>
+            <li><a href="/mentions-legales">Mentions légales</a></li>
+            <li><a href="/confidentialite">Politique de confidentialité</a></li>
+            <li><a href="/cookies">Cookies</a></li>
+            <li><a href="/conditions-generales">Conditions générales</a></li>
           </ul>
-          <ul className="footer-social" aria-label="Réseaux sociaux">
-            {SOCIALS.map((s) => (
-              <li key={s.name}>
-                <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.name} title={s.name}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    <path d={s.path} fill="currentColor" />
-                  </svg>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
+        </nav>
       </div>
 
+      {/* Copyright CENTRÉ horizontalement — les liens légaux vivent
+          désormais dans la colonne « Autres liens » (retour 29/12). */}
       <div className="footer-bottom">
         <p>© {BRAND} — Tous droits réservés.</p>
-        <p className="footer-legal">
-          <a href="/mentions-legales">Mentions légales</a>
-          {' · '}
-          <a href="/confidentialite">Politique de confidentialité</a>
-        </p>
       </div>
     </footer>
   );

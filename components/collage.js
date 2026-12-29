@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Reveal from './reveal';
 import StarLogo from './star-logo';
+import ArrowFillButton from './ui/arrow-fill-button';
 import { useSceneProgress, mapRange, lerp, clamp01 } from './scene';
 import { BRAND } from '../lib/brand';
 
@@ -19,6 +20,15 @@ import { BRAND } from '../lib/brand';
  *   LA SCÈNE — son contenu se matérialise par-dessus l'image voilée
  *   aux couleurs exactes de la carte. PLUS AUCUNE session vide entre
  *   les deux : l'image DEVIENT la section « Notre exigence ».
+ *
+ * Retours du 29/12 (5ᵉ revue) :
+ * — l'image centrale VIENT TOUT DROIT de l'intérieur vers l'extérieur
+ *   (cible : le CENTRE exact de la carte d'arrivée — plus aucune
+ *   dérive vers la gauche ni vers l'angle supérieur gauche) ;
+ * — quand sa taille atteint la MOITIÉ de la carte à afficher, un
+ *   effet de FADING TRÈS RAPIDE la transforme EN la carte « Notre
+ *   exigence » : c'est l'image qui DEVIENT la section, la carte se
+ *   déplie par-dessus dans la même boîte — jamais deux couches.
  *
  * Sans JS / mouvement réduit : composition posée, la carte
  * « Notre exigence » reste la section séparée (components/start-card).
@@ -55,7 +65,12 @@ export default function Collage() {
   const p = progress;
 
   /* Mesure de la carte d'arrivée (« Notre exigence ») DANS le repère du
-     stage : l'image centrale grandit EXACTEMENT vers cette boîte. */
+     stage : l'image centrale grandit EXACTEMENT vers cette boîte. La
+     carte vit centrée dans le stage (place-items: center) et porte une
+     transformation d'échelle — on mesure donc sa TAILLE DE GABARIT
+     (offsetWidth/Height, insensible au transform) et son CENTRE (le
+     centre du stage) : la cible de l'image est le CENTRE de la carte,
+     jamais son coin supérieur gauche. */
   const [boxes, setBoxes] = useState(null);
   useEffect(() => {
     const measure = () => {
@@ -63,11 +78,15 @@ export default function Collage() {
       const card = destRef.current;
       if (!stage || !card) return;
       const s = stage.getBoundingClientRect();
-      const c = card.getBoundingClientRect();
       setBoxes({
         sw: s.width,
         sh: s.height,
-        dest: { x: c.left - s.left, y: c.top - s.top, w: c.width, h: c.height },
+        dest: {
+          x: s.width / 2,
+          y: s.height / 2,
+          w: card.offsetWidth,
+          h: card.offsetHeight,
+        },
       });
     };
     measure();
@@ -89,14 +108,14 @@ export default function Collage() {
   const outK = 1 + 1.7 * drift;
   const itemO = 1 - mapRange(drift, 0.72, 1, 0, 0.95);
 
-  /* Phase 3 — l'image CENTRALE grandit vers la boîte EXACTE de la carte
-     « Notre exigence » ; le voile aux couleurs de la carte se fond
-     PENDANT la croissance. */
-  const grow = easeInOut(mapRange(p, 0.16, 0.66, 0, 1));
-  const veilO = mapRange(p, 0.4, 0.62, 0, 1);
+  /* Phase 3 — l'image CENTRALE grandit TOUT DROIT (de l'intérieur vers
+     l'extérieur, vers le CENTRE de la carte d'arrivée) jusqu'à la
+     MOITIÉ de la taille de la carte. */
+  const grow = easeInOut(mapRange(p, 0.14, 0.42, 0, 1));
 
   /* Boîte de l'image centrale : départ en % du stage, arrivée = la
-     carte d'amorçage mesurée en pixels. */
+     MOITIÉ de la carte d'amorçage mesurée, au CENTRE exact de celle-ci
+     — l'image vient tout droit, sans changer de direction. */
   const cStart = {
     x: (CIRCLE.x / 100) * (boxes ? boxes.sw : 1000),
     y: (CIRCLE.y / 100) * (boxes ? boxes.sh : 700),
@@ -104,27 +123,31 @@ export default function Collage() {
     h: (CENTER_REST.h / 100) * (boxes ? boxes.sh : 700),
   };
   const cEnd = boxes
-    ? boxes.dest
-    : { x: 60, y: 140, w: 880, h: 520 };
+    ? { x: boxes.dest.x, y: boxes.dest.y, w: boxes.dest.w / 2, h: boxes.dest.h / 2 }
+    : { x: 500, y: 350, w: 440, h: 260 };
   const cX = lerp(cStart.x, cEnd.x, grow);
   const cY = lerp(cStart.y, cEnd.y, grow);
   const cW = lerp(cStart.w, cEnd.w, grow);
   const cH = lerp(cStart.h, cEnd.h, grow);
-  const cR = lerp(16, 28, grow);
+  const cR = lerp(16, 20, grow);
 
-  /* Phase 4 — la carte « Notre exigence » se matérialise PAR-DESSUS
-     l'image voilée (même fond, même cadre) : l'image EST DEVENUE la
-     section. La coquille se fond en premier (le voile a déjà pris les
-     couleurs exactes de la carte : la relève est invisible), puis le
-     contenu entre en cascade douce — AUCUN instant vide. */
-  const cardO = mapRange(p, 0.56, 0.65, 0, 1);
+  /* Phase 4 — TAILLE À LA MOITIÉ de la carte : fading TRÈS RAPIDE et
+     l'image DEVIENT la carte « Notre exigence ». La carte se déplie
+     PAR-DESSUS dans la MÊME boîte (elle démarre à la taille de
+     l'image — la moitié — et s'agrandit jusqu'à sa taille pleine en
+     un geste) : la transformation est complète, sans superposition
+     qui subsiste, sans page vierge. */
+  const imgFade = 1 - mapRange(p, 0.42, 0.48, 0, 1);
+  const cardO = mapRange(p, 0.42, 0.48, 0, 1);
   const destO = cardO;
+  const cardGrow = easeInOut(mapRange(p, 0.42, 0.58, 0, 1));
+  const destScale = 0.5 + 0.5 * cardGrow;
   const kid = (a, b) => mapRange(p, a, b, 0, 1);
   const kids = {
-    kicker: kid(0.59, 0.67),
-    title: kid(0.61, 0.7),
-    lead: kid(0.63, 0.72),
-    cta: kid(0.65, 0.74),
+    kicker: kid(0.52, 0.6),
+    title: kid(0.54, 0.63),
+    lead: kid(0.56, 0.65),
+    cta: kid(0.58, 0.67),
   };
   const rise = (t) => `translateY(${((1 - t) * 12).toFixed(1)}px)`;
 
@@ -142,9 +165,7 @@ export default function Collage() {
               Des formations ancrées dans les réalités du terrain.
             </Reveal>
             <Reveal className="collage-actions" delay={140}>
-              <a className="btn btn-solid btn-collage" href="#contact">
-                Démarrer <span className="arrow">→</span>
-              </a>
+              <ArrowFillButton btnText="Démarrer" href="/contact" className="btn-collage" />
             </Reveal>
           </header>
 
@@ -178,9 +199,9 @@ export default function Collage() {
               );
             })}
 
-            {/* L'image CENTRALE du cercle : elle grandit EXACTEMENT vers
-                la boîte de la carte « Notre exigence » en se fondant
-                dans ses couleurs — c'est elle qui devient la section. */}
+            {/* L'image CENTRALE du cercle : elle grandit TOUT DROIT
+                jusqu'à la MOITIÉ de la carte « Notre exigence », puis
+                un fading très rapide la transforme EN cette carte. */}
             <figure
               className="collage-center"
               aria-hidden="true"
@@ -190,21 +211,19 @@ export default function Collage() {
                 width: `${cW.toFixed(1)}px`,
                 height: `${cH.toFixed(1)}px`,
                 borderRadius: `${cR.toFixed(1)}px`,
-                opacity: 1,
+                opacity: imgFade.toFixed(3),
               }}
             >
               <img src={CENTER_SRC} alt="" loading="lazy" decoding="async" />
-              <span
-                className="collage-center-veil"
-                style={{ opacity: veilO.toFixed(3) }}
-              />
             </figure>
           </div>
 
           {/* ── La carte « Notre exigence », INTÉGRÉE à la scène :──────
-              l'image centrale se transforme en ELLE. Même gabarit que la
-              carte d'amorçage historique (marges, rayon, fond) — le
-              contenu se matérialise par-dessus le voile. */}
+              l'image centrale se transforme EN ELLE. Quand l'image
+              atteint la MOITIÉ de sa taille, la carte se déplie dans la
+              MÊME boîte (fading très rapide) et prend le relais de la
+              moitié jusqu'à sa taille pleine : c'est l'image qui DEVIENT
+              la section. */}
           <div
             className="collage-dest"
             style={{
@@ -213,7 +232,11 @@ export default function Collage() {
             }}
             aria-hidden={cardO < 0.5 ? 'true' : undefined}
           >
-            <div className="startcard-card collage-dest-card" ref={destRef}>
+            <div
+              className="startcard-card collage-dest-card"
+              ref={destRef}
+              style={{ transform: `scale(${destScale.toFixed(4)})` }}
+            >
               <p
                 className="startcard-kicker collage-dest-kid"
                 style={{ opacity: kids.kicker, transform: rise(kids.kicker) }}
@@ -240,9 +263,7 @@ export default function Collage() {
                 className="startcard-actions collage-dest-kid"
                 style={{ opacity: kids.cta, transform: rise(kids.cta) }}
               >
-                <a className="btn btn-solid" href="#contact" tabIndex={destO > 0.6 ? 0 : -1}>
-                  Démarrer <span className="arrow">→</span>
-                </a>
+                <ArrowFillButton btnText="Démarrer" href="/contact" tabIndex={destO > 0.6 ? 0 : -1} />
               </div>
 
               {/* Étoile signature — angle inférieur droit de la carte */}

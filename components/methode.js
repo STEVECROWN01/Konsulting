@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import Reveal from './reveal';
+import ArrowFillButton from './ui/arrow-fill-button';
 import { useSceneProgress, clamp01 } from './scene';
 
 /**
@@ -112,7 +113,9 @@ export default function Methode() {
 
                 <div className="method-tabs" role="tablist" aria-label="Choix du point de vue">
                   <button type="button" role="tab" aria-selected="true" className="tab-pill is-on">Notre méthode</button>
-                  <a className="tab-pill" href="#marque-blanche" role="tab" aria-selected="false">Marque blanche</a>
+                  {/* L'onglet « Marque blanche » mène à la NOUVELLE section
+                      Marque blanche (les pratiques — retour 29/12). */}
+                  <a className="tab-pill" href="/marque-blanche" role="tab" aria-selected="false">Marque blanche</a>
                 </div>
 
                 <div className="method-grid">
@@ -132,9 +135,7 @@ export default function Methode() {
                         </div>
                       ))}
                     </div>
-                    <a className="btn btn-solid" href="#contact">
-                      Discutons de votre projet <span className="arrow">→</span>
-                    </a>
+                    <ArrowFillButton btnText="Discutons de votre projet" href="/contact" />
                   </div>
                 </div>
 

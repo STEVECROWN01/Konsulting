@@ -48,3 +48,22 @@ attribution appréciée mais non obligatoire.
 Les images ont été retaillées, recadrées et converties en WebP pour optimiser
 le chargement. Aucune photographie personnelle du formateur n'est utilisée
 sur le site : sa photographie reste à intégrer après validation.
+
+## Nouvelles photographies — 5ᵉ revue du 29/12
+
+Images intégrées pour la refonte « Marque blanche » (quatre pratiques)
+et la FAQ (une image par question) — identité provisoire, à ajuster au
+moment de la mise au réel.
+
+| Emplacement | Fichier |
+|---|---|
+| Marque blanche — Intervention | mb-intervention.webp |
+| Marque blanche — Cadre & objectifs | mb-cadre.webp |
+| Marque blanche — Modalités pédagogiques | mb-modalites.webp |
+| Marque blanche — Ingénierie pédagogique | mb-conception.webp |
+| FAQ — Où intervenez-vous ? | faq-localisation.webp |
+| FAQ — Entreprises | faq-entreprises.webp |
+| FAQ — Organismes de formation | faq-organismes.webp |
+| FAQ — Adapter une formation | faq-adaptation.webp |
+| FAQ — Programme / proposition | faq-proposition.webp |
+| FAQ — Premier échange | faq-echange.webp |

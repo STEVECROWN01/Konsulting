@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import Reveal from './reveal';
+import ArrowFillButton from './ui/arrow-fill-button';
 import { useSceneProgress, mapRange } from './scene';
 
 /**
@@ -41,10 +42,10 @@ const PUBLICS = [
     kicker: 'Pour les organismes de formation',
     question: 'Vous représentez un organisme de formation ?',
     body: [
-      'Renforcez votre capacité à répondre aux besoins de vos clients avec un formateur indépendant expérimenté, capable de s’intégrer à vos dispositifs.',
-      'J’interviens régulièrement en sous-traitance et en marque blanche, en respectant le cadre, les méthodes et l’identité de votre structure.',
+      'Renforcez votre capacité d’intervention avec un formateur indépendant expérimenté, qui s’intègre à vos dispositifs et respecte votre cadre.',
+      'J’interviens régulièrement en sous-traitance et en marque blanche, en respectant les méthodes et l’identité de votre structure.',
     ],
-    strong: 'Vous conservez la relation avec votre client. Je contribue à la qualité de la prestation qui vous est confiée.',
+    strong: 'Vous conservez la relation avec votre client. Je contribue à la qualité de la prestation.',
     link: 'Étudier une collaboration',
   },
   {
@@ -63,12 +64,14 @@ const PUBLICS = [
 ];
 
 /* Segments de transition entre pages (progression de la scène 0→1).
-   Retour 29/12 : chaque affichage se montre ENTIÈREMENT avant de
-   passer au suivant — page 1 posée (0 → 0.12), transition 1→2, page 2
-   POSÉE un vrai temps (0.44 → 0.66), transition 2→3, page 3 posée. */
+   Retour 29/12 (5ᵉ revue) : la 2ᵉ page doit se montrer ENTIÈREMENT,
+   comme la 1ʳᵉ et la 3ᵉ le font — sa pose est AUTANT longue que les
+   leurs : page 1 posée (0 → 0,10), transition, page 2 POSÉE LONGTEMPS
+   (0,30 → 0,62 — plus d'un écran de scroll), transition, page 3
+   posée jusqu'au bout. */
 const SEGMENTS = [
-  { start: 0.12, end: 0.44 },
-  { start: 0.66, end: 0.95 },
+  { start: 0.1, end: 0.3 },
+  { start: 0.62, end: 0.82 },
 ];
 
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
@@ -153,7 +156,12 @@ export default function Publics() {
               const off = offsets[k];
               const imgLeft = pub.imgSide === 'left';
               return (
-                <div className="pub-page" key={pub.id}>
+                <div
+                  className="pub-page"
+                  key={pub.id}
+                  id={`publics-${pub.id}`}
+                  aria-label={pub.kicker}
+                >
                   {/* Moitié image — entre par le bas, sort par le bas */}
                   <div
                     className={`pub-half pub-media-half${imgLeft ? ' is-left' : ' is-right'}`}
@@ -178,9 +186,7 @@ export default function Publics() {
                         <p key={j} className="pub-txt">{t}</p>
                       ))}
                       {pub.strong ? <p className="pub-strong">{pub.strong}</p> : null}
-                      <a className="btn btn-solid" href="#contact" tabIndex={-1}>
-                        {pub.link} <span className="arrow">→</span>
-                      </a>
+                      <ArrowFillButton btnText={pub.link} href="/contact" tabIndex={-1} className="btn-pub-cta" />
                     </div>
                   </div>
                 </div>

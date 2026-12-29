@@ -6857,3 +6857,1215 @@ html:not(.js) .folio-tcard {
   color: #ffd8c4;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
+
+/* ═════════════════════════════════════════════════════════════════════
+   VAGUE 5 — RETOURS DU 29/12 (5ᵉ revue)
+   CTA « Arrow Fill Button » (@hyperiux, 21st.dev) : pilule dont le
+   cercle flèche se déplie en remplissage complet au survol, libellé
+   jumeau révélé par clip-path, double flèche qui se relaie.
+   ═════════════════════════════════════════════════════════════════════ */
+.afb {
+  --afb-bg: #ff5a1f;
+  --afb-text: #fff;
+  --afb-fill-bg: #fff;
+  --afb-fill-text: #ff5a1f;
+  --afb-fill-bg-hover: var(--afb-fill-bg);
+  --afb-fill-text-hover: var(--afb-fill-text);
+  --afb-arrow: var(--afb-fill-text);
+  --afb-arrow-hover: var(--afb-fill-text-hover);
+  --afb-h: clamp(42px, 4.2vw, 58px);
+  --afb-circle: clamp(30px, 3.1vw, 40px);
+  --afb-right: clamp(5px, 0.55vw, 8px);
+  --afb-fs: clamp(12.5px, 1.155vw, 15px);
+  --afb-px: clamp(20px, 3vw, 42px);
+  --afb-inset-y: calc((var(--afb-h) - var(--afb-circle)) / 2 - 1px);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--afb-h);
+  width: fit-content;
+  min-width: fit-content;
+  max-width: 100%;
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid var(--afb-bg);
+  padding: 0 var(--afb-px);
+  padding-right: calc(var(--afb-circle) + var(--afb-right) + var(--afb-px) * 0.7);
+  white-space: nowrap;
+  font-weight: 550;
+  font-size: var(--afb-fs);
+  line-height: 1;
+  letter-spacing: -0.005em;
+  background: var(--afb-bg);
+  color: var(--afb-text);
+  text-rendering: geometricPrecision;
+}
+.afb:hover,
+.afb:focus-visible {
+  color: var(--afb-text);
+}
+.afb-label {
+  position: relative;
+  z-index: 1;
+  padding-bottom: 1px;
+}
+/* Remplissage : le cercle flèche s'étend jusqu'à couvrir la pilule */
+.afb-fill {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 999px;
+  background: var(--afb-fill-bg);
+  top: var(--afb-inset-y);
+  right: var(--afb-right);
+  bottom: var(--afb-inset-y);
+  left: calc(100% - var(--afb-right) - var(--afb-circle));
+  transition:
+    top 0.45s cubic-bezier(0.785, 0.135, 0.15, 0.86),
+    right 0.45s cubic-bezier(0.785, 0.135, 0.15, 0.86),
+    bottom 0.45s cubic-bezier(0.785, 0.135, 0.15, 0.86),
+    left 0.45s cubic-bezier(0.785, 0.135, 0.15, 0.86),
+    background-color 0.45s cubic-bezier(0.785, 0.135, 0.15, 0.86);
+}
+.afb:hover .afb-fill,
+.afb:focus-visible .afb-fill,
+.afb.is-pressed .afb-fill {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--afb-fill-bg-hover);
+}
+/* Libellé jumeau : visible uniquement là où le remplissage l'a recouvert */
+.afb-clip {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  padding: 0 var(--afb-px);
+  padding-right: calc(var(--afb-circle) + var(--afb-right) + var(--afb-px) * 0.7);
+  color: var(--afb-fill-text);
+  clip-path: inset(
+    var(--afb-inset-y) var(--afb-right) var(--afb-inset-y)
+      calc(100% - var(--afb-right) - var(--afb-circle))
+  );
+  transition:
+    clip-path 0.45s cubic-bezier(0.785, 0.135, 0.15, 0.86),
+    color 0.45s cubic-bezier(0.785, 0.135, 0.15, 0.86);
+}
+.afb:hover .afb-clip,
+.afb:focus-visible .afb-clip,
+.afb.is-pressed .afb-clip {
+  color: var(--afb-fill-text-hover);
+  clip-path: inset(0 0 0 0);
+}
+/* Cercle flèche : une flèche sort, la suivante entre */
+.afb-icon {
+  position: absolute;
+  right: var(--afb-right);
+  top: 50%;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--afb-circle);
+  height: var(--afb-circle);
+  flex-shrink: 0;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: var(--afb-fill-bg);
+  color: var(--afb-arrow);
+  overflow: hidden;
+  transition:
+    background-color 0.45s cubic-bezier(0.785, 0.135, 0.15, 0.86),
+    color 0.45s cubic-bezier(0.785, 0.135, 0.15, 0.86);
+}
+.afb:hover .afb-icon,
+.afb:focus-visible .afb-icon,
+.afb.is-pressed .afb-icon {
+  background: var(--afb-fill-bg-hover);
+  color: var(--afb-arrow-hover);
+}
+.afb-icon svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(13px, 1.5vw, 17px);
+  height: auto;
+}
+.afb-icon svg:first-child {
+  transform: translate(-170%, -50%) scale(0);
+  transition: transform 0.45s cubic-bezier(0.785, 0.135, 0.15, 0.86);
+}
+.afb-icon svg:last-child {
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform 0.45s cubic-bezier(0.785, 0.135, 0.15, 0.86);
+}
+.afb:hover .afb-icon svg:first-child,
+.afb:focus-visible .afb-icon svg:first-child,
+.afb.is-pressed .afb-icon svg:first-child {
+  transform: translate(-50%, -50%) scale(1);
+}
+.afb:hover .afb-icon svg:last-child,
+.afb:focus-visible .afb-icon svg:last-child,
+.afb.is-pressed .afb-icon svg:last-child {
+  transform: translate(70%, -50%) scale(0);
+}
+@media (max-width: 1280px) {
+  .afb {
+    --afb-h: clamp(40px, 11vw, 56px);
+    --afb-circle: clamp(28px, 8vw, 44px);
+    --afb-fs: clamp(13px, 3.15vw, 16px);
+    --afb-px: clamp(20px, 5vw, 36px);
+    --afb-right: clamp(5px, 1.5vw, 9px);
+  }
+}
+@media (max-width: 767px) {
+  .afb {
+    --afb-h: clamp(46px, 15vw, 62px);
+    --afb-circle: clamp(34px, 11vw, 50px);
+    --afb-fs: clamp(14px, 4.41vw, 17px);
+    --afb-px: clamp(24px, 7vw, 44px);
+    --afb-right: clamp(6px, 2vw, 10px);
+  }
+  .afb-icon svg {
+    width: clamp(16px, 5vw, 20px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .afb-fill,
+  .afb-clip,
+  .afb-icon,
+  .afb-icon svg {
+    transition: none;
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   VAGUE 5 · HERO — morph ralenti, anneau élargi, cartes couvrantes,
+   chip conforme à l'image, float raccourci, zoom du portrait, badge
+   cliquable, pilule orange.
+   ═════════════════════════════════════════════════════════════════════ */
+.js .hero-scene {
+  height: 700vh;
+}
+:root {
+  --ring-w: 250px;
+  --ring-h: 325px;
+}
+@media (max-width: 760px) {
+  :root {
+    --ring-w: 200px;
+    --ring-h: 260px;
+  }
+}
+/* Cartes de l'anneau : l'image COUVRE la carte ENTIÈRE, le contenu
+   texte vit dans la partie INFÉRIEURE, SUR l'image — plus aucune
+   séparation sombre. Un dégradé assure la lisibilité sans assombrir
+   l'image, qui demeure claire et visible. */
+.ring-media {
+  position: absolute;
+  inset: 0;
+  flex: none;
+}
+.ring-media:after {
+  background: linear-gradient(
+    0deg,
+    rgba(5, 3, 2, 0.78) 0,
+    rgba(5, 3, 2, 0.42) 30%,
+    rgba(5, 3, 2, 0) 62%
+  );
+}
+.ring-body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  flex: none;
+  padding: 30px 18px 17px;
+  background: linear-gradient(
+    0deg,
+    rgba(5, 3, 2, 0.82) 0,
+    rgba(5, 3, 2, 0.34) 46%,
+    rgba(5, 3, 2, 0) 82%
+  );
+}
+/* Pilule « Explorer les expertises » — ORANGE, design « Arrow Fill
+   Button » : le wrapper porte la position, le composant le style. */
+.hero-pill-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(26px, 4.5vh, 44px);
+  transform: translateX(-50%);
+  z-index: 3;
+}
+/* Chip du portrait : rayon CONFORME à celui de l'image — un vrai
+   rectangle arrondi, plus une pilule arrondie à outrance. */
+.hero-chip {
+  border-radius: 14px;
+}
+/* Bloc épinglé « 06 domaines » : RACCOURCI — rendu rectangulaire plus
+   compact, sa fin à droite s'arrête au début du padding droit. */
+.hero-float {
+  right: 0;
+  padding: 9px 14px;
+  max-width: calc(100% - 6px);
+}
+/* Survol du portrait : zoom LÉGER et smooth. */
+.hero-portrait img {
+  transition: transform 0.9s var(--ease);
+  will-change: transform;
+}
+.hero-portrait:hover img,
+.hero-portrait:focus-within img {
+  transform: scale(1.045);
+}
+/* Badge « +250 personnes formées » : un LIEN vers les témoignages. */
+a.hero-trust {
+  cursor: pointer;
+  color: inherit;
+  transition: border-color 0.3s var(--ease);
+}
+a.hero-trust:hover {
+  border-color: rgba(255, 122, 53, 0.55);
+}
+.hero-actions {
+  align-items: center;
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   VAGUE 5 · COLLAGE — kicker visible, carte qui se déplie
+   ═════════════════════════════════════════════════════════════════════ */
+.js .collage-stage {
+  padding-top: clamp(96px, 13vh, 128px);
+}
+.collage-dest .startcard-card {
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   VAGUE 5 · À PROPOS + PARCOURS — replier puis timeline (design
+   « Product Timeline » @hyperiux, adapté sans GSAP)
+   ═════════════════════════════════════════════════════════════════════ */
+.js .about-scene {
+  height: 640vh;
+}
+@media (max-width: 900px) {
+  .js .about-scene {
+    height: 520vh;
+  }
+}
+/* L'image CONSERVE SES ARRONDIS des QUATRE coins pendant toute la
+   transformation en section — plus de perte des angles gauches. */
+.about-photo {
+  border-radius: 14px;
+}
+.about-tl {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  z-index: 5;
+  opacity: 0;
+  pointer-events: none;
+}
+.about-tl-name {
+  position: absolute;
+  top: clamp(78px, 11vh, 116px);
+  left: 0;
+  right: 0;
+  z-index: 6;
+  text-align: center;
+}
+.about-tl-name .kicker {
+  color: #b5aca6;
+}
+.about-tl-period {
+  margin: 4px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #8a8580;
+}
+.about-tl-line {
+  position: absolute;
+  left: 0;
+  right: 44px;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 2px;
+}
+.about-tl-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--accent-ember), var(--accent));
+  transform-origin: left center;
+  transform: scaleX(0);
+  border-radius: 2px;
+}
+.about-tl-track {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.about-tl-item {
+  position: absolute;
+  top: 50%;
+  width: 240px;
+}
+.about-tl-dot {
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #241a12;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  transition:
+    background-color 0.5s var(--ease),
+    border-color 0.5s var(--ease),
+    box-shadow 0.5s var(--ease);
+}
+.about-tl-stem {
+  position: absolute;
+  left: 0;
+  width: 2px;
+  height: 46px;
+  background: linear-gradient(180deg, var(--accent), rgba(255, 90, 31, 0.1));
+  transition: transform 0.5s var(--ease);
+}
+.is-top .about-tl-stem {
+  bottom: 50%;
+  margin-bottom: 13px;
+  transform-origin: bottom;
+  transform: scaleY(0);
+}
+.is-bottom .about-tl-stem {
+  top: 50%;
+  margin-top: 13px;
+  transform-origin: top;
+  transform: scaleY(0);
+}
+.about-tl-copy {
+  position: absolute;
+  width: 240px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.55s var(--ease),
+    transform 0.55s var(--ease);
+}
+.is-top .about-tl-copy {
+  bottom: calc(50% + 68px);
+}
+.is-bottom .about-tl-copy {
+  top: calc(50% + 68px);
+}
+.about-tl-item.is-lit .about-tl-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 20px rgba(255, 90, 31, 0.55);
+}
+.about-tl-item.is-lit .about-tl-stem {
+  transform: scaleY(1);
+}
+.about-tl-item.is-lit .about-tl-copy {
+  opacity: 1;
+  transform: translateY(0);
+}
+.about-tl-time {
+  margin: 0 0 3px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.about-tl-title {
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #ffb489;
+}
+.about-tl-body {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #a89f96;
+}
+/* Repli posé (sans JS / mouvement réduit) : le parcours en rangée
+   horizontale défilante sous le panneau. */
+.about-tl-static {
+  max-width: 1200px;
+  margin: 40px auto 0;
+  padding: 0 28px;
+}
+.about-tl-static ul {
+  display: flex;
+  gap: 18px;
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+.about-tl-static li {
+  flex: 0 0 auto;
+  width: 250px;
+  scroll-snap-align: start;
+  border-left: 2px solid var(--accent);
+  padding-left: 16px;
+}
+.about-tl-static b {
+  display: block;
+  font-size: 21px;
+  color: #fff;
+}
+.about-tl-static strong {
+  display: block;
+  font-size: 13.5px;
+  color: #ffb489;
+  margin: 2px 0 6px;
+}
+.about-tl-static span {
+  font-size: 12.5px;
+  color: #a89f96;
+}
+@media (max-width: 900px) {
+  .about-tl-item,
+  .about-tl-copy {
+    width: 210px;
+  }
+  .about-tl-time {
+    font-size: 18px;
+  }
+  .about-tl-title {
+    font-size: 12.5px;
+  }
+  .about-tl-body {
+    font-size: 11.5px;
+  }
+  .about-tl-stem {
+    height: 34px;
+  }
+  .is-top .about-tl-copy {
+    bottom: calc(50% + 54px);
+  }
+  .is-bottom .about-tl-copy {
+    top: calc(50% + 54px);
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   VAGUE 5 · MARQUE BLANCHE (pratiques) — ouverture TRÈS, TRÈS SMOOTH :
+   élargissement LONG sur une courbe douce, image qui se pose par un
+   zoom lent, contenu qui n'apparaît qu'une fois la colonne presque en
+   place. Rien ne claque, tout glisse.
+   ═════════════════════════════════════════════════════════════════════ */
+.practice {
+  transition: flex-grow 1.25s cubic-bezier(0.62, 0.02, 0.18, 1);
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+.practice.is-open {
+  flex-grow: 3.4;
+}
+.practice-media img {
+  transform: scale(1.1);
+  transition: transform 1.35s cubic-bezier(0.62, 0.02, 0.18, 1);
+  will-change: transform;
+}
+.practice.is-open .practice-media img {
+  transform: scale(1);
+}
+.practice-veil {
+  transition: background 1.1s cubic-bezier(0.62, 0.02, 0.18, 1);
+}
+.practice-name-h {
+  transition:
+    opacity 0.6s var(--ease),
+    transform 0.6s var(--ease);
+}
+.practice-name-v {
+  transition:
+    opacity 0.6s var(--ease),
+    transform 0.75s var(--ease);
+}
+.practice-desc,
+.practice-chips,
+.btn-practice {
+  opacity: 0;
+  transform: translateY(16px);
+  visibility: hidden;
+  transition:
+    opacity 0.3s var(--ease),
+    transform 0.3s var(--ease),
+    visibility 0s linear 0.3s;
+}
+.practice.is-open .practice-desc,
+.practice.is-open .practice-chips,
+.practice.is-open .btn-practice {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition:
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.42s,
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.42s,
+    visibility 0s linear 0s;
+}
+.practice-num {
+  transition:
+    background-color 0.9s var(--ease),
+    border-color 0.9s var(--ease),
+    transform 0.9s var(--ease),
+    opacity 0.9s var(--ease);
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   VAGUE 5 · PUBLICS — la 2ᵉ page entièrement visible avant la 3ᵉ
+   ═════════════════════════════════════════════════════════════════════ */
+.js .publics-anim .publics-scene {
+  height: 460vh;
+}
+.pub-copy .afb {
+  margin-top: 22px;
+}
+@media (max-height: 780px) and (min-width: 821px) {
+  .pub-copy-half {
+    padding: 20px clamp(20px, 3vw, 44px);
+  }
+  .pub-h2 {
+    font-size: clamp(20px, 2.1vw, 30px);
+    margin-bottom: 12px;
+  }
+  .pub-kicker {
+    margin-bottom: 8px;
+  }
+  .pub-txt {
+    font-size: 13px;
+    line-height: 1.55;
+    margin-bottom: 8px;
+  }
+  .pub-strong {
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .pub-copy .afb {
+    margin-top: 14px;
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   VAGUE 5 · TÉMOIGNAGES — espace réduit de moitié, texte simple
+   ═════════════════════════════════════════════════════════════════════ */
+.quotes-cta {
+  margin-top: clamp(15px, 2.5vh, 28px);
+}
+.quotes-cta-lead {
+  margin: 0 0 clamp(10px, 1.6vh, 16px);
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: -0.005em;
+  line-height: 1.6;
+  color: #b5aca6; /* texte simple, lisible sur fond sombre */
+}
+@media (max-width: 760px) {
+  .quotes-cta-lead {
+    font-size: 13.5px;
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   VAGUE 5 · FAQ AVEC IMAGES — à chaque question ouverte correspond
+   une photographie, en regard de la liste (à droite sur desktop,
+   au-dessus sur mobile).
+   ═════════════════════════════════════════════════════════════════════ */
+.faq .section-head {
+  max-width: 760px;
+}
+.faq-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: start;
+}
+.faq-list-wrap {
+  min-width: 0;
+}
+.faq-list {
+  max-width: none;
+}
+.faq-visual {
+  position: sticky;
+  top: 96px;
+  min-width: 0;
+}
+.faq-visual-frame {
+  position: relative;
+  margin: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: #141013;
+  box-shadow: 0 30px 70px -28px rgba(20, 12, 6, 0.4);
+}
+.faq-visual-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.04);
+  transition:
+    opacity 0.65s var(--ease),
+    transform 0.65s var(--ease);
+}
+.faq-visual-img.is-on {
+  opacity: 1;
+  transform: scale(1);
+}
+.faq-visual-badge {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: rgba(16, 11, 8, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #cfc8c1;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.faq-visual-badge b {
+  color: #fff;
+  font-size: 13px;
+}
+html:not(.js) .faq-visual-img {
+  opacity: 0;
+}
+html:not(.js) .faq-visual-img:first-child {
+  opacity: 1;
+  transform: none;
+}
+@media (max-width: 900px) {
+  .faq-grid {
+    grid-template-columns: 1fr;
+  }
+  .faq-visual {
+    position: relative;
+    top: auto;
+    order: -1;
+  }
+  .faq-visual-frame {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   VAGUE 5 · FOOTER — colonnes restructurées, espacement réduit de
+   moitié, réseaux sociaux en couleurs officielles, copyright centré,
+   CTA Devis (blanc, gauche) / Rendez-vous (orange, droite).
+   ═════════════════════════════════════════════════════════════════════ */
+/* Espacement des contenus des trois dernières colonnes : RÉDUIT DE
+   MOITIÉ (retour 29/12). */
+.footer-grid nav .footer-list {
+  grid-gap: 5px;
+  gap: 5px;
+}
+.footer-grid nav .footer-label {
+  margin-bottom: 10px;
+}
+/* E-mail et téléphone par défaut, à la suite du lieu. */
+.footer-contact-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  grid-gap: 4px;
+  gap: 4px;
+}
+.footer-mail,
+.footer-phone {
+  font-size: 13px;
+  font-weight: 550;
+  color: #d9d2cc;
+  text-decoration: none;
+  transition: color 0.25s var(--ease);
+}
+.footer-mail:hover,
+.footer-phone:hover {
+  color: var(--accent-ember);
+}
+/* Réseaux sociaux : la couleur RÉELLE et OFFICIELLE de chaque
+   plateforme (LinkedIn, Instagram, Facebook). */
+.footer-social {
+  margin: 12px 0 0;
+}
+.footer-social-link {
+  color: var(--brand-color) !important;
+  border-color: color-mix(in srgb, var(--brand-color) 45%, transparent);
+  transition:
+    transform 0.3s var(--ease),
+    border-color 0.3s var(--ease),
+    background-color 0.3s var(--ease);
+}
+.footer-social-link:hover {
+  color: var(--brand-color) !important;
+  border-color: var(--brand-color);
+  background: color-mix(in srgb, var(--brand-color) 14%, transparent);
+  transform: translateY(-2px);
+}
+/* Copyright CENTRÉ horizontalement. */
+.footer-bottom {
+  display: flex;
+  justify-content: center;
+  text-align: center;
+}
+.footer-bottom p {
+  margin: 0;
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   VAGUE 5 · WIDGET CHAT — icône d'aide épinglée dans l'angle
+   inférieur droit, alignée sur le bas de l'image du hero (desktop) ;
+   panneau formulaire façon assistant IA.
+   ═════════════════════════════════════════════════════════════════════ */
+.chat-fab {
+  position: fixed;
+  right: 14px;
+  bottom: clamp(64px, 9vh, 104px);
+  z-index: 130;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 18px 40px -14px rgba(255, 79, 16, 0.75);
+  transition:
+    transform 0.35s var(--ease),
+    background 0.3s var(--ease),
+    box-shadow 0.35s var(--ease);
+}
+.chat-fab:hover {
+  background: var(--accent-deep);
+  transform: translateY(-2px) scale(1.04);
+}
+.chat-fab svg {
+  width: 24px;
+  height: 24px;
+}
+.chat-fab.is-open {
+  background: #16110d;
+}
+.chat-panel {
+  position: fixed;
+  right: 14px;
+  bottom: clamp(128px, 18vh, 164px);
+  z-index: 131;
+  width: min(380px, calc(100vw - 28px));
+  max-height: min(72vh, 640px);
+  overflow-y: auto;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 40px 90px -30px rgba(20, 12, 6, 0.5);
+  opacity: 0;
+  transform: translateY(16px) scale(0.98);
+  pointer-events: none;
+  transition:
+    opacity 0.35s var(--ease),
+    transform 0.35s var(--ease);
+}
+.chat-panel.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.chat-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.chat-head-dot {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(255, 90, 31, 0.18);
+  animation: chat-pulse 2.4s ease-in-out infinite;
+}
+@keyframes chat-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.14); }
+  50% { box-shadow: 0 0 0 6px rgba(255, 90, 31, 0.07); }
+}
+.chat-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.chat-subtitle {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.chat-subtitle a {
+  color: var(--accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.chat-form {
+  padding: 16px 20px 18px;
+  display: grid;
+  gap: 12px;
+}
+.chat-field > span {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.chat-field input,
+.chat-field textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 13px;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--ink);
+  background: var(--cream);
+  outline: none;
+  transition: border-color 0.25s var(--ease);
+}
+.chat-field input:focus,
+.chat-field textarea:focus {
+  border-color: var(--accent);
+}
+.chat-field textarea {
+  resize: vertical;
+  min-height: 88px;
+}
+.chat-input-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.chat-input-row textarea {
+  flex: 1 1 auto;
+}
+.chat-send {
+  flex: 0 0 auto;
+  align-self: flex-end;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background 0.25s var(--ease),
+    transform 0.25s var(--ease);
+}
+.chat-send:hover:not(:disabled) {
+  background: var(--accent-deep);
+  transform: translateY(-1px);
+}
+.chat-send:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.chat-send svg {
+  width: 19px;
+  height: 19px;
+}
+.chat-legal {
+  margin: 2px 0 0;
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.chat-sent {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 90, 31, 0.1);
+  color: var(--accent-deep);
+  font-size: 12.5px;
+  font-weight: 550;
+}
+@media (max-width: 760px) {
+  .chat-fab {
+    width: 50px;
+    height: 50px;
+    right: 12px;
+    bottom: 12px;
+  }
+  .chat-panel {
+    right: 12px;
+    left: 12px;
+    width: auto;
+    bottom: 74px;
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   VAGUE 5 · MODAL DEVIS — demande de devis professionnelle
+   ═════════════════════════════════════════════════════════════════════ */
+.devis-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.devis-backdrop {
+  position: absolute;
+  inset: 0;
+  border: none;
+  padding: 0;
+  background: rgba(5, 3, 2, 0.6);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  animation: devis-in 0.3s var(--ease);
+}
+@keyframes devis-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.devis-modal {
+  position: relative;
+  z-index: 1;
+  width: min(680px, 100%);
+  max-height: min(86vh, 780px);
+  overflow-y: auto;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--ink);
+  padding: clamp(24px, 4vw, 40px);
+  box-shadow: 0 50px 120px -40px rgba(0, 0, 0, 0.6);
+  animation: devis-pop 0.4s var(--ease);
+}
+@keyframes devis-pop {
+  from { opacity: 0; transform: translateY(22px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.devis-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background 0.25s var(--ease),
+    border-color 0.25s var(--ease);
+}
+.devis-close:hover {
+  border-color: var(--accent);
+  color: var(--accent-deep);
+}
+.devis-close svg {
+  width: 17px;
+  height: 17px;
+}
+.devis-kicker {
+  margin: 0 0 8px;
+}
+.devis-title {
+  margin: 0 0 8px;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.devis-lead {
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 52ch;
+}
+.devis-form {
+  display: grid;
+  gap: 14px;
+}
+.devis-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.devis-field > span {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.devis-field input,
+.devis-field select,
+.devis-field textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 13px;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--ink);
+  background: var(--cream);
+  outline: none;
+  transition: border-color 0.25s var(--ease);
+}
+.devis-field input:focus,
+.devis-field select:focus,
+.devis-field textarea:focus {
+  border-color: var(--accent);
+}
+.devis-field textarea {
+  resize: vertical;
+  min-height: 96px;
+}
+.devis-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+.devis-send {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.25s var(--ease),
+    transform 0.25s var(--ease);
+}
+.devis-send:hover:not(:disabled) {
+  background: var(--accent-deep);
+  transform: translateY(-1px);
+}
+.devis-send:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.devis-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 34ch;
+}
+.devis-sent {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(255, 90, 31, 0.1);
+  color: var(--accent-deep);
+  font-size: 13px;
+  font-weight: 550;
+}
+@media (max-width: 640px) {
+  .devis-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   VAGUE 5 · correctifs vérifiés en direct
+   ═════════════════════════════════════════════════════════════════════ */
+
+/* Le CTA « Arrow Fill Button » du header reste MASQUÉ sur mobile (le
+   design .afb redéfinissait display et débordait la pilule). */
+@media (max-width: 1080px) {
+  .afb.btn-nav {
+    display: none;
+  }
+}
+
+/* AU PREMIER SCROLL, quand le hero décolle, la pilule du header RÉDUIT
+   D'UN QUART (75 % de sa taille) et tout son contenu s'adapte. */
+.header-pill {
+  transform-origin: top center;
+  transition:
+    transform 0.45s var(--ease),
+    background 0.3s var(--ease),
+    box-shadow 0.3s var(--ease);
+}
+.site-header.is-shrunk .header-pill {
+  transform: scale(0.75);
+}
+@media (max-width: 1080px) {
+  .site-header.is-shrunk .header-pill {
+    transform: scale(0.82);
+  }
+}
+
+/* Lisibilité : le numérotage des cartes de l'anneau reste lisible sur
+   les photos claires (ombre portée + léger voile haut). */
+.ring-num {
+  text-shadow: 0 1px 4px rgba(5, 3, 2, 0.85);
+}
+.ring-media:after {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(5, 3, 2, 0.42) 0,
+      rgba(5, 3, 2, 0) 18%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(5, 3, 2, 0.78) 0,
+      rgba(5, 3, 2, 0.42) 30%,
+      rgba(5, 3, 2, 0) 62%
+    );
+}

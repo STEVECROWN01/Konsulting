@@ -3,32 +3,80 @@ import { mapRange, lerp, clamp01 } from './scene';
 import { BRAND, FOUNDER, ROLE } from '../lib/brand';
 
 /**
- * « About » — scène mesurée sur le template Varrow, revue selon les
- * retours du 28/12 (3ᵉ revue) :
+ * « À propos » + « Parcours » — une seule scène continue (retour du
+ * 29/12, 5ᵉ revue) :
  *
- * 1. La carte sort DE NULLE PART — de l'angle inférieur DROIT, au-delà
- *    du coin (clippée par la scène) : on la voit COMMENCER à sortir
- *    dans l'angle dès l'affichage partiel de la section ;
- * 2. à l'affichage COMPLET de la section (début du blocage), elle est
- *    déjà positionnée AU CENTRE ;
- * 3. le scroll suivant fait GRANDIR la carte : la photo reste rangée à
- *    droite pendant qu'une portion blanche prend la gauche — la carte
- *    se transforme en section pleine (titre en haut, description TOUT
- *    EN BAS de la portion blanche, puis la rangée de repères) ;
- * 4. le NOM de la section (« À propos de … ») apparaît automatiquement
- *    AU-DESSUS DU TITRE, en même temps que le contenu s'affiche.
+ * 1. la carte sort de l'ANGLE INFÉRIEUR DROIT (entrée RALENTIE DE
+ *    MOITIÉ : la fenêtre d'entrée double, le déplacement est deux
+ *    fois plus lent à l'écran) ;
+ * 2. au blocage, la carte GRANDIT en panneau — l'image CONSERVE SES
+ *    ARRONDIS des quatre coins (plus de perte des angles supérieur et
+ *    inférieur gauches) ;
+ * 3. le contenu se dévoile, la section RESTE BLOQUÉE un vrai moment
+ *    (tout est entièrement affiché) ;
+ * 4. au scroll SUIVANT, au lieu de passer à la section d'après, la
+ *    section SE REREFERME comme elle était venue : le panneau se
+ *    replie en carte, qui se positionne à l'intérieur et se déplace
+ *    LÉGÈREMENT À GAUCHE ;
+ * 5. la PHOTO de cette carte devient l'IMAGE DE DÉPART du « Parcours »
+ *    (design « Product Timeline » de 21st.dev/@hyperiux, adapté sans
+ *    GSAP) : la ligne horizontale se dessine depuis la carte, les
+ *    jalons s'allument l'un après l'autre en alternance haut/bas
+ *    pendant que la piste défile ;
+ * 6. à la fin de l'affichage complet du « Parcours », le scroll
+ *    suivant passe à la section suivante.
  *
- * Sans JS / mouvement réduit : le panneau posé (même contenu).
+ * Sans JS / mouvement réduit : le panneau posé + le parcours en
+ * rangée horizontale défilante.
  */
 
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
-const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 
 const STATS = [
   { strong: '+20 ans', span: 'de management hôtelier' },
   { strong: 'Depuis 2018', span: 'formateur indépendant' },
   { strong: 'Côte d’Azur', span: 'interventions partout en France' },
 ];
+
+/* Le parcours — jalons du design « Product Timeline » : les textes
+   reprennent exactement ceux de l'ancienne section « Parcours ». */
+const MILESTONES = [
+  {
+    time: '20+ ans',
+    title: 'Management hôtelier',
+    body: 'Une expérience construite dans les équipes, les métiers de service et l’exigence du terrain.',
+    side: 'top',
+  },
+  {
+    time: '4 ans',
+    title: 'École hôtelière de Nice',
+    body: 'L’enseignement, la pédagogie et la transmission auprès des apprenants.',
+    side: 'bottom',
+  },
+  {
+    time: '2018',
+    title: `Création de ${BRAND}`,
+    body: 'Le lancement de l’activité indépendante de formation professionnelle.',
+    side: 'top',
+  },
+  {
+    time: '2022',
+    title: 'Hospitality Middle Manager',
+    body: 'Formateur et référent pédagogique du programme — refonte et coordination de la version 2022.',
+    side: 'bottom',
+  },
+  {
+    time: 'Aujourd’hui',
+    title: 'Six domaines d’intervention',
+    body: 'Management, hôtellerie, formation de formateurs, soft skills, intelligence artificielle et accompagnement VAE.',
+    side: 'top',
+  },
+];
+
+/* Position de chaque jalon sur la piste (px). */
+const ITEM_GAP = 320;
+const ITEM_X = MILESTONES.map((_, i) => 64 + i * ITEM_GAP);
+const TRACK_PAD = 240; // marge droite de la piste
 
 function Stats({ style }) {
   return (
@@ -46,25 +94,45 @@ function Stats({ style }) {
 function Body() {
   return (
     <>
-      Mon parcours s’est d’abord construit dans l’univers de l’hôtellerie, où
-      j’ai développé pendant plus de vingt ans une expérience du management,
-      des équipes et des métiers de service. Titulaire d’un Master en
-      management et stratégie d’entreprise, j’ai ensuite consacré une partie
-      de mon parcours à l’enseignement, avant de fonder {BRAND} en 2018 pour
-      servir les entreprises, les organismes de formation et les
-      établissements d’enseignement.
+      Je suis {FOUNDER}, formateur indépendant et fondateur de {BRAND}. Titulaire
+      d’un Master en management et stratégie d’entreprise, j’ai d’abord exercé dans
+      l’hôtellerie, puis à l’École hôtelière de Nice, avant de créer {BRAND} en 2018.
+      <br />
+      <br />
+      J’ai notamment été formateur et référent pédagogique du programme Hospitality
+      Middle Manager, dont j’ai participé à la refonte et à la coordination de la
+      version 2022.
+    </>
+  );
+}
+
+/* Le panneau (titre + description + repères) — partagé entre la
+   carte animée et le repli posé. */
+function Panel({ label, labelStyle, headStyle, bodyStyle, statsStyle }) {
+  return (
+    <>
+      <div className="about-copy">
+        <p className="about-label about-label-in" style={labelStyle}>
+          {label}
+        </p>
+        <h2 className="about-title" style={headStyle}>
+          Vingt ans d’expérience, du terrain hôtelier à la formation professionnelle.
+        </h2>
+        <p className="about-body" style={bodyStyle}>
+          <Body />
+        </p>
+      </div>
+      <Stats style={statsStyle} />
     </>
   );
 }
 
 export default function About() {
   const sceneRef = useRef(null);
-  /* entry : 0 quand le haut de la section touche le BAS de l'écran,
-     1 quand il touche le HAUT (section entièrement affichée).
-     pin : progression classique de la scène épinglée (blocage).
-     stageTop : décalage du cadre par rapport au haut de l'ÉCRAN — la
-     carte vit dans le repère de l'ÉCRAN pendant l'entrée (elle sort de
-     l'angle inférieur droit de l'écran, jamais du bas). */
+  /* entry : la carte entre depuis l'angle inférieur droit — la fenêtre
+     est DOUBLÉE (vh/2 → vh) : le déplacement est DEUX FOIS PLUS LENT
+     (retour 29/12 : « réduis la vitesse de moitié »).
+     pin : progression de la scène épinglée (blocage). */
   const [phase, setPhase] = useState({ entry: 0, pin: 0, stageTop: 0 });
 
   useEffect(() => {
@@ -78,11 +146,9 @@ export default function About() {
       ticking = false;
       const vh = window.innerHeight;
       const rect = el.getBoundingClientRect();
-      /* Retour 29/12 : l'entrée de la carte commence à MOITIÉ
-         d'affichage de la section (rect.top = vh/2) et se termine à
-         l'affichage complet (rect.top = 0, carte centrée) — plus
-         jamais d'entrée dès le premier pixel d'affichage. */
-      const entry = clamp01(1 - rect.top / (vh * 0.5));
+      /* Entrée RALENTIE DE MOITIÉ : la carte couvre DEUX FOIS plus de
+         distance de scroll pour le même trajet à l'écran. */
+      const entry = clamp01(1 - rect.top / vh);
       const scrollable = rect.height - vh;
       const pin = scrollable <= 0 ? 1 : clamp01(-rect.top / scrollable);
       const key = `${entry.toFixed(4)}|${pin.toFixed(4)}`;
@@ -109,10 +175,7 @@ export default function About() {
     };
   }, []);
 
-  // Mesures du cadre pour placer la carte : taille de départ (carte
-  // verticale moyenne) et position de départ (AU-DELÀ de l'angle
-  // inférieur droit, clippée par la scène : la carte n'est jamais
-  // posée à l'écran avant l'entrée).
+  // Mesures du cadre pour placer la carte.
   const [stage, setStage] = useState({ w: 1280, h: 800 });
   const [card0, setCard0] = useState({ w: 360, h: 462 });
   useEffect(() => {
@@ -121,7 +184,7 @@ export default function About() {
       if (!el) return;
       const stageEl = el.querySelector('.about-stage');
       if (!stageEl) return;
-      const w = Math.min(380, Math.round(window.innerWidth * 0.6));
+      const w = Math.min(380, Math.round(window.innerWidth * 0.58));
       setCard0({ w, h: Math.round(w * 1.28) });
       setStage({ w: stageEl.clientWidth, h: stageEl.clientHeight });
     };
@@ -134,48 +197,76 @@ export default function About() {
   const mR = 48;
   const mB = 48;
 
-  /* ── 1. L'entrée : la carte vit dans le repère de l'ÉCRAN — elle
-     sort de l'ANGLE INFÉRIEUR DROIT DE L'ÉCRAN (un coin de carte
-     visible dès le premier pixel d'affichage de la section), puis
-     glisse en diagonale jusqu'au centre, atteint exactement à
-     l'affichage complet. On la voit sortir de l'angle, jamais du bas. */
+  /* ── 1. L'entrée : la carte sort de l'ANGLE INFÉRIEUR DROIT et
+     glisse en diagonale jusqu'au centre — DEUX FOIS PLUS LENTEMENT. */
   const enterE = easeInOut(phase.entry);
   const startVX = stage.w + card0.w * 0.28;
   const startVY = stage.h + card0.h * 0.28;
   const cardVX = lerp(startVX, stage.w / 2, enterE);
   const cardVY = lerp(startVY, stage.h / 2, enterE);
-  /* Conversion écran → cadre : pendant l'entrée le cadre monte avec la
-     section, la carte reste fixée à l'écran. */
-  const cardX = cardVX;
-  const cardY = cardVY - phase.stageTop;
-  const centerX = stage.w / 2;
-  const centerY = stage.h / 2;
-  /* Inclinée pendant le trajet (2D dans l'espace), droite au centre. */
+  const cardX0 = cardVX;
+  const cardY0 = cardVY - phase.stageTop;
   const cardRot = lerp(-9, 0, enterE);
 
   /* ── 2. La croissance (une fois la section bloquée) : la carte
      devient le panneau pleine. */
-  const growP = easeInOut(mapRange(phase.pin, 0.1, 0.52, 0, 1));
+  const growP = easeInOut(mapRange(phase.pin, 0.04, 0.26, 0, 1));
   const fullW = stage.w - 2 * Math.max(24, mR - 24);
   const fullH = stage.h - 2 * Math.max(24, mB - 24);
-  const cardW = lerp(card0.w, fullW, growP);
-  const cardH = lerp(card0.h, fullH, growP);
-  const whiteW = lerp(0, 62, growP); // portion blanche à gauche (%)
-  const photoW = 100 - whiteW;
 
-  /* ── 3. Le texte : se révèle une fois le panneau posé — le NOM de la
-     section apparaît AU-DESSUS DU TITRE en même temps que lui. */
-  const headO = mapRange(phase.pin, 0.5, 0.6, 0, 1);
-  const labelO = headO;
-  const bodyO = mapRange(phase.pin, 0.56, 0.66, 0, 1);
-  const statsO = mapRange(phase.pin, 0.62, 0.72, 0, 1);
+  /* ── 3. Le contenu se révèle, puis la section RESTE BLOQUÉE (tout
+     est entièrement affiché — un vrai moment de pose). */
+  const labelO = mapRange(phase.pin, 0.27, 0.34, 0, 1);
+  const headO = mapRange(phase.pin, 0.29, 0.36, 0, 1);
+  const bodyO = mapRange(phase.pin, 0.32, 0.39, 0, 1);
+  const statsO = mapRange(phase.pin, 0.35, 0.42, 0, 1);
+
+  /* ── 4. LE REPLIER : au scroll suivant, au lieu de passer à la
+     section suivante, la section SE REREFERME comme elle était venue.
+     Le panneau se replie en carte, qui se positionne à l'intérieur et
+     se déplace LÉGÈREMENT À GAUCHE. */
+  const foldP = easeInOut(mapRange(phase.pin, 0.5, 0.64, 0, 1));
+  const foldW = lerp(fullW, card0.w, foldP);
+  const foldH = lerp(fullH, card0.h, foldP);
+  const cardW = lerp(lerp(card0.w, fullW, growP), foldW, foldP);
+  const cardH = lerp(lerp(card0.h, fullH, growP), foldH, foldP);
+  /* Position : centre pendant l'entrée et la croissance, puis la
+     carte glisse vers la gauche (x = 30 % du cadre) au repli. */
+  const centerX = stage.w / 2;
+  const leftX = Math.max(card0.w / 2 + 8, stage.w * 0.3);
+  const foldX = lerp(centerX, leftX, foldP);
+  const cardX = lerp(cardX0, foldX, foldP);
+  const cardY = cardY0;
+  const whiteW = lerp(0, 62, growP) * (1 - foldP); // portion grise à gauche
+  const photoW = 100 - whiteW;
+  /* Le contenu s'estompe pendant le repli. */
+  const outO = 1 - mapRange(phase.pin, 0.5, 0.58, 0, 1);
+
+  /* ── 5. LE PARCOURS : la photo de la carte devient l'IMAGE DE DÉPART
+     du design « Product Timeline ». La ligne horizontale se dessine
+     depuis la carte, les jalons s'allument en alternance haut/bas
+     pendant que la piste défile. */
+  const tlIn = mapRange(phase.pin, 0.64, 0.73, 0, 1);
+  const slideP = easeInOut(mapRange(phase.pin, 0.73, 0.985, 0, 1));
+  const cardRight = cardX + cardW / 2;
+  const tlLeft = cardRight + 48;
+  const visibleW = Math.max(120, stage.w - tlLeft);
+  const trackW = ITEM_X[ITEM_X.length - 1] + TRACK_PAD;
+  const maxSlide = Math.max(0, trackW - visibleW);
+  const slideX = slideP * maxSlide;
+  /* Un jalon s'allume quand il a rejoint le cœur de la vue (et le
+     reste). */
+  const lit = MILESTONES.map((_, i) => {
+    const mx = tlLeft + ITEM_X[i] - slideX;
+    return mx < stage.w * 0.68 ? 1 : 0;
+  });
 
   const cardStyle = {
     left: `${cardX.toFixed(1)}px`,
     top: `${cardY.toFixed(1)}px`,
     width: `${cardW.toFixed(0)}px`,
     height: `${cardH.toFixed(0)}px`,
-    transform: `translate(-50%, -50%) rotate(${cardRot.toFixed(2)}deg)`,
+    transform: `translate(-50%, -50%) rotate(${lerp(cardRot, 0, foldP).toFixed(2)}deg)`,
   };
 
   return (
@@ -185,15 +276,13 @@ export default function About() {
         <p className="about-label">À propos de {FOUNDER}</p>
         <div className="about-card is-settled">
           <div className="about-white" style={{ width: '62%' }}>
-            <div className="about-copy">
-              <h2 className="about-title">
-                Transmettre ce que l’expérience apprend.
-              </h2>
-              <p className="about-body">
-                <Body />
-              </p>
-            </div>
-            <Stats />
+            <Panel
+              label={`À propos de ${FOUNDER}`}
+              labelStyle={{ opacity: 1 }}
+              headStyle={{ opacity: 1 }}
+              bodyStyle={{ opacity: 1 }}
+              statsStyle={{ opacity: 1 }}
+            />
           </div>
           <figure className="about-photo" style={{ width: '38%' }}>
             <img
@@ -207,44 +296,88 @@ export default function About() {
             </figcaption>
           </figure>
         </div>
+        {/* Le parcours posé (repli sans JS / mouvement réduit) */}
+        <div className="about-tl-static" aria-label="Parcours">
+          <p className="kicker about-tl-kicker">Parcours</p>
+          <ul>
+            {MILESTONES.map((m) => (
+              <li key={m.time}>
+                <b>{m.time}</b>
+                <strong>{m.title}</strong>
+                <span>{m.body}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
 
       {/* ── Scène animée (JS actif) ──────────────────────────────────── */}
       <div className="about-anim">
-        <div className="about-scene" ref={sceneRef}>
+        <div className="about-scene" ref={sceneRef} data-scene="parcours">
           <div className="about-stage">
+            {/* Le nom de la section suivante — « Parcours » — apparaît
+                au moment du repli, comme « Repères chiffrés ». */}
+            <div className="about-tl-name" aria-hidden="true" style={{ opacity: tlIn }}>
+              <p className="kicker">Parcours</p>
+              <p className="about-tl-period">20+ ans — aujourd’hui</p>
+            </div>
+
             <div className="about-card" style={cardStyle}>
               <div className="about-white" style={{ width: `${whiteW.toFixed(2)}%` }}>
-                <div className="about-copy">
-                  {/* Nom de section — apparaît AU-DESSUS du titre quand
-                      le contenu s'affiche (retour 28/12, 3ᵉ revue). */}
-                  <p
-                    className="about-label about-label-in"
-                    style={{ opacity: labelO, transform: `translateY(${(1 - labelO) * 8}px)` }}
-                  >
-                    À propos de {FOUNDER}
-                  </p>
-                  <h2 className="about-title" style={{ opacity: headO }}>
-                    Transmettre ce que l’expérience apprend.
-                  </h2>
-                  <p className="about-body" style={{ opacity: bodyO }}>
-                    <Body />
-                  </p>
-                </div>
-                <Stats style={{ opacity: statsO }} />
+                <Panel
+                  label={`À propos de ${FOUNDER}`}
+                  labelStyle={{ opacity: labelO * outO, transform: `translateY(${(1 - labelO) * 8}px)` }}
+                  headStyle={{ opacity: headO * outO }}
+                  bodyStyle={{ opacity: bodyO * outO }}
+                  statsStyle={{ opacity: statsO * outO }}
+                />
               </div>
 
               <figure className="about-photo" style={{ width: `${photoW.toFixed(2)}%` }}>
-                <img
-                  src="/assets/images/apropos-mentorat.webp"
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-                <figcaption className="about-pill">
+                <img src="/assets/images/apropos-mentorat.webp" alt="" loading="lazy" decoding="async" />
+                <figcaption className="about-pill" style={{ opacity: outO }}>
                   {FOUNDER} · {ROLE}
                 </figcaption>
               </figure>
+            </div>
+
+            {/* ── Le « Parcours » (design Product Timeline, adapté) ──
+                La ligne se dessine depuis la PHOTO de la carte repliée
+                (l'image de départ), les jalons s'allument l'un après
+                l'autre pendant que la piste défile. */}
+            <div
+              className="about-tl"
+              id="parcours"
+              data-scene-progress="0.8"
+              aria-hidden={tlIn < 0.5 ? 'true' : undefined}
+              style={{ left: `${tlLeft.toFixed(0)}px`, opacity: tlIn }}
+            >
+              <div className="about-tl-line">
+                <span
+                  className="about-tl-fill"
+                  style={{ transform: `scaleX(${Math.min(1, tlIn * 0.12 + slideP * 0.88).toFixed(3)})` }}
+                />
+              </div>
+              <div
+                className="about-tl-track"
+                style={{ transform: `translate3d(${-slideX.toFixed(1)}px, 0, 0)` }}
+              >
+                {MILESTONES.map((m, i) => (
+                  <div
+                    key={m.time}
+                    className={`about-tl-item is-${m.side}${lit[i] ? ' is-lit' : ''}`}
+                    style={{ left: `${ITEM_X[i]}px` }}
+                  >
+                    <span className="about-tl-dot" aria-hidden="true" />
+                    <span className="about-tl-stem" aria-hidden="true" />
+                    <div className="about-tl-copy">
+                      <p className="about-tl-time">{m.time}</p>
+                      <p className="about-tl-title">{m.title}</p>
+                      <p className="about-tl-body">{m.body}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>

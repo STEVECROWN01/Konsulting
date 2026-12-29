@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import Reveal from './reveal';
+import ArrowFillButton from './ui/arrow-fill-button';
 
 /**
  * Témoignages — retours du 28/12 (soir) :
@@ -152,17 +153,15 @@ export default function Quotes() {
         </div>
       </div>
 
-      {/* Retour 29/12 : un CTA occupe l'espace vide sous les cadres —
-          le visiteur vient de lire des témoignages, on l'invite à
-          devenir le prochain. */}
+      {/* Retour 29/12 (5ᵉ revue) : l'espace entre les cadres défilants
+          et le texte est RÉDUIT DE MOITIÉ, et « Votre équipe est la
+          prochaine ? » est un texte SIMPLE (pas une taille de titre). */}
       <div className="container quotes-cta">
         <Reveal as="p" className="quotes-cta-lead">
           Votre équipe est la prochaine ?
         </Reveal>
         <Reveal className="quotes-cta-actions" delay={90}>
-          <a className="btn btn-solid btn-quotes" href="#contact">
-            Démarrer votre projet de formation <span className="arrow">→</span>
-          </a>
+          <ArrowFillButton btnText="Démarrer votre projet de formation" href="/contact" />
         </Reveal>
       </div>
     </section>

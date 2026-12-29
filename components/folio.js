@@ -141,7 +141,9 @@ export default function Folio() {
           <div className="container folio-inner">
             <header className="folio-head">
               <div>
-                <Reveal as="p" className="kicker">Mes formations</Reveal>
+                {/* Retour 29/12 (5ᵉ revue) : la section « Mes formations »
+                    est renommée « Formations ». */}
+                <Reveal as="p" className="kicker">Formations</Reveal>
                 <Reveal as="h2" className="folio-title" split="words">
                   Six domaines d’intervention<span className="accent-dot">.</span>
                 </Reveal>
@@ -186,7 +188,7 @@ export default function Folio() {
                             ))}
                           </ul>
                         </div>
-                        <a className="folio-tcta" href="#contact">
+                        <a className="folio-tcta" href="/contact">
                           Découvrir cette formation
                           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
                             <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
