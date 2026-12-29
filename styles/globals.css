@@ -322,8 +322,18 @@ p + p {
   margin: 0 auto;
   padding: 0;
 }
+.nav-list li {
+  /* Retour 30/12 (6ᵉ revue) : le <a> en inline-block s'alignait sur la
+     ligne de base du texte — il restait un espace de descendante SOUS
+     le lien, qui le décalait de quelques pixels vers le haut dans la
+     pilule. En li flex, chaque option est EXACTEMENT centrée
+     verticalement, comme le logo. */
+  display: flex;
+  align-items: center;
+}
 .nav-list a {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   padding: 8px 13px;
   border-radius: 999px;
   font-size: 13.5px;
@@ -1232,12 +1242,23 @@ p + p {
   inset: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
+  /* Retour 30/12 (6ᵉ revue) : la rangée de la grille est EXPLICITE
+     (100 % de la hauteur de la page). Avec une rangée implicite
+     « auto », chaque moitié ne prenait que la hauteur de son contenu
+     (~350 px) : les pages s'affichaient « à moitié » sur fond noir —
+     c'est ÇA que l'utilisateur voyait depuis quatre retours, pas une
+     question de timing. */
+  grid-template-rows: 100%;
 }
 .pub-half {
   position: relative;
   height: 100%;
   overflow: hidden;
   will-change: transform;
+  /* Les deux moitiés vivent EXPLICITEMENT sur la RANGÉE 1 : sans
+     cela, le placement automatique (curseur en avant seule) envoyait
+     la seconde moitié sur une rangée implicite SOUS la première. */
+  grid-row: 1;
 }
 .pub-half.is-left {
   grid-column: 1;
@@ -1262,7 +1283,10 @@ p + p {
   pointer-events: none;
 }
 .pub-copy-half {
-  background: var(--cream);
+  /* Retour 30/12 (6ᵉ revue) : le fond des trois pages est NOIR (pas
+     crème/beige) — comme l'exigeait le retour, les trois parties de la
+     section partagent le même fond sombre que la scène. */
+  background: var(--dark);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1280,7 +1304,7 @@ p + p {
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--accent-deep);
+  color: var(--accent-ember);
 }
 .pub-h2 {
   margin: 0 0 18px;
@@ -1288,20 +1312,20 @@ p + p {
   font-weight: 550;
   letter-spacing: -0.03em;
   line-height: 1.1;
-  color: var(--ink);
+  color: #fff;
 }
 .pub-txt {
   margin: 0 0 12px;
   font-size: 14.5px;
   line-height: 1.68;
-  color: var(--ink-soft);
+  color: #cfc8c1;
 }
 .pub-strong {
   margin: 4px 0 0;
   font-size: 14px;
   line-height: 1.6;
   font-weight: 550;
-  color: var(--ink);
+  color: #ffb489;
 }
 .pub-copy .btn {
   margin-top: 22px;
@@ -6873,11 +6897,16 @@ html:not(.js) .folio-tcard {
   --afb-fill-text-hover: var(--afb-fill-text);
   --afb-arrow: var(--afb-fill-text);
   --afb-arrow-hover: var(--afb-fill-text-hover);
-  --afb-h: clamp(42px, 4.2vw, 58px);
-  --afb-circle: clamp(30px, 3.1vw, 40px);
-  --afb-right: clamp(5px, 0.55vw, 8px);
-  --afb-fs: clamp(12.5px, 1.155vw, 15px);
-  --afb-px: clamp(20px, 3vw, 42px);
+/* Retour 30/12 (6ᵉ revue) : le DESIGN « Arrow Fill Button » est
+   conservé, mais la TAILLE redevient celle des CTA d'origine du site
+   (boutons .btn : 13 px × 24 px de padding, texte 14 px → pilule de
+   42 px de haut) — plus les 58 px recommandés par le composant, qui
+   rendaient le header trop grand et débordaient partout. */
+  --afb-h: 42px;
+  --afb-circle: 26px;
+  --afb-right: 5px;
+  --afb-fs: 14px;
+  --afb-px: 24px;
   --afb-inset-y: calc((var(--afb-h) - var(--afb-circle)) / 2 - 1px);
   position: relative;
   display: inline-flex;
@@ -6994,7 +7023,7 @@ html:not(.js) .folio-tcard {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: clamp(13px, 1.5vw, 17px);
+  width: 14px;
   height: auto;
 }
 .afb-icon svg:first-child {
@@ -7017,23 +7046,23 @@ html:not(.js) .folio-tcard {
 }
 @media (max-width: 1280px) {
   .afb {
-    --afb-h: clamp(40px, 11vw, 56px);
-    --afb-circle: clamp(28px, 8vw, 44px);
-    --afb-fs: clamp(13px, 3.15vw, 16px);
-    --afb-px: clamp(20px, 5vw, 36px);
-    --afb-right: clamp(5px, 1.5vw, 9px);
+    --afb-h: 40px;
+    --afb-circle: 25px;
+    --afb-fs: 13.5px;
+    --afb-px: 20px;
+    --afb-right: 5px;
   }
 }
 @media (max-width: 767px) {
   .afb {
-    --afb-h: clamp(46px, 15vw, 62px);
-    --afb-circle: clamp(34px, 11vw, 50px);
-    --afb-fs: clamp(14px, 4.41vw, 17px);
-    --afb-px: clamp(24px, 7vw, 44px);
-    --afb-right: clamp(6px, 2vw, 10px);
+    --afb-h: 44px;
+    --afb-circle: 28px;
+    --afb-fs: 14px;
+    --afb-px: 20px;
+    --afb-right: 6px;
   }
   .afb-icon svg {
-    width: clamp(16px, 5vw, 20px);
+    width: 15px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -7073,11 +7102,16 @@ html:not(.js) .folio-tcard {
   flex: none;
 }
 .ring-media:after {
+  /* Retour 30/12 (6ᵉ revue) : voile RENFORCÉ — le texte des cartes
+     de l'anneau doit être parfaitement lisible sur l'image (assombri
+     davantage, surtout derrière le bloc texte en bas), y compris sur
+     les photos claires. */
   background: linear-gradient(
     0deg,
-    rgba(5, 3, 2, 0.78) 0,
-    rgba(5, 3, 2, 0.42) 30%,
-    rgba(5, 3, 2, 0) 62%
+    rgba(5, 3, 2, 0.95) 0%,
+    rgba(5, 3, 2, 0.8) 36%,
+    rgba(5, 3, 2, 0.34) 66%,
+    rgba(5, 3, 2, 0.1) 100%
   );
 }
 .ring-body {
@@ -7128,10 +7162,38 @@ html:not(.js) .folio-tcard {
 a.hero-trust {
   cursor: pointer;
   color: inherit;
-  transition: border-color 0.3s var(--ease);
 }
-a.hero-trust:hover {
-  border-color: rgba(255, 122, 53, 0.55);
+/* Retour 30/12 (6ᵉ revue) : au survol du badge « +250 personnes
+   formées », le bloc reste CLIQUABLE mais son CONTOUR ne s'active
+   plus en orange — le cadre reste discret en permanence. */
+a.hero-trust:hover,
+a.hero-trust:focus-visible {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+/* Retour 30/12 (6ᵉ revue) : au survol d'une photo de profil du
+   badge, la photo REBONDISSE légèrement (effet bounce). */
+.trust-face img {
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.trust-face:hover img {
+  animation: trust-bounce 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes trust-bounce {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  35% {
+    transform: translateY(-6px) scale(1.2);
+  }
+  60% {
+    transform: translateY(2px) scale(1.08);
+  }
+  80% {
+    transform: translateY(-2px) scale(1.14);
+  }
+  100% {
+    transform: translateY(0) scale(1.12);
+  }
 }
 .hero-actions {
   align-items: center;
@@ -7167,8 +7229,12 @@ a.hero-trust:hover {
 }
 .about-tl {
   position: absolute;
+  /* Retour 30/12 (6ᵉ revue) : la piste occupe TOUT le cadre — la
+     carte photo vit SUR la piste (premier jalon) et circule avec
+     elle. La ligne part du bord droit de la carte posée. */
   top: 0;
   bottom: 0;
+  left: 0;
   right: 0;
   z-index: 5;
   opacity: 0;
@@ -7194,7 +7260,9 @@ a.hero-trust:hover {
 }
 .about-tl-line {
   position: absolute;
-  left: 0;
+  /* La ligne démarre au bord droit de la carte de départ
+     (centre carte 170 + demi-largeur 125). */
+  left: 295px;
   right: 44px;
   top: 50%;
   height: 2px;
@@ -7374,6 +7442,22 @@ a.hero-trust:hover {
   transition: flex-grow 1.25s cubic-bezier(0.62, 0.02, 0.18, 1);
   transform: translateZ(0);
   backface-visibility: hidden;
+}
+/* Retour 30/12 (6ᵉ revue) — LA vraie cause de « l'ouverture brusque »
+   répétée quatre fois : les cartes sont aussi des éléments .reveal, et
+   la règle `.js .reveal { transition: opacity, transform, filter }`
+   (spécificité 0-2-0) ÉCRASAIT la transition flex-grow de .practice
+   (0-1-0) : l'élargissement sautait instantanément, sans aucune
+   interpolation. On re déclare ici, avec la même spécificité ET plus
+   bas dans la feuille, la transition COMPLÈTE (révélation + flex-grow)
+   — l'ouverture est enfin réellement animée. */
+.js .practice,
+.js .reveal.practice {
+  transition:
+    opacity 0.75s var(--ease),
+    transform 0.75s var(--ease),
+    filter 0.75s var(--ease),
+    flex-grow 1.15s cubic-bezier(0.65, 0, 0.35, 1);
 }
 .practice.is-open {
   flex-grow: 3.4;
@@ -7648,7 +7732,10 @@ html:not(.js) .faq-visual-img:first-child {
 .chat-fab {
   position: fixed;
   right: 14px;
-  bottom: clamp(64px, 9vh, 104px);
+  /* Retour 30/12 (6ᵉ revue) : poussée AU-DESSUS du trait horizontal
+     de séparation du pied du hero — la ligne est à ~90-100 px du bas
+     selon l'écran ; le bas de l'icône la dépasse désormais de ~14 px. */
+  bottom: clamp(104px, 11.5vh, 118px);
   z-index: 130;
   display: grid;
   place-items: center;
@@ -7663,7 +7750,8 @@ html:not(.js) .faq-visual-img:first-child {
   transition:
     transform 0.35s var(--ease),
     background 0.3s var(--ease),
-    box-shadow 0.35s var(--ease);
+    box-shadow 0.35s var(--ease),
+    color 0.3s var(--ease);
 }
 .chat-fab:hover {
   background: var(--accent-deep);
@@ -7676,10 +7764,26 @@ html:not(.js) .faq-visual-img:first-child {
 .chat-fab.is-open {
   background: #16110d;
 }
+/* Retour 30/12 (6ᵉ revue) : quand l'icône flotte au-dessus d'une zone
+   ORANGE (hero, carte « Notre exigence », états orangés), elle
+   s'inverse — fond BLANC, icône ORANGE — pour rester visible. */
+.chat-fab.on-orange {
+  background: #ffffff;
+  color: var(--accent);
+  box-shadow: 0 18px 40px -14px rgba(20, 12, 6, 0.45);
+}
+.chat-fab.on-orange:hover {
+  background: #f7f1ea;
+  color: var(--accent-deep);
+}
+.chat-fab.on-orange.is-open {
+  background: #16110d;
+  color: #fff;
+}
 .chat-panel {
   position: fixed;
   right: 14px;
-  bottom: clamp(128px, 18vh, 164px);
+  bottom: clamp(176px, 19.5vh, 192px);
   z-index: 131;
   width: min(380px, calc(100vw - 28px));
   max-height: min(72vh, 640px);
@@ -7830,13 +7934,15 @@ html:not(.js) .faq-visual-img:first-child {
     width: 50px;
     height: 50px;
     right: 12px;
-    bottom: 12px;
+    /* Retour 30/12 : AU-DESSUS du trait de séparation du pied du hero
+       (≈ 144 px du bas sur mobile) — comme sur desktop. */
+    bottom: 158px;
   }
   .chat-panel {
     right: 12px;
     left: 12px;
     width: auto;
-    bottom: 74px;
+    bottom: 220px;
   }
 }
 
@@ -8068,4 +8174,13 @@ html:not(.js) .faq-visual-img:first-child {
       rgba(5, 3, 2, 0.42) 30%,
       rgba(5, 3, 2, 0) 62%
     );
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   VAGUE 6 — RETOURS DU 30/12 (6ᵉ revue) : compléments
+   ═════════════════════════════════════════════════════════════════════ */
+/* Les icônes sociales vivent désormais dans la colonne « Autres liens » :
+   une marge plus nette les sépare des liens légaux. */
+.footer-grid nav .footer-social {
+  margin-top: 26px;
 }

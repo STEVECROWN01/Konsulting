@@ -1,13 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BRAND, EMAIL, FOUNDER } from '../lib/brand';
 
 /**
  * Icône de chat d'aide — épinglée dans l'angle inférieur droit de
- * l'écran (retour 29/12, 5ᵉ revue). Position choisie au pixel : le BAS
- * de l'icône s'aligne sur le BAS de l'image du hero (sur desktop), et
- * elle vit exactement DANS le padding droit du hero — là où elle ne
- * cache rien, quelle que soit la section. Elle reste FIXE à cette
- * position sur tout le site.
+ * l'écran (retour 29/12, 5ᵉ revue), désormais AU-DESSUS du trait de
+ * séparation du pied du hero (retour 30/12, 6ᵉ revue).
+ *
+ * Retour 30/12 (6ᵉ revue) : quand l'icône flotte au-dessus d'une zone
+ * ORANGE (le fond orangé du hero, la carte « Notre exigence », tout
+ * état orangé du site), elle S'INVERSE automatiquement — fond BLANC,
+ * symbole ORANGE — pour rester visible en toutes circonstances. La
+ * détection lit, sous le centre de l'icône, la couleur de fond réelle
+ * (fond plat OU dégradé) de l'élément qu'elle recouvre.
  *
  * Au clic : un chat d'assistant S'OUVRE — un formulaire de message :
  * titre + sous-titre, champ nom complet, champ adresse e-mail, zone de
@@ -27,6 +31,142 @@ export default function ChatWidget() {
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const fabRef = useRef(null);
+
+  /* ── Détection des zones ORANGE sous l'icône ─────────────────────
+     Au scroll, on interroge la pile d'éléments sous le centre de
+     l'icône, en s'arrêtant à la PREMIÈRE couche réellement opaque : ce
+     qui est dessous n'est pas visible. Pour les dégradés radiaux des
+     grandes cartes (orange franc dans l'angle inférieur droit — pile
+     sous l'icône), on vérifie GÉOMÉTRIQUEMENT que le point de l'icône
+     tombe dans la zone chaude du dégradé : seule une vraie zone orange
+     fait basculer l'icône en « on-orange » (fond blanc, symbole
+     orange). */
+  useEffect(() => {
+    const fab = fabRef.current;
+    if (!fab || typeof document.elementsFromPoint !== 'function') return undefined;
+
+    const isOrange = (rr, gg, bb) =>
+      rr >= 200 && gg >= 40 && gg <= 165 && bb < 115 && rr - bb > 95;
+
+    const check = () => {
+      const box = fab.getBoundingClientRect();
+      const fx = box.left + box.width / 2;
+      const fy = box.top + box.height / 2;
+      const stack = document.elementsFromPoint(fx, fy) || [];
+      let onOrange = false;
+
+      for (const el of stack) {
+        if (el === fab || fab.contains(el) || el.contains(fab)) continue;
+        const cs = getComputedStyle(el);
+        if (
+          cs.display === 'none' ||
+          cs.visibility === 'hidden' ||
+          parseFloat(cs.opacity) === 0
+        ) {
+          continue;
+        }
+
+        let verdict = null; // 'orange' | 'plain' | null (transparent)
+
+        // 1. Dégradé radial porteur d'orange franc : la position de
+        //    l'icône doit tomber DANS la zone chaude du dégradé.
+        if (cs.backgroundImage && cs.backgroundImage !== 'none') {
+          const r = el.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) {
+            // Une couche par dégradé (les virgules internes aux
+            // couleurs ne coupent pas : on ne sépare que sur un
+            // nom de fonction).
+            const layers = cs.backgroundImage.split(
+              /,\s*(?=(?:radial|linear)-gradient\()/
+            );
+            for (const layer of layers) {
+              const pm = layer.match(
+                /^radial-gradient\(\s*([\d.]+)%\s+([\d.]+)%\s+at\s+([\d.]+)%\s+([\d.]+)%\s*,/
+              );
+              if (!pm) continue;
+              const ex = (parseFloat(pm[1]) / 100) * r.width;
+              const ey = (parseFloat(pm[2]) / 100) * r.height;
+              const cx = r.left + (parseFloat(pm[3]) / 100) * r.width;
+              const cy = r.top + (parseFloat(pm[4]) / 100) * r.height;
+              // un arrêt orange franc dans les premiers 35 % du
+              // dégradé ? (« 0% » peut être reformulé « 0px »)
+              let hot = false;
+              const stopRe =
+                /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)(?:\s+(-?[\d.]+)(?:px|%)?)?/g;
+              let s;
+              while ((s = stopRe.exec(layer)) !== null) {
+                const sa = s[4] === undefined ? 1 : parseFloat(s[4]);
+                const pct = s[5] === undefined ? 0 : parseFloat(s[5]);
+                if (pct <= 35 && sa >= 0.8 && isOrange(+s[1], +s[2], +s[3])) {
+                  hot = true;
+                }
+              }
+              if (!hot) continue;
+              const nr = Math.sqrt(
+                ((fx - cx) / ex) ** 2 + ((fy - cy) / ey) ** 2
+              );
+              // 45 % du rayon : la zone encore franchement chaude
+              if (nr < 0.45) {
+                verdict = 'orange';
+                break;
+              }
+            }
+          }
+        }
+
+        // 2. Couleur de fond plate : opaque → cette couche décide.
+        if (verdict === null) {
+          const m = cs.backgroundColor.match(
+            /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/
+          );
+          if (m) {
+            const a = m[4] === undefined ? 1 : parseFloat(m[4]);
+            if (a >= 0.85) {
+              verdict = isOrange(+m[1], +m[2], +m[3]) ? 'orange' : 'plain';
+            } else if (a > 0.3 && isOrange(+m[1], +m[2], +m[3])) {
+              verdict = 'orange';
+            }
+          }
+        }
+
+        if (verdict === 'orange') {
+          onOrange = true;
+          break;
+        }
+        if (verdict === 'plain') break; // opaque : rien dessous n'est visible
+      }
+      fab.classList.toggle('on-orange', onOrange);
+    };
+
+    /* La vérification est PLANIFIÉE (rAF puis rappel différé) : au
+       moment même de l'événement scroll, React n'a pas encore rendu
+       l'état du hero (opacités de transition) — une vérification
+       synchrone lirait des couches périmées. Le rattrapage à ~150 ms
+       garantit une décision prise sur l'écran réellement affiché. */
+    let raf = 0;
+    let tid = 0;
+    const scheduleCheck = () => {
+      if (!raf) {
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          check();
+        });
+      }
+      clearTimeout(tid);
+      tid = setTimeout(check, 150);
+    };
+
+    check();
+    window.addEventListener('scroll', scheduleCheck, { passive: true });
+    window.addEventListener('resize', scheduleCheck);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(tid);
+      window.removeEventListener('scroll', scheduleCheck);
+      window.removeEventListener('resize', scheduleCheck);
+    };
+  }, []);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -66,6 +206,7 @@ export default function ChatWidget() {
     <>
       <button
         type="button"
+        ref={fabRef}
         className={`chat-fab${open ? ' is-open' : ''}`}
         aria-expanded={open}
         aria-controls="chat-panel"

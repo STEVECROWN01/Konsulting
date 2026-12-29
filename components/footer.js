@@ -596,7 +596,7 @@ export default function Footer() {
                 textColor="#16110d"
                 fillBgColor="#ff5a1f"
                 fillTextColor="#ffffff"
-                arrowColor="#ff5a1f"
+                arrowColor="#ffffff"
                 hoverArrowColor="#ffffff"
                 onClick={(e) => {
                   e.preventDefault();
@@ -626,8 +626,9 @@ export default function Footer() {
         {/* Première colonne : logo cliquable (retour au HAUT par le
             scroll — le logo du HEADER, lui, RECHARGE la page), ligne
             d'activité raccourcie, identité, lieu, e-mail et téléphone
-            par défaut, puis les trois réseaux sociaux en couleurs
-            officielles SOUS le numéro. */}
+            par défaut. (Retour 30/12, 6ᵉ revue : les réseaux sociaux
+            vivent désormais dans la QUATRIÈME colonne, SOUS les liens
+            « Autres liens » — plus ici.) */}
         <div>
           <a
             href="/"
@@ -658,25 +659,6 @@ export default function Footer() {
               <a href="tel:+33612345678" className="footer-phone">{PHONE}</a>
             </li>
           </ul>
-          <ul className="footer-social" aria-label="Réseaux sociaux">
-            {SOCIALS.map((soc) => (
-              <li key={soc.name}>
-                <a
-                  href={soc.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={soc.name}
-                  title={soc.name}
-                  className="footer-social-link"
-                  style={{ '--brand-color': soc.color }}
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    <path d={soc.path} fill="currentColor" />
-                  </svg>
-                </a>
-              </li>
-            ))}
-          </ul>
         </div>
 
         <nav aria-label="Domaines d’expertise">
@@ -698,7 +680,10 @@ export default function Footer() {
         </nav>
 
         {/* Quatrième colonne : les AUTRES LIENS — mentions légales,
-            confidentialité, cookies, conditions générales. */}
+            confidentialité, cookies, conditions générales — puis les
+            RÉSEAUX SOCIAUX en couleurs officielles SOUS ces liens
+            (retour 30/12, 6ᵉ revue : l'ensemble des icônes revient
+            DANS CETTE COLONNE, en dessous des liens légaux). */}
         <nav aria-label="Autres liens">
           <p className="footer-label">Autres liens</p>
           <ul className="footer-list">
@@ -706,6 +691,25 @@ export default function Footer() {
             <li><a href="/confidentialite">Politique de confidentialité</a></li>
             <li><a href="/cookies">Cookies</a></li>
             <li><a href="/conditions-generales">Conditions générales</a></li>
+          </ul>
+          <ul className="footer-social" aria-label="Réseaux sociaux">
+            {SOCIALS.map((soc) => (
+              <li key={soc.name}>
+                <a
+                  href={soc.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={soc.name}
+                  title={soc.name}
+                  className="footer-social-link"
+                  style={{ '--brand-color': soc.color }}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d={soc.path} fill="currentColor" />
+                  </svg>
+                </a>
+              </li>
+            ))}
           </ul>
         </nav>
       </div>

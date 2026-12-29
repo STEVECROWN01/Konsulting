@@ -64,14 +64,17 @@ const PUBLICS = [
 ];
 
 /* Segments de transition entre pages (progression de la scène 0→1).
-   Retour 29/12 (5ᵉ revue) : la 2ᵉ page doit se montrer ENTIÈREMENT,
-   comme la 1ʳᵉ et la 3ᵉ le font — sa pose est AUTANT longue que les
-   leurs : page 1 posée (0 → 0,10), transition, page 2 POSÉE LONGTEMPS
-   (0,30 → 0,62 — plus d'un écran de scroll), transition, page 3
-   posée jusqu'au bout. */
+   Retour 30/12 (6ᵉ revue) : la CAUSE réelle du « ça s'affiche à
+   moitié » répété quatre fois n'était pas le timing mais la rangée de
+   grille implicite (corrigée en CSS : .pub-page { grid-template-rows:
+   100% }) — les pages tiennent désormais TOUTE la hauteur de l'écran.
+   Les transitions sont resserrées (0,18 chacune) pour que chaque pose
+   soit franche : page 1 posée (0 → 0,10), transition, page 2 POSÉE
+   LONGTEMPS (0,28 → 0,60 — plus d'un écran de scroll), transition,
+   page 3 posée jusqu'au bout (0,78 → 1). */
 const SEGMENTS = [
-  { start: 0.1, end: 0.3 },
-  { start: 0.62, end: 0.82 },
+  { start: 0.1, end: 0.28 },
+  { start: 0.6, end: 0.78 },
 ];
 
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);

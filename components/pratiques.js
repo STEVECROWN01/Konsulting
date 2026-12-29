@@ -77,7 +77,6 @@ export default function Pratiques() {
                 as="article"
                 key={prac.num}
                 className={`practice${isOpen ? ' is-open' : ''}`}
-                delay={i * 70}
                 onMouseEnter={() => setActive(i)}
                 onFocus={() => setActive(i)}
                 onClick={() => setActive(i)}

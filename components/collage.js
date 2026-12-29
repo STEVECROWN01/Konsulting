@@ -50,8 +50,11 @@ const RING = [
    carte « Notre exigence » — aucun membre du groupe n'apparaît de nulle
    part, c'est elle qui devient la section. */
 const CENTER_SRC = '/assets/images/hero-formation-atelier.webp';
-/* Centre du cercle : sous le bouton « Démarrer ». */
-const CIRCLE = { x: 50, y: 67, rx: 23, ry: 16.5 };
+/* Centre du cercle : sous le bouton « Démarrer ».
+   Retour 30/12 (6ᵉ revue) : le cercle d'images est POUSSÉ PLUS BAS —
+   il y a la place en dessous, et le bouton ne doit plus recouvrir les
+   deux vignettes du haut (écrans compacts 1366×768). */
+const CIRCLE = { x: 50, y: 70, rx: 23, ry: 15.5 };
 const CENTER_REST = { w: 9.5, h: 15.5 };
 
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
@@ -263,7 +266,20 @@ export default function Collage() {
                 className="startcard-actions collage-dest-kid"
                 style={{ opacity: kids.cta, transform: rise(kids.cta) }}
               >
-                <ArrowFillButton btnText="Démarrer" href="/contact" tabIndex={destO > 0.6 ? 0 : -1} />
+                {/* Retour 30/12 : fond BLANC, texte NOIR, cercle de la
+                    flèche ORANGE (flèche blanche) — plus de bouton orange
+                    perdu sur le fond orangé de la carte. */}
+                <ArrowFillButton
+                  btnText="Démarrer"
+                  href="/contact"
+                  tabIndex={destO > 0.6 ? 0 : -1}
+                  bgColor="#ffffff"
+                  textColor="#16110d"
+                  fillBgColor="#ff5a1f"
+                  fillTextColor="#ffffff"
+                  arrowColor="#ffffff"
+                  hoverArrowColor="#ffffff"
+                />
               </div>
 
               {/* Étoile signature — angle inférieur droit de la carte */}

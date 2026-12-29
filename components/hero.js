@@ -192,11 +192,27 @@ export default function Hero() {
     const el = cardRef.current;
     const measure = () => {
       if (el && pRef.current < 0.02) setRest({ w: el.clientWidth, h: el.clientHeight });
-      // Description : EXACTEMENT la largeur occupée par les deux CTA
-      // (desktop uniquement — en mobile la description garde son rythme).
+      // Description : EXACTEMENT la largeur occupée par l'ENSEMBLE DES
+      // DEUX BOUTONS CTA (desktop uniquement — en mobile la description
+      // garde son rythme). On mesure l'union RÉELLE des boutons (du bord
+      // gauche du premier au bord DROIT du dernier), PAS le conteneur
+      // flex — qui s'étire sur toute la colonne : la description ne
+      // déborde donc JAMAIS à droite au-delà du CTA le plus à droite
+      // (retour 30/12, 6ᵉ revue).
       const actions = actionsRef.current;
       if (actions && actions.offsetWidth > 0) {
-        setLeadWidth(window.innerWidth > 960 ? actions.offsetWidth : null);
+        const btns = [...actions.children];
+        const last = btns[btns.length - 1];
+        if (last) {
+          const right = last.getBoundingClientRect().right;
+          const left = actions.getBoundingClientRect().left;
+          const ctasW = Math.round(right - left);
+          const col = leadRef.current ? leadRef.current.parentElement : null;
+          const maxW = col ? col.clientWidth : Infinity;
+          setLeadWidth(
+            window.innerWidth > 960 ? Math.max(240, Math.min(ctasW, maxW)) : null
+          );
+        }
       }
       // Gabarit réel des cartes de l'anneau (suit les points de rupture).
       const ringBox = document.querySelector('.hero-ring');
@@ -272,7 +288,18 @@ export default function Hero() {
   // Elle ne démarre QUAND la relève est faite (p 0.18) : pendant le
   // fondu final de la carte hero, la carte 01 de l'anneau est encore
   // parfaitement en face, exactement sous sa remplaçante.
-  const ringTurn = -300 * mapRange(p, 0.21, 0.61, 0, 1);
+  // Retour 30/12 (6ᵉ revue) : la rotation est ÉCHELONNÉE — chaque
+  // 60° de tour s'accomplit sur les premiers 62 % de sa fenêtre puis
+  // LA CARTE SUIVANTE SE POSE de face et RESTE posée jusqu'au cran
+  // suivant. Fini la rotation continue : une carte de face est nette
+  // (pas de rendu 3D interpolé) la majeure partie du temps.
+  const RING_STEPS = 5; // 5 gaps de 60° : 01 → 06
+  const ringRaw = mapRange(p, 0.21, 0.61, 0, 1) * RING_STEPS;
+  const stepIdx = Math.min(RING_STEPS - 1, Math.floor(ringRaw));
+  const stepFrac = ringRaw - stepIdx;
+  const stepEase =
+    stepFrac < 0.62 ? easeInOut(stepFrac / 0.62) : 1;
+  const ringTurn = -60 * (stepIdx + stepEase);
   // Redressement mesuré sur le template (l'anneau se pose en tournant).
   const settle = mapRange(p, 0.02, 0.16, 0, 1);
   const tiltX = 3.38 * (1 - settle);
@@ -405,15 +432,26 @@ export default function Hero() {
                   </p>
 
                   {/* La description occupe EXACTEMENT la largeur de
-                      l'ensemble des deux CTA (retour 29/12). */}
+                      l'ensemble des deux CTA (retour 29/12) — et jamais
+                      plus que la colonne de texte : aucun débordement à
+                      droite (retour 30/12, 6ᵉ revue). */}
                   <div className="hero-actions" ref={actionsRef}>
                     <a className="btn btn-ghost" href="/expertises">Voir les expertises</a>
+                    {/* Retour 30/12 : fond BLANC, texte NOIR, cercle NOIR,
+                        flèche BLANCHE — l'ancien bouton orange devenait
+                        invisible sur la zone orangée de la carte. */}
                     <ArrowFillButton
                       btnText="Réserver un appel gratuit"
                       href={CALENDLY_URL}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn-hero-solid"
+                      bgColor="#ffffff"
+                      textColor="#16110d"
+                      fillBgColor="#16110d"
+                      fillTextColor="#ffffff"
+                      arrowColor="#ffffff"
+                      hoverArrowColor="#ffffff"
                     />
                   </div>
                 </div>
@@ -535,6 +573,8 @@ export default function Hero() {
             </p>
             <div className="hero-final-side">
               <p className="hero-final-kicker">Formation &amp; accompagnement professionnel</p>
+              {/* Retour 30/12 : mêmes couleurs que le CTA d'ouverture —
+                  fond blanc / texte noir / cercle noir / flèche blanche. */}
               <ArrowFillButton
                 btnText="Réserver un appel gratuit"
                 href={CALENDLY_URL}
@@ -542,6 +582,12 @@ export default function Hero() {
                 rel="noopener noreferrer"
                 tabIndex={eIn > 0.6 ? 0 : -1}
                 className="btn-hero-solid"
+                bgColor="#ffffff"
+                textColor="#16110d"
+                fillBgColor="#16110d"
+                fillTextColor="#ffffff"
+                arrowColor="#ffffff"
+                hoverArrowColor="#ffffff"
               />
             </div>
           </div>

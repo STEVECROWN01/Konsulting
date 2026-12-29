@@ -38,8 +38,11 @@ const STATS = [
   { strong: 'Côte d’Azur', span: 'interventions partout en France' },
 ];
 
-/* Le parcours — jalons du design « Product Timeline » : les textes
-   reprennent exactement ceux de l'ancienne section « Parcours ». */
+/* Le parcours — jalons du design « Product Timeline ». Retour 30/12
+   (6ᵉ revue) : la CARTE PHOTO rejoint la piste — c'est elle LE
+   PREMIER JALON du parcours. Elle se réduit à la taille d'un jalon,
+   se pose SUR la ligne (son centre rejoint le trait) puis CIRCULE
+   AVEC la piste, de la droite vers la gauche, au fil du scroll. */
 const MILESTONES = [
   {
     time: '20+ ans',
@@ -73,9 +76,14 @@ const MILESTONES = [
   },
 ];
 
-/* Position de chaque jalon sur la piste (px). */
+/* Position de chaque jalon sur la piste (px).
+   Retour 30/12 : la carte photo occupe LE PREMIER EMPLACEMENT de la
+   piste (centre ≈ 170), les jalons suivent après elle. */
+const CARD_TRACK_X = 170; // centre de la carte sur la piste
+const MS_CARD_W = 250; // taille « jalon » de la carte photo
+const MS_CARD_H = 322;
 const ITEM_GAP = 320;
-const ITEM_X = MILESTONES.map((_, i) => 64 + i * ITEM_GAP);
+const ITEM_X = MILESTONES.map((_, i) => 520 + i * ITEM_GAP);
 const TRACK_PAD = 240; // marge droite de la piste
 
 function Stats({ style }) {
@@ -146,9 +154,11 @@ export default function About() {
       ticking = false;
       const vh = window.innerHeight;
       const rect = el.getBoundingClientRect();
-      /* Entrée RALENTIE DE MOITIÉ : la carte couvre DEUX FOIS plus de
-         distance de scroll pour le même trajet à l'écran. */
-      const entry = clamp01(1 - rect.top / vh);
+      /* Entrée : la carte n'entre QUE quand la section est AFFICHÉE À
+         MOITIÉ (retour 30/12, 6ᵉ revue — rétablissement du comportement
+         antérieur) : fenêtre d'entrée = la deuxième moitié de l'arrivée
+         de la section (rect.top : vh/2 → 0). */
+      const entry = clamp01(1 - rect.top / (vh * 0.5));
       const scrollable = rect.height - vh;
       const pin = scrollable <= 0 ? 1 : clamp01(-rect.top / scrollable);
       const key = `${entry.toFixed(4)}|${pin.toFixed(4)}`;
@@ -221,43 +231,59 @@ export default function About() {
   const bodyO = mapRange(phase.pin, 0.32, 0.39, 0, 1);
   const statsO = mapRange(phase.pin, 0.35, 0.42, 0, 1);
 
+  /* ── 5. LE PARCOURS : la carte photo DEVIENT LE PREMIER JALON de la
+     piste (retour 30/12, 6ᵉ revue). Elle se réduit de la taille repliée
+     à la taille d'un jalon pendant que la piste apparaît, se pose SUR
+     la ligne (son centre rejoint le trait horizontal), puis — dès que
+     la piste se met à défiler de la droite vers la gauche — ELLE
+     CIRCULE AVEC ELLE : plus aucune carte fixe, elle part avec le
+     graphique, comme le départ du parcours qu'elle incarne. */
+  const tlIn = mapRange(phase.pin, 0.64, 0.73, 0, 1);
+  const tlInE = easeInOut(tlIn);
+  const slideP = easeInOut(mapRange(phase.pin, 0.73, 0.985, 0, 1));
+  /* La piste défile ; le DERNIER jalon doit finir visible à droite. */
+  const trackW = ITEM_X[ITEM_X.length - 1] + 240 + TRACK_PAD;
+  const maxSlide = Math.max(0, trackW - (stage.w - 60));
+  const slideX = slideP * maxSlide;
+  /* La carte vit DANS le repère de la piste : son centre suit la
+     même translation que les jalons. */
+  const cardTrackX = CARD_TRACK_X - slideX;
+
   /* ── 4. LE REPLIER : au scroll suivant, au lieu de passer à la
      section suivante, la section SE REREFERME comme elle était venue.
      Le panneau se replie en carte, qui se positionne à l'intérieur et
-     se déplace LÉGÈREMENT À GAUCHE. */
+     se déplace LÉGÈREMENT À GAUCHE — puis rejoint la piste (phase 5). */
   const foldP = easeInOut(mapRange(phase.pin, 0.5, 0.64, 0, 1));
   const foldW = lerp(fullW, card0.w, foldP);
   const foldH = lerp(fullH, card0.h, foldP);
-  const cardW = lerp(lerp(card0.w, fullW, growP), foldW, foldP);
-  const cardH = lerp(lerp(card0.h, fullH, growP), foldH, foldP);
-  /* Position : centre pendant l'entrée et la croissance, puis la
-     carte glisse vers la gauche (x = 30 % du cadre) au repli. */
+  /* Taille : croissance → repli → TAILLE JALON sur la piste. */
+  const cardW = lerp(
+    lerp(lerp(card0.w, fullW, growP), foldW, foldP),
+    MS_CARD_W,
+    tlInE
+  );
+  const cardH = lerp(
+    lerp(lerp(card0.h, fullH, growP), foldH, foldP),
+    MS_CARD_H,
+    tlInE
+  );
+  /* Position : centre pendant l'entrée et la croissance, glisse à
+     gauche au repli (x = 30 % du cadre), puis VERROUILLE sur la
+     position du premier jalon — et suit la piste quand elle défile. */
   const centerX = stage.w / 2;
   const leftX = Math.max(card0.w / 2 + 8, stage.w * 0.3);
   const foldX = lerp(centerX, leftX, foldP);
-  const cardX = lerp(cardX0, foldX, foldP);
+  const cardX = lerp(lerp(cardX0, foldX, foldP), cardTrackX, tlInE);
   const cardY = cardY0;
   const whiteW = lerp(0, 62, growP) * (1 - foldP); // portion grise à gauche
   const photoW = 100 - whiteW;
   /* Le contenu s'estompe pendant le repli. */
   const outO = 1 - mapRange(phase.pin, 0.5, 0.58, 0, 1);
 
-  /* ── 5. LE PARCOURS : la photo de la carte devient l'IMAGE DE DÉPART
-     du design « Product Timeline ». La ligne horizontale se dessine
-     depuis la carte, les jalons s'allument en alternance haut/bas
-     pendant que la piste défile. */
-  const tlIn = mapRange(phase.pin, 0.64, 0.73, 0, 1);
-  const slideP = easeInOut(mapRange(phase.pin, 0.73, 0.985, 0, 1));
-  const cardRight = cardX + cardW / 2;
-  const tlLeft = cardRight + 48;
-  const visibleW = Math.max(120, stage.w - tlLeft);
-  const trackW = ITEM_X[ITEM_X.length - 1] + TRACK_PAD;
-  const maxSlide = Math.max(0, trackW - visibleW);
-  const slideX = slideP * maxSlide;
   /* Un jalon s'allume quand il a rejoint le cœur de la vue (et le
      reste). */
   const lit = MILESTONES.map((_, i) => {
-    const mx = tlLeft + ITEM_X[i] - slideX;
+    const mx = ITEM_X[i] - slideX;
     return mx < stage.w * 0.68 ? 1 : 0;
   });
 
@@ -316,10 +342,10 @@ export default function About() {
         <div className="about-scene" ref={sceneRef} data-scene="parcours">
           <div className="about-stage">
             {/* Le nom de la section suivante — « Parcours » — apparaît
-                au moment du repli, comme « Repères chiffrés ». */}
+                au moment du repli. (Retour 30/12 : plus de mention
+                « 20+ ans — aujourd’hui » — supprimée.) */}
             <div className="about-tl-name" aria-hidden="true" style={{ opacity: tlIn }}>
               <p className="kicker">Parcours</p>
-              <p className="about-tl-period">20+ ans — aujourd’hui</p>
             </div>
 
             <div className="about-card" style={cardStyle}>
@@ -342,15 +368,17 @@ export default function About() {
             </div>
 
             {/* ── Le « Parcours » (design Product Timeline, adapté) ──
-                La ligne se dessine depuis la PHOTO de la carte repliée
-                (l'image de départ), les jalons s'allument l'un après
-                l'autre pendant que la piste défile. */}
+                La carte photo est LE PREMIER JALON : elle se pose sur
+                la ligne à l'emplacement de départ, puis circule AVEC la
+                piste de la droite vers la gauche (elle suit la même
+                translation que les jalons). La ligne part du bord
+                droit de la carte. */}
             <div
               className="about-tl"
               id="parcours"
-              data-scene-progress="0.8"
+              data-scene-progress="0.79"
               aria-hidden={tlIn < 0.5 ? 'true' : undefined}
-              style={{ left: `${tlLeft.toFixed(0)}px`, opacity: tlIn }}
+              style={{ opacity: tlIn }}
             >
               <div className="about-tl-line">
                 <span
