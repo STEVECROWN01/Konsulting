@@ -4090,19 +4090,6 @@ html:not(.js) .hero-card {
 .white-label .btn-solid .arrow {
   color: #fff;
 }
-.nav-cta {
-  background: #fff;
-  color: var(--ink);
-  font-weight: 550;
-}
-.nav-cta:hover {
-  background: #f4efe8;
-  color: var(--ink);
-}
-.nav-list a.nav-cta,
-.nav-list a.nav-cta:hover {
-  color: var(--ink);
-}
 
 /* ═════════════════════════════════════════════════════════════════════
    HEADER — pilule compacte centrée, comme le template : l'espace qui
@@ -4117,15 +4104,6 @@ html:not(.js) .hero-card {
 }
 .nav-list {
   margin: 0;
-}
-
-/* CTA du menu mobile : visible uniquement dans le volet ouvert. */
-.nav-cta-item {
-  display: none;
-}
-.site-header.is-open .nav-cta-item {
-  display: block;
-  margin: 10px 12px 4px;
 }
 
 /* ═════════════════════════════════════════════════════════════════════

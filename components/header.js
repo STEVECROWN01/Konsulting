@@ -140,10 +140,6 @@ export default function Header() {
                 </a>
               </li>
             ))}
-            {/* CTA du menu mobile — remplace le bouton de la pilule ≤1080px */}
-            <li className="nav-cta-item">
-              <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" className="nav-cta">Réserver un appel gratuit</a>
-            </li>
           </ul>
         </nav>
 
