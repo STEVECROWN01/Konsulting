@@ -107,7 +107,7 @@ export default function Pratiques() {
                     tabIndex={isOpen ? 0 : -1}
                     aria-hidden={!isOpen}
                   >
-                    Discutons d’une collaboration <span className="arrow">→</span>
+                    Discutons d’une collaboration <span className="arrow">↗</span>
                   </a>
                 </div>
               </Reveal>

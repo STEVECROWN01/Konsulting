@@ -17,25 +17,29 @@ import { BRAND, FOUNDER, ROLE, EMAIL, PHONE, BASE, CALENDLY_URL } from '../lib/b
  * écran (IntersectionObserver) et respecte prefers-reduced-motion.
  */
 
-/* Navigation du pied de page (retour 29/12, 5ᵉ revue) : plus
-   d'« Accueil » ni de « Contact » ; « Pour les entreprises » devient
-   « Entreprises », « Pour les organismes de formation » devient
-   « Organismes », et « Témoignages » vient s'ajouter à leur suite. */
+/* Navigation du pied de page — retour 30/12 (7ᵉ revue) : plus
+   d'option « Expertises » ; l'option « Écoles » vient JUSTE APRÈS
+   « Organismes » et mène à la TROISIÈME page de la section « Publics
+   accompagnés ». */
 const NAV = [
-  { href: '/formations', label: 'Expertises' },
   { href: '/entreprises', label: 'Entreprises' },
   { href: '/organismes', label: 'Organismes' },
+  { href: '/ecoles', label: 'Écoles' },
   { href: '/temoignages', label: 'Témoignages' },
   { href: '/apropos', label: 'À propos' },
 ];
 
+/* Expertises — retour 30/12 (7ᵉ revue) : chaque lien mène à la section
+   Formations PRÉCISÉMENT OUVERTE sur la carte correspondante (carte
+   affichée de face dans la pile) — l'index est celui de la carte dans
+   components/folio.js. */
 const EXPERTISES = [
-  { href: '/formations', label: 'Management' },
-  { href: '/formations', label: 'Hôtellerie' },
-  { href: '/formations', label: 'Formation de formateurs' },
-  { href: '/formations', label: 'Soft skills' },
-  { href: '/formations', label: 'Intelligence artificielle' },
-  { href: '/formations', label: 'Accompagnement VAE' },
+  { href: '/formations', label: 'Management', card: 0 },
+  { href: '/formations', label: 'Hôtellerie', card: 1 },
+  { href: '/formations', label: 'Formation de formateurs', card: 2 },
+  { href: '/formations', label: 'Soft skills', card: 3 },
+  { href: '/formations', label: 'Intelligence artificielle', card: 4 },
+  { href: '/formations', label: 'Accompagnement VAE', card: 5 },
 ];
 
 // Réseaux sociaux du fondateur — icônes affichées, liens par défaut
@@ -583,26 +587,26 @@ export default function Footer() {
             <Reveal as="p" className="footer-cta-strong" delay={150}>
               Parlons de votre besoin. Construisons une réponse adaptée.
             </Reveal>
-            {/* Retour 29/12 (5ᵉ revue) : « Demander un devis » à
-                GAUCHE, fond BLANC (ouvre le modal de devis) ;
+            {/* Retour 30/12 (7ᵉ revue) : « Demander un devis » est un
+                bouton BLANC TOUT SIMPLE — PLUS AUCUN fond circulaire
+                autour de la flèche (la flèche oblique ascendante reste) ;
+                le clic ouvre le modal de devis au design « Center Morph ».
                 « Prendre rendez-vous » à DROITE, fond ORANGE, ouvre
-                Calendly — tous deux au design « Arrow Fill Button ». */}
+                Calendly — design « Arrow Fill Button ». */}
             <Reveal className="footer-cta-actions" delay={190}>
-              <ArrowFillButton
-                className="btn-devis"
-                btnText="Demander un devis"
-                href="#devis"
-                bgColor="#ffffff"
-                textColor="#16110d"
-                fillBgColor="#ff5a1f"
-                fillTextColor="#ffffff"
-                arrowColor="#ffffff"
-                hoverArrowColor="#ffffff"
-                onClick={(e) => {
-                  e.preventDefault();
+              <button
+                type="button"
+                className="btn-plain btn-devis"
+                onClick={() => {
                   window.dispatchEvent(new CustomEvent('open-devis'));
                 }}
-              />
+              >
+                Demander un devis
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7" />
+                  <path d="M8 7h9v9" />
+                </svg>
+              </button>
               <ArrowFillButton
                 className="btn-rdv"
                 btnText="Prendre rendez-vous"
@@ -651,12 +655,14 @@ export default function Footer() {
             <br />
             Interventions en région PACA et dans toute la France.
           </p>
+          {/* Retour 30/12 (7ᵉ revue) : le TÉLÉPHONE vient AVANT
+              l'adresse e-mail (l'inverse était une coquille). */}
           <ul className="footer-contact-list">
             <li>
-              <a href={`mailto:${EMAIL}`} className="footer-mail">{EMAIL}</a>
+              <a href="tel:+33612345678" className="footer-phone">{PHONE}</a>
             </li>
             <li>
-              <a href="tel:+33612345678" className="footer-phone">{PHONE}</a>
+              <a href={`mailto:${EMAIL}`} className="footer-mail">{EMAIL}</a>
             </li>
           </ul>
         </div>
@@ -665,7 +671,27 @@ export default function Footer() {
           <p className="footer-label">Expertises</p>
           <ul className="footer-list">
             {EXPERTISES.map((e) => (
-              <li key={e.label}><a href={e.href}>{e.label}</a></li>
+              <li key={e.label}>
+                {/* Lien PROFOND : la section Formations s'ouvre
+                    PRÉCISÉMENT sur CETTE carte (la carte correspondante
+                    se retrouve de face, ouverte, dans la pile). */}
+                <a
+                  href={e.href}
+                  data-folio-card={e.card}
+                  onClick={(ev) => {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    if (window.location.pathname !== e.href) {
+                      window.history.pushState({ section: 'expertises' }, '', e.href);
+                    }
+                    window.dispatchEvent(
+                      new CustomEvent('open-formation-card', { detail: { index: e.card } })
+                    );
+                  }}
+                >
+                  {e.label}
+                </a>
+              </li>
             ))}
           </ul>
         </nav>

@@ -26,8 +26,10 @@ function ArrowIcon({ size }) {
       aria-hidden="true"
       focusable="false"
     >
-      <path d="M5 12h14" />
-      <path d="m12 5 7 7-7 7" />
+      {/* Retour 30/12 (7ᵉ revue) : la flèche est OBLIQUE ASCENDANTE (↗)
+          sur TOUS les CTA du site — plus aucune flèche horizontale. */}
+      <path d="M7 17 17 7" />
+      <path d="M8 7h9v9" />
     </svg>
   );
 }

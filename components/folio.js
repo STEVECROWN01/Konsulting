@@ -1,5 +1,6 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Reveal from './reveal';
+import FormationModal from './formation-modal';
 import { useSceneProgress, clamp01 } from './scene';
 
 /**
@@ -7,6 +8,17 @@ import { useSceneProgress, clamp01 } from './scene';
  * empilement de grandes cartes (design « tilt stack scroll » fourni par
  * l'utilisateur, réimplémenté sans dépendance : le scroll pilote la
  * pile via la progression de scène).
+ *
+ * Retour 30/12 (7ᵉ revue) :
+ * — le CTA « Découvrir cette formation » n'emmène PLUS vers la section
+ *   « Parlons-en » : il ouvre un MODAL de présentation très designé de
+ *   CETTE formation (design « Center Morph Modal », contenu présenté
+ *   comme sur le site de référence : certification, points clés, puis
+ *   durée / format / modalités et un CTA « Discutons de votre projet »
+ *   qui ouvre le chat) ;
+ * — les liens d'expertise du FOOTER déclenchent l'événement
+ *   « open-formation-card » : la pile défile PRÉCISÉMENT jusqu'à la
+ *   carte demandée, qui se retrouve DE FACE, OUVERTE.
  *
  * Retours du 28/12 (soir) :
  * — le texte qui s'affichait SOUS chaque carte vit désormais SUR la
@@ -129,6 +141,27 @@ const pad2 = (n) => (n < 10 ? `0${n}` : `${n}`);
 export default function Folio() {
   const sceneRef = useRef(null);
   const progress = useSceneProgress(sceneRef);
+  /* Modal de présentation d'une formation (retour 30/12, 7ᵉ revue). */
+  const [openIdx, setOpenIdx] = useState(null);
+
+  /* Lien profond depuis le footer : la pile défile PRÉCISÉMENT
+     jusqu'à la carte demandée — elle se retrouve DE FACE, OUVERTE,
+     comme si on avait scrolle jusque-là. */
+  useEffect(() => {
+    const goto = (event) => {
+      const idx = event.detail && Number(event.detail.index);
+      const el = sceneRef.current;
+      if (!el || !Number.isFinite(idx) || idx < 0 || idx >= DOMAINS.length) return;
+      const rect = el.getBoundingClientRect();
+      const scrollable = rect.height - window.innerHeight;
+      if (scrollable <= 0) return;
+      const targetProgress = idx / (DOMAINS.length - 1);
+      const y = window.scrollY + rect.top + targetProgress * scrollable;
+      window.scrollTo({ top: Math.max(0, Math.round(y)), behavior: 'smooth' });
+    };
+    window.addEventListener('open-formation-card', goto);
+    return () => window.removeEventListener('open-formation-card', goto);
+  }, []);
 
   const n = DOMAINS.length;
   const p = clamp01(progress) * Math.max(n - 1, 0);
@@ -188,12 +221,16 @@ export default function Folio() {
                             ))}
                           </ul>
                         </div>
-                        <a className="folio-tcta" href="/contact">
+                        <button
+                          type="button"
+                          className="folio-tcta"
+                          onClick={() => setOpenIdx(i)}
+                        >
                           Découvrir cette formation
-                          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                            <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M7 17 17 7M8 7h9v9" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
                           </svg>
-                        </a>
+                        </button>
                       </div>
                     </div>
                     <div className="folio-tshade" style={{ opacity: q.shade.toFixed(3) }} aria-hidden="true" />
@@ -204,6 +241,14 @@ export default function Folio() {
           </div>
         </div>
       </div>
+
+      {/* Modal de présentation de la formation (design « Center Morph
+          Modal ») — la carte clique est presentée en détail. */}
+      <FormationModal
+        domain={openIdx !== null ? DOMAINS[openIdx] : null}
+        open={openIdx !== null}
+        onClose={() => setOpenIdx(null)}
+      />
     </section>
   );
 }

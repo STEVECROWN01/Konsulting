@@ -162,10 +162,30 @@ function RotWord() {
 
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
-/* Anneau PLUS GRAND, cartes PLUS PETITES (retour 29/12, 5ᵉ revue) :
-   rayon 380 px (au lieu de 300) et cartes 250 × 325 (au lieu de
-   280 × 365) — le cercle occupe nettement plus d'espace à l'écran. */
-const RING_RZ = 380;
+/* ── L'ANNEAU DES DOMAINES — vue circulaire COMPLÈTE (retour 30/12,
+   7ᵉ revue) ────────────────────────────────────────────────────────
+   Le template montre le cercle ENTIER, vu de face : les six cartes se
+   répartissent sur une ELLIPSE PLATE (large et peu haute), toutes
+   tournées vers le lecteur — aucune carte n'est repliée par une
+   perspective 3D. La profondeur est simulée comme dans le template :
+   TAILLE (la carte de devant est la plus grande, celles de derrière
+   plus petites, exactement ajustées à leur position), ordre de
+   superposition et légère extinction des cartes arrière.
+   Au scroll, l'anneau tourne PAR CRANS (rotation échélonnée conservée) :
+   chaque carte vient se poser BIEN DE FACE à l'avant du cercle. */
+const RING_STEPS = 5; // 5 crans de 60° : 01 → 06
+
+/* Ellipse : rayons horizontaux/verticaux (bornés pour rester à l'écran)
+   — la carte AVANT se pose au CENTRE exact (point de relève de la
+   carte hero), les autres s'alignent derrière elle sur le cercle.
+   Sur PETIT écran (< 900 px), l'ellipse se resserre : les cartes
+   voisines restent VISIBLES de part et d'autre de la carte de face
+   (effet carrousel) au lieu de sortir de l'écran. */
+const ringRx = (w) =>
+  w >= 900
+    ? Math.max(400, Math.min(w * 0.36, 560))
+    : Math.max(150, Math.min(w * 0.42, 240));
+const ringRy = (h) => Math.max(118, Math.min(h * 0.17, 168));
 
 export default function Hero() {
   const sceneRef = useRef(null);
@@ -178,6 +198,7 @@ export default function Hero() {
   const [leadWidth, setLeadWidth] = useState(null);
   const [portraitShift, setPortraitShift] = useState(0);
   const [ringBase, setRingBase] = useState({ w: 250, h: 325 });
+  const [ringStage, setRingStage] = useState({ w: 1440, h: 900 });
   const pRef = useRef(0);
   useEffect(() => {
     pRef.current = progress;
@@ -214,10 +235,16 @@ export default function Hero() {
           );
         }
       }
-      // Gabarit réel des cartes de l'anneau (suit les points de rupture).
-      const ringBox = document.querySelector('.hero-ring');
+      // Gabarit réel des cartes de l'anneau (suit les points de rupture)
+      // — mesuré sur la relève .hero-card-01, qui porte le même cadre.
+      const ringBox = document.querySelector('.hero-card-01');
       if (ringBox && ringBox.clientWidth > 0) {
         setRingBase({ w: ringBox.clientWidth, h: ringBox.clientHeight });
+      }
+      // Scène de l'anneau (plein écran) — pour placer l'ellipse entière.
+      const ringWrap = document.querySelector('.hero-ring-wrap');
+      if (ringWrap && ringWrap.clientWidth > 0) {
+        setRingStage({ w: ringWrap.clientWidth, h: ringWrap.clientHeight });
       }
       // Portrait : l'espace qui le sépare du padding droit du hero est
       // RÉDUIT DE MOITIÉ — avec le centrage flex, une marge gauche
@@ -253,9 +280,10 @@ export default function Hero() {
    * la transformation soit bien visible. */
   const mT = mapRange(p, 0.01, 0.2, 0, 1); // progression de la métamorphose
   const mE = easeInOut(mT);
-  const RZ = RING_RZ;
-  const PERSP = 1800;
-  const f = PERSP / (PERSP - RZ);
+  // Échelle apparente de la carte AVANT de l'ellipse : la relève
+  // (.hero-card-01) porte le même gabarit à la même taille — la
+  // relève se fait sans saut.
+  const f = 1.2676;
   const ringW = Math.round(ringBase.w * f);
   const ringH = Math.round(ringBase.h * f);
   const cardW = rest ? Math.round(lerp(rest.w, ringW, mE)) : null;
@@ -278,34 +306,57 @@ export default function Hero() {
 
   /* ── 3. Plan clair PLEINE LARGEUR (derrière la carte) ──────────── */
   const lightO = mapRange(p, 0.01, 0.15, 0, 1) * (1 - mapRange(p, 0.58, 0.65, 0, 1));
+  // Retour 30/12 (7ᵉ revue) : la DERNIÈRE carte se pose ENTIÈREMENT
+  // de face AVANT le fondu de transition — la rotation se termine à
+  // p ≈ 0,56 (la 06 est posée dès ≈ 0,53), le fondu ne démarre qu'à
+  // 0,58 : son contenu se lit aussi clairement que celui des autres.
   const ringO =
-    mapRange(p, 0.02, 0.16, 0, 1) * (1 - mapRange(p, 0.54, 0.61, 0, 1));
+    mapRange(p, 0.02, 0.16, 0, 1) * (1 - mapRange(p, 0.58, 0.65, 0, 1));
   const marqueeO =
-    mapRange(p, 0.01, 0.15, 0, 1) * (1 - mapRange(p, 0.55, 0.62, 0, 1));
+    mapRange(p, 0.01, 0.15, 0, 1) * (1 - mapRange(p, 0.58, 0.65, 0, 1));
   const pillO =
-    mapRange(p, 0.02, 0.16, 0, 1) * (1 - mapRange(p, 0.54, 0.61, 0, 1));
-  // Rotation : la 01 de face au départ → la 06 de face à l'arrivée.
-  // Elle ne démarre QUAND la relève est faite (p 0.18) : pendant le
-  // fondu final de la carte hero, la carte 01 de l'anneau est encore
-  // parfaitement en face, exactement sous sa remplaçante.
-  // Retour 30/12 (6ᵉ revue) : la rotation est ÉCHELONNÉE — chaque
-  // 60° de tour s'accomplit sur les premiers 62 % de sa fenêtre puis
-  // LA CARTE SUIVANTE SE POSE de face et RESTE posée jusqu'au cran
-  // suivant. Fini la rotation continue : une carte de face est nette
-  // (pas de rendu 3D interpolé) la majeure partie du temps.
-  const RING_STEPS = 5; // 5 gaps de 60° : 01 → 06
-  const ringRaw = mapRange(p, 0.21, 0.61, 0, 1) * RING_STEPS;
+    mapRange(p, 0.02, 0.16, 0, 1) * (1 - mapRange(p, 0.58, 0.65, 0, 1));
+
+  /* Rotation ÉCHELONNÉE conservée : chaque cran de 60° s'accomplit sur
+     les premiers 62 % de sa fenêtre puis LA CARTE SUIVANTE SE POSE de
+     face et RESTE posée jusqu'au cran suivant. La fenêtre se termine à
+     p 0,56 : la 06 est posée dès ≈ 0,53 et reste lisible jusqu'au
+     fonde (0,58). */
+  const ringRaw = mapRange(p, 0.21, 0.56, 0, 1) * RING_STEPS;
   const stepIdx = Math.min(RING_STEPS - 1, Math.floor(ringRaw));
   const stepFrac = ringRaw - stepIdx;
   const stepEase =
     stepFrac < 0.62 ? easeInOut(stepFrac / 0.62) : 1;
-  const ringTurn = -60 * (stepIdx + stepEase);
-  // Redressement mesuré sur le template (l'anneau se pose en tournant).
+  const ringTurn = 60 * (stepIdx + stepEase); // degrés de tour de l'ellipse
+
+  /* Pose de départ : l'anneau se cale pendant l'arrivée (échelle et
+     léger redressement en Z, comme un cercle qu'on attrape). */
   const settle = mapRange(p, 0.02, 0.16, 0, 1);
-  const tiltX = 3.38 * (1 - settle);
-  const tiltY = -4.65 * (1 - settle);
   const tiltZ = -2.96 * (1 - settle);
   const ringScale = 0.9 + 0.1 * settle;
+
+  /* Géométrie de l'ellipse (px, dans la scène plein écran) : centre
+     remonté d'un Ry pour que la carte AVANT se pose au CENTRE EXACT
+     (relève de la carte hero) ; l'arrière est visible en haut, le
+     cercle entier tient à l'écran. Profondeur simulée par la TAILLE,
+     l'ordre z et une légère extinction arrière — comme le template. */
+  const rx = ringRx(ringStage.w);
+  const ry = ringRy(ringStage.h);
+  const cx = ringStage.w / 2;
+  const cy = ringStage.h / 2 - ry;
+  const ringCardsPos = RING_CARDS.map((_, i) => {
+    const a =
+      ((90 - (i * 360) / RING_CARDS.length + ringTurn) * Math.PI) / 180;
+    const depth = Math.sin(a); // 1 avant → −1 arrière
+    const k = (depth + 1) / 2; // 0 arrière → 1 avant
+    return {
+      x: cx + rx * Math.cos(a),
+      y: cy + ry * depth,
+      scale: f * (0.62 + 0.38 * k),
+      opacity: 0.52 + 0.48 * k,
+      z: Math.round(10 + k * 40),
+    };
+  });
 
   /* ── 4. Le VRAI logo qui GRANDIT jusqu'aux bords du site ──────────
    * Retour 29/12 : c'est l'étoile ORANGE du site (le vrai logo, celui
@@ -357,19 +408,21 @@ export default function Hero() {
             <div
               className="hero-ring"
               style={{
-                transform: `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) rotateZ(${tiltZ.toFixed(2)}deg) scale(${ringScale.toFixed(3)})`,
+                transform: `rotateZ(${tiltZ.toFixed(2)}deg) scale(${ringScale.toFixed(3)})`,
               }}
             >
-              <div
-                className="hero-rotor"
-                style={{ transform: `rotateY(${ringTurn.toFixed(2)}deg)` }}
-              >
-                {RING_CARDS.map((card, i) => (
+              {RING_CARDS.map((card, i) => {
+                const q = ringCardsPos[i];
+                return (
                   <article
                     className="ring-card"
                     key={card.num}
                     style={{
-                      transform: `rotateY(${(i * 360) / RING_CARDS.length}deg) translateZ(${RZ}px)`,
+                      left: `${q.x.toFixed(1)}px`,
+                      top: `${q.y.toFixed(1)}px`,
+                      transform: `translate(-50%, -50%) scale(${q.scale.toFixed(4)})`,
+                      opacity: q.opacity.toFixed(3),
+                      zIndex: q.z,
                     }}
                   >
                     <div className="ring-media">
@@ -381,8 +434,8 @@ export default function Hero() {
                       <p className="ring-meta">{card.meta}</p>
                     </div>
                   </article>
-                ))}
-              </div>
+                );
+              })}
             </div>
           </div>
 
@@ -486,8 +539,11 @@ export default function Hero() {
               </div>
 
               {/* Pied du hero — pilule de recommandations (verre) à
-                  gauche, « +20 ans » centré sur UNE ligne, repères à
-                  droite. */}
+                  gauche, repères à droite. Retour 30/12 (7ᵉ revue) : la
+                  mention « +20 ans de management hôtelier » REMPLACE
+                  « Depuis 2018 formateur indépendant » DANS LA COLONNE
+                  DE DROITE — le bloc central disparaît, le pied ne
+                  porte plus que la pilule et les deux repères. */}
               <div className="hero-foot">
                 {/* Badge « +250 personnes formées » — CLICABLE : il mène
                     directement à la section Témoignages (retour 29/12). */}
@@ -503,14 +559,10 @@ export default function Hero() {
                     <b>+250 personnes formées</b>
                   </span>
                 </a>
-                <p className="hero-fact-center">
-                  <strong>+20 ans</strong>
-                  <span>de management hôtelier</span>
-                </p>
                 <div className="hero-facts-right">
                   <p>
-                    <strong>Depuis 2018</strong>
-                    <span>formateur indépendant</span>
+                    <strong>+20 ans</strong>
+                    <span>de management hôtelier</span>
                   </p>
                   <p>
                     <strong>Côte d’Azur</strong>

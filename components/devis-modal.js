@@ -1,13 +1,18 @@
 import { useEffect, useState } from 'react';
+import CenterMorphModal from './ui/center-morph-modal';
 import { BRAND, EMAIL, FOUNDER } from '../lib/brand';
 
 /**
- * Modal « Demander un devis » (retour 29/12, 5ᵉ revue) — une demande
- * de devis PROFESSIONNELLE et fonctionnelle : le visiteur décrit son
- * besoin (structure, public, domaine, format, échéance) et l'envoi
+ * Modal « Demander un devis » — REDESIGN complet (retour 30/12, 7ᵉ
+ * revue) : l'ouverture et la présentation suivent désormais le design
+ * « Center Morph Modal » de beui.dev — la surface se DÉPLIE depuis le
+ * CENTRE exact (clip-path), fond assombri + flou, croix en haut à
+ * droite, rayon de 30 px sur les QUATRE coins, AUCUNE barre de
+ * défilement vertical. Le formulaire reste professionnel : le
+ * visiteur décrit son besoin (structure, public, domaine, format,
+ * échéance) et l'envoi — bouton PLEINE LARGEUR, note SOUS le bouton —
  * compose un e-mail structuré, prêt à être traité sous 48 h.
- * Le site étant statique, la transmission se fait par e-mail — fiable
- * à 100 %, cohérente avec le reste du site.
+ * Le site étant statique, la transmission se fait par e-mail.
  */
 
 const DOMAINES = [
@@ -43,19 +48,6 @@ export default function DevisModal() {
     return () => window.removeEventListener('open-devis', openModal);
   }, []);
 
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
-
-  useEffect(() => {
-    document.body.classList.toggle('devis-is-open', open);
-    return () => document.body.classList.remove('devis-is-open');
-  }, [open]);
-
   const valid = f.name.trim().length > 1 && /\S+@\S+\.\S+/.test(f.email) && f.message.trim().length > 3;
 
   const submit = (e) => {
@@ -83,20 +75,15 @@ export default function DevisModal() {
     }, 1800);
   };
 
-  if (!open) return null;
-
-  const close = () => setOpen(false);
-
   return (
-    <div className="devis-overlay" role="dialog" aria-modal="true" aria-label="Demander un devis">
-      <button type="button" className="devis-backdrop" aria-label="Fermer" onClick={close} />
-      <div className="devis-modal">
-        <button type="button" className="devis-close" aria-label="Fermer" onClick={close}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            <path d="M18 6 6 18M6 6l12 12" />
-          </svg>
-        </button>
-
+    <CenterMorphModal
+      open={open}
+      onClose={() => setOpen(false)}
+      ariaLabel="Demander un devis"
+      className="devis-modal"
+      maxWidth="34rem"
+    >
+      <div className="devis-modal-body">
         <p className="kicker devis-kicker">Devis</p>
         <h3 className="devis-title">Demander un devis</h3>
         <p className="devis-lead">
@@ -198,9 +185,15 @@ export default function DevisModal() {
             />
           </label>
 
+          {/* Bouton d'envoi PLEINE LARGEUR — la note vit SOUS lui, elle
+              aussi pleine largeur (retour 30/12, 7ᵉ revue). */}
           <div className="devis-actions">
             <button type="submit" className="devis-send" disabled={!valid}>
-              Envoyer la demande <span aria-hidden="true">→</span>
+              Envoyer la demande
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7" />
+                <path d="M8 7h9v9" />
+              </svg>
             </button>
             <p className="devis-note">
               Devis personnalisé sous 48&nbsp;h — la demande ouvre votre messagerie avec un
@@ -214,6 +207,6 @@ export default function DevisModal() {
           )}
         </form>
       </div>
-    </div>
+    </CenterMorphModal>
   );
 }

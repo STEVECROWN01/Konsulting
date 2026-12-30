@@ -306,8 +306,11 @@ p + p {
   flex-shrink: 0;
 }
 .brand-logo {
-  width: 30px;
-  height: 30px;
+  /* Retour 30/12 (7ᵉ revue) : hauteur EXACTEMENT alignée sur celle
+     du nom « Konsulting » (24 px) — l'étoile ne dépasse plus les menus
+     ni le nom. */
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
   display: block;
 }
@@ -3121,8 +3124,8 @@ html:not(.js) .faq-body-inner .faq-a {
     padding: 4px 12px;
   }
   .brand-logo {
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
   }
 }
 .marquee-item {
@@ -3251,29 +3254,23 @@ html:not(.js) .faq-body-inner .faq-a {
   z-index: 2;
   display: none;
   place-items: center;
-  perspective: 1800px;
   pointer-events: none;
   will-change: opacity;
 }
 .js .hero-ring-wrap {
   display: grid;
 }
+/* Retour 30/12 (7ᵉ revue) : vue circulaire COMPLÈTE — plus aucune
+   perspective 3D : les cartes se posent sur une ELLIPSE PLATE, toutes
+   tournées vers le lecteur, tailles et extinction ajustées à leur
+   position sur le cercle (comme le template). */
 .hero-ring {
   position: relative;
-  width: var(--ring-w);
-  height: var(--ring-h);
-  transform-style: preserve-3d;
-}
-.hero-rotor {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  will-change: transform;
+  width: 100%;
+  height: 100%;
 }
 .ring-card {
   position: absolute;
-  left: 0;
-  top: 0;
   width: var(--ring-w);
   height: var(--ring-h);
   display: flex;
@@ -3283,7 +3280,7 @@ html:not(.js) .faq-body-inner .faq-a {
   background: var(--dark);
   color: #fff;
   box-shadow: 0 34px 80px -30px rgba(0, 0, 0, 0.5);
-  backface-visibility: hidden;
+  will-change: transform, opacity;
 }
 .ring-media {
   position: relative;
@@ -4803,8 +4800,10 @@ html:not(.js) .collage-dest {
   /* Retour 29/12 : l'ouverture est SMOOTH ET FLUIDE — la colonne
      s'élargit sur une courbe douce d'entrée/sortie (plus aucune
      attaque brusque) et une durée plus longue, entièrement
-     interpolée. */
-  transition: flex-grow 0.95s cubic-bezier(0.65, 0, 0.35, 1);
+     interpolée.
+     Retour 30/12 (7ᵉ revue) : l'ouverture restait UN PEU LENTE — la
+     durée passe de 0,95 s à 0,7 s (un peu plus vive, toujours douce). */
+  transition: flex-grow 0.7s cubic-bezier(0.65, 0, 0.35, 1);
   outline-offset: 2px;
 }
 .practice.is-open {
@@ -4829,7 +4828,7 @@ html:not(.js) .collage-dest {
     rgba(5, 3, 2, 0.42) 42%,
     rgba(5, 3, 2, 0.14) 100%
   );
-  transition: background 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+  transition: background 0.6s cubic-bezier(0.65, 0, 0.35, 1);
 }
 .practice-num {
   position: absolute;
@@ -7442,7 +7441,8 @@ a.hero-trust:focus-visible {
 }
 .practice-media img {
   transform: scale(1.1);
-  transition: transform 1.35s cubic-bezier(0.62, 0.02, 0.18, 1);
+  /* 7ᵉ revue : zoom un peu plus vif lui aussi (1,35 s → 1 s). */
+  transition: transform 1s cubic-bezier(0.62, 0.02, 0.18, 1);
   will-change: transform;
 }
 .practice.is-open .practice-media img {
@@ -7925,105 +7925,194 @@ html:not(.js) .faq-visual-img:first-child {
 }
 
 /* ═════════════════════════════════════════════════════════════════════
-   VAGUE 5 · MODAL DEVIS — demande de devis professionnelle
+   CENTER MORPH MODAL — d'après beui.dev/components/motion/
+   center-morph-modal (retour 30/12, 7ᵉ revue) : la surface du panneau
+   se DÉPLIE depuis son CENTRE exact (clip-path), fond assombri + flou,
+   croix en haut à droite, rayon de 30 px sur les QUATRE coins, aucune
+   barre de défilement verticale, Échap/clic au fond = fermer, piège
+   de focus. Utilisé par le modal Devis ET le modal Formation.
    ═════════════════════════════════════════════════════════════════════ */
-.devis-overlay {
+.cmm-layer {
   position: fixed;
   inset: 0;
   z-index: 140;
-  display: grid;
-  place-items: center;
-  padding: 20px;
 }
-.devis-backdrop {
-  position: absolute;
+.cmm-backdrop {
+  position: fixed;
   inset: 0;
   border: none;
   padding: 0;
-  background: rgba(5, 3, 2, 0.6);
+  cursor: default;
+  background: rgba(5, 3, 2, 0.1);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
-  cursor: pointer;
-  animation: devis-in 0.3s var(--ease);
+  animation: cmm-backdrop-in 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
-@keyframes devis-in {
+.cmm-backdrop.is-closing {
+  animation: cmm-backdrop-out 0.24s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+}
+@keyframes cmm-backdrop-in {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-.devis-modal {
-  position: relative;
-  z-index: 1;
-  width: min(680px, 100%);
-  max-height: min(86vh, 780px);
+@keyframes cmm-backdrop-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.cmm-viewport {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(14px, 3vw, 28px);
+  pointer-events: none;
+  /* AUCUNE barre de défilement verticale : on défile sans barre. */
   overflow-y: auto;
-  border-radius: 22px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.cmm-viewport::-webkit-scrollbar {
+  display: none;
+}
+.cmm-stack {
+  /* Le panneau porte sa propre ombre découpée : la profondeur suit
+     la silhouette qui se déplie (comme le composant de référence). */
+  filter: drop-shadow(0 40px 90px rgba(5, 3, 2, 0.45));
+  margin: auto;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.cmm-panel {
+  position: relative;
+  pointer-events: auto;
+  width: 100%;
+  border-radius: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
   background: #fff;
   color: var(--ink);
-  padding: clamp(24px, 4vw, 40px);
-  box-shadow: 0 50px 120px -40px rgba(0, 0, 0, 0.6);
-  animation: devis-pop 0.4s var(--ease);
+  overflow: hidden;
+  outline: none;
+  will-change: clip-path, opacity, transform;
+  animation: cmm-unfold 0.43s cubic-bezier(0.2, 0, 0.2, 1);
 }
-@keyframes devis-pop {
-  from { opacity: 0; transform: translateY(22px) scale(0.97); }
-  to { opacity: 1; transform: none; }
+.cmm-panel.is-closing {
+  animation: cmm-fold 0.24s cubic-bezier(0.7, 0, 0.84, 0) forwards;
 }
-.devis-close {
+/* Dépliage depuis le CENTRE : la surface pleine taille naît d'une
+   fente centrale, rayon CONSTANT (toute la durée se lit comme un
+   dépliage de surface, pas un arrondissement prématuré). */
+@keyframes cmm-unfold {
+  from {
+    clip-path: inset(48% 48% 48% 48% round 30px);
+    opacity: 1;
+  }
+  to {
+    clip-path: inset(0% 0% 0% 0% round 30px);
+    opacity: 1;
+  }
+}
+@keyframes cmm-fold {
+  from {
+    clip-path: inset(0% 0% 0% 0% round 30px);
+    opacity: 1;
+  }
+  to {
+    clip-path: inset(48% 48% 48% 48% round 30px);
+    opacity: 0.98;
+  }
+}
+.cmm-close {
   position: absolute;
   top: 16px;
   right: 16px;
+  z-index: 5;
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: var(--cream);
-  color: var(--ink);
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(22, 17, 13, 0.06);
+  color: var(--ink-soft);
   cursor: pointer;
+  animation: cmm-close-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) 0.16s backwards;
   transition:
-    background 0.25s var(--ease),
-    border-color 0.25s var(--ease);
+    background 0.2s var(--ease),
+    color 0.2s var(--ease);
 }
-.devis-close:hover {
-  border-color: var(--accent);
-  color: var(--accent-deep);
+.cmm-close:hover {
+  background: rgba(22, 17, 13, 0.1);
+  color: var(--ink);
 }
-.devis-close svg {
-  width: 17px;
-  height: 17px;
+.cmm-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.cmm-close svg {
+  width: 16px;
+  height: 16px;
+}
+@keyframes cmm-close-in {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cmm-panel,
+  .cmm-close {
+    animation-duration: 0.14s;
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   MODAL DEVIS — redesign 7ᵉ revue : panneau au design « Center Morph »,
+   formulaire stylé, bouton d'envoi PLEINE LARGEUR, note SOUS le bouton
+   (elle aussi pleine largeur), aucune barre de défilement.
+   ═════════════════════════════════════════════════════════════════════ */
+.devis-modal-body {
+  padding: clamp(26px, 4vw, 42px) clamp(22px, 3.4vw, 38px) clamp(22px, 3vw, 30px);
+  max-height: calc(100vh - 2 * clamp(14px, 3vw, 28px));
+  max-height: calc(100svh - 2 * clamp(14px, 3vw, 28px));
+  overflow-y: auto;
+  /* Aucune barre de défilement verticale — on défile sans barre. */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.devis-modal-body::-webkit-scrollbar {
+  display: none;
 }
 .devis-kicker {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
 }
 .devis-title {
-  margin: 0 0 8px;
-  font-size: clamp(24px, 3vw, 32px);
-  font-weight: 600;
+  margin: 0 0 10px;
+  font-size: clamp(24px, 3vw, 31px);
+  font-weight: 650;
   letter-spacing: -0.02em;
-  line-height: 1.1;
+  line-height: 1.08;
 }
 .devis-lead {
-  margin: 0 0 20px;
-  font-size: 14px;
+  margin: 0 0 22px;
+  font-size: 13.5px;
   line-height: 1.6;
   color: var(--ink-soft);
-  max-width: 52ch;
+  max-width: 56ch;
 }
 .devis-form {
   display: grid;
-  gap: 14px;
+  gap: 15px;
 }
 .devis-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  gap: 15px;
 }
 .devis-field > span {
   display: block;
-  margin-bottom: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
+  margin-bottom: 7px;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -8032,51 +8121,59 @@ html:not(.js) .faq-visual-img:first-child {
 .devis-field textarea {
   width: 100%;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 11px 13px;
+  border-radius: 13px;
+  padding: 11.5px 14px;
   font: inherit;
   font-size: 13.5px;
   color: var(--ink);
   background: var(--cream);
   outline: none;
-  transition: border-color 0.25s var(--ease);
+  transition:
+    border-color 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
 }
 .devis-field input:focus,
 .devis-field select:focus,
 .devis-field textarea:focus {
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.14);
 }
 .devis-field textarea {
   resize: vertical;
-  min-height: 96px;
+  min-height: 92px;
 }
+/* Bouton d'envoi PLEINE LARGEUR (retour 30/12, 7ᵉ revue) : il couvre
+   toute la longueur horizontale du formulaire ; la note vit SOUS lui,
+   pleine largeur aussi. */
 .devis-actions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-top: 4px;
+  display: grid;
+  gap: 12px;
+  margin-top: 6px;
 }
 .devis-send {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
-  padding: 14px 24px;
+  width: 100%;
+  padding: 15px 24px;
   border: none;
-  border-radius: 999px;
+  border-radius: 15px;
   background: var(--accent);
   color: #fff;
   font: inherit;
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 600;
   cursor: pointer;
   transition:
     background 0.25s var(--ease),
-    transform 0.25s var(--ease);
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
 }
 .devis-send:hover:not(:disabled) {
   background: var(--accent-deep);
   transform: translateY(-1px);
+  box-shadow: 0 14px 30px -12px rgba(255, 79, 16, 0.55);
 }
 .devis-send:disabled {
   opacity: 0.4;
@@ -8084,15 +8181,16 @@ html:not(.js) .faq-visual-img:first-child {
 }
 .devis-note {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: 11.5px;
+  line-height: 1.55;
   color: var(--muted);
-  max-width: 34ch;
+  text-align: center;
+  width: 100%;
 }
 .devis-sent {
   margin: 0;
-  padding: 10px 14px;
-  border-radius: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
   background: rgba(255, 90, 31, 0.1);
   color: var(--accent-deep);
   font-size: 13px;
@@ -8103,6 +8201,7 @@ html:not(.js) .faq-visual-img:first-child {
     grid-template-columns: 1fr;
   }
 }
+
 
 /* ═════════════════════════════════════════════════════════════════════
    VAGUE 5 · correctifs vérifiés en direct
@@ -8157,8 +8256,425 @@ html:not(.js) .faq-visual-img:first-child {
 /* ═════════════════════════════════════════════════════════════════════
    VAGUE 6 — RETOURS DU 30/12 (6ᵉ revue) : compléments
    ═════════════════════════════════════════════════════════════════════ */
-/* Les icônes sociales vivent désormais dans la colonne « Autres liens » :
-   une marge plus nette les sépare des liens légaux. */
+/* Les icônes sociales vivent dans la colonne « Autres liens » : leur
+   espacement est défini dans le bloc VAGUE 7 ci-dessous (égal à
+   l'espacement des options). */
+
+/* ═════════════════════════════════════════════════════════════════════
+   VAGUE 7 — RETOURS DU 30/12 (7ᵉ revue)
+   ═════════════════════════════════════════════════════════════════════ */
+
+/* ── HEADER — état NORMAL : pilule GRIS, contenu adapté ────────────────
+   Au repos (tout en haut, dans le hero) : fond GRIS, logo NOIR, menus
+   en encre sombre, CTA noir (cercle orange — piloté en JS). Dès le
+   premier scroll (état .is-shrunk) : la pilule retrouve SON ÉTAT
+   ACTUEL exact — fond sombre translucide, logo orange, menus clairs. */
+.site-header:not(.is-shrunk) .header-pill {
+  background: #e3dfd9;
+  border-color: rgba(22, 17, 13, 0.08);
+  box-shadow: 0 16px 40px -22px rgba(20, 15, 10, 0.4);
+}
+.site-header:not(.is-shrunk) .brand {
+  color: #16110d;
+}
+.site-header:not(.is-shrunk) .brand-logo path,
+.site-header:not(.is-shrunk) .brand-logo circle {
+  fill: #16110d;
+}
+.site-header:not(.is-shrunk) .nav-list a {
+  color: #4d463f;
+}
+.site-header:not(.is-shrunk) .nav-list a:hover {
+  color: #16110d;
+}
+.site-header:not(.is-shrunk) .nav-list a.is-active {
+  color: var(--accent-deep);
+}
+.site-header:not(.is-shrunk) .nav-toggle {
+  border-color: rgba(22, 17, 13, 0.18);
+  background: rgba(22, 17, 13, 0.05);
+}
+.site-header:not(.is-shrunk) .nav-toggle-bar,
+.site-header:not(.is-shrunk) .nav-toggle-bar:before,
+.site-header:not(.is-shrunk) .nav-toggle-bar:after {
+  background: #16110d;
+}
+/* Menu mobile ouvert depuis l'état gris : le volet reste sombre
+   (lisible), la pilule reprend son fond sombre pour porter la croix. */
+.site-header.is-open:not(.is-shrunk) .header-pill {
+  background: rgba(14, 10, 7, 0.96);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.site-header.is-open:not(.is-shrunk) .brand {
+  color: #fff;
+}
+.site-header.is-open:not(.is-shrunk) .brand-logo path,
+.site-header.is-open:not(.is-shrunk) .brand-logo circle {
+  fill: url(#star-logo-grad);
+}
+.site-header.is-open:not(.is-shrunk) .nav-list a {
+  color: #b5aca6;
+}
+.site-header.is-open:not(.is-shrunk) .nav-toggle {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+}
+.site-header.is-open:not(.is-shrunk) .nav-toggle-bar,
+.site-header.is-open:not(.is-shrunk) .nav-toggle-bar:before,
+.site-header.is-open:not(.is-shrunk) .nav-toggle-bar:after {
+  background: #fff;
+}
+
+/* ── BOUTON « PLAIN » — blanc tout simple, flèche SANS cercle ─────── */
+.btn-plain {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 24px;
+  border: none;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #16110d;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  cursor: pointer;
+  box-shadow: 0 14px 30px -16px rgba(5, 3, 2, 0.4);
+  transition:
+    background 0.25s var(--ease),
+    color 0.25s var(--ease),
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+.btn-plain:hover {
+  background: #16110d;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+.btn-plain:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.btn-plain svg {
+  transition: transform 0.3s var(--ease);
+}
+.btn-plain:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* ── FOOTER — espacements resserrés (7ᵉ revue) ───────────────────────
+   L'espace ENTRE les options des colonnes Expertises / Navigation /
+   Autres liens est réduit UN PEU (interligne plus dense + 4 px), et
+   l'espace au-dessus des icônes sociales ÉGALE exactement l'espacement
+   des options de la colonne « Autres liens ». */
+.footer-grid nav .footer-list {
+  grid-gap: 4px;
+  gap: 4px;
+}
+.footer-grid nav .footer-list a {
+  line-height: 1.45;
+}
 .footer-grid nav .footer-social {
-  margin-top: 26px;
+  margin-top: 4px;
+}
+.footer-social {
+  margin: 4px 0 0;
+}
+
+/* ── HERO — pied : deux colonnes (pilule à gauche, repères à droite) ──
+   La mention « +20 ans de management hôtelier » remplace « Depuis
+   2018 formateur indépendant » DANS LA COLONNE DE DROITE ; le badge
+   et les textes de droite sont réduits. */
+.hero-foot {
+  grid-template-columns: 1fr 1fr;
+}
+.hero-trust {
+  gap: 8px;
+  padding: 5px 12px 5px 7px;
+}
+.trust-face {
+  width: 19px;
+  height: 19px;
+}
+.trust-text {
+  font-size: 10.5px;
+}
+.hero-facts-right {
+  gap: 4px;
+}
+.hero-facts-right strong {
+  font-size: 12px;
+}
+.hero-facts-right span {
+  font-size: 10.5px;
+}
+@media (max-width: 960px) {
+  .hero-foot {
+    grid-template-columns: 1fr;
+  }
+  .trust-face {
+    width: 17px;
+    height: 17px;
+  }
+  .trust-text {
+    font-size: 10px;
+  }
+  .hero-facts-right strong {
+    font-size: 11.5px;
+  }
+  .hero-facts-right span {
+    font-size: 10px;
+  }
+}
+
+/* ── CHAT — bouton DESCENDU (proche du trait du pied du hero, sans le
+   toucher), panneau PLUS GRAND, AUCUNE barre de défilement ────────── */
+.chat-fab {
+  /* Le trait horizontal du pied du hero est à ≈ 86-94 px du bas : le
+     bas du bouton s'en approche à ≈ 6-8 px — TRÈS proche, sans
+     coller (retour 30/12, 7ᵉ revue). */
+  bottom: 95px;
+}
+.chat-panel {
+  right: 14px;
+  bottom: 170px;
+  width: min(440px, calc(100vw - 28px));
+  max-height: min(78vh, 720px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.chat-panel::-webkit-scrollbar {
+  display: none;
+}
+.chat-field textarea {
+  min-height: 104px;
+}
+@media (max-width: 760px) {
+  .chat-fab {
+    /* Le trait du pied du hero est à ≈ 102 px du bas sur mobile : le
+       bouton s'en approche à ≈ 8 px — TRÈS proche, sans coller
+       (retour 30/12, 7ᵉ revue). */
+    bottom: 110px;
+  }
+  .chat-panel {
+    right: 12px;
+    left: 12px;
+    width: auto;
+    bottom: 172px;
+    max-height: min(66vh, 560px);
+  }
+}
+
+/* ── COLLAGE — le bouton « Démarrer » ne chevauche JAMAIS les images :
+   espace garanti même sur les écrans les plus compacts ───────────── */
+.collage-stage {
+  padding-top: clamp(28px, 5vh, 72px);
+}
+.collage-head {
+  max-width: 760px;
+}
+.collage-actions {
+  margin-top: clamp(10px, 2vh, 26px);
+  padding-bottom: clamp(10px, 2vh, 22px);
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   MODAL FORMATION — présentation détaillée d'une formation (7ᵉ revue)
+   Design « Center Morph » + couverture, certification, points clés,
+   trois petites colonnes (durée / format / modalités) et CTA qui
+   ouvre le chat. Arrondis de 30 px sur les QUATRE coins, aucune barre
+   de défilement verticale.
+   ═════════════════════════════════════════════════════════════════════ */
+.formation-body {
+  max-height: calc(100vh - 2 * clamp(14px, 3vw, 28px));
+  max-height: calc(100svh - 2 * clamp(14px, 3vw, 28px));
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.formation-body::-webkit-scrollbar {
+  display: none;
+}
+.formation-cover {
+  position: relative;
+  height: clamp(180px, 30vh, 250px);
+  overflow: hidden;
+}
+.formation-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.formation-cover:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(5, 3, 2, 0.05) 0,
+    rgba(5, 3, 2, 0) 38%,
+    rgba(5, 3, 2, 0.38) 100%
+  );
+}
+.formation-num {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(5, 3, 2, 0.62);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.formation-content {
+  position: relative;
+  padding: clamp(20px, 3vw, 30px) clamp(22px, 3.4vw, 34px) clamp(22px, 3vw, 28px);
+}
+.formation-cert {
+  margin: 0 0 10px;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 90, 31, 0.1);
+  color: var(--accent-deep);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.formation-title {
+  margin: 0 0 10px;
+  font-size: clamp(23px, 3vw, 30px);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.formation-heading {
+  margin: 0 0 18px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.formation-eyebrow {
+  margin: 0 0 10px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.formation-points {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+}
+.formation-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.formation-point-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  margin-top: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+/* Trois petites colonnes en bas : Durée / Format / Modalités. */
+.formation-cols {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 0 0 20px;
+}
+.formation-col {
+  padding: 13px 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--cream);
+}
+.formation-col b {
+  display: block;
+  margin: 0 0 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.formation-col span {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.formation-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 22px;
+  border: none;
+  border-radius: 15px;
+  background: var(--dark);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.25s var(--ease),
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+.formation-cta:hover {
+  background: #241c15;
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px -14px rgba(5, 3, 2, 0.6);
+}
+.formation-cta svg {
+  transition: transform 0.3s var(--ease);
+}
+.formation-cta:hover svg {
+  transform: translate(2px, -2px);
+}
+.formation-opened {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--accent-deep);
+}
+.formation-star {
+  position: absolute;
+  right: -26px;
+  bottom: -30px;
+  opacity: 0.14;
+  pointer-events: none;
+}
+@media (max-width: 560px) {
+  .formation-cols {
+    grid-template-columns: 1fr;
+  }
+  .formation-star {
+    display: none;
+  }
 }

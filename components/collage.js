@@ -53,8 +53,12 @@ const CENTER_SRC = '/assets/images/hero-formation-atelier.webp';
 /* Centre du cercle : sous le bouton « Démarrer ».
    Retour 30/12 (6ᵉ revue) : le cercle d'images est POUSSÉ PLUS BAS —
    il y a la place en dessous, et le bouton ne doit plus recouvrir les
-   deux vignettes du haut (écrans compacts 1366×768). */
-const CIRCLE = { x: 50, y: 70, rx: 23, ry: 15.5 };
+   deux vignettes du haut (écrans compacts 1366×768).
+   Retour 30/12 (7ᵉ revue) : cercle encore UN PEU PLUS BAS et rayon
+   vertical légèrement réduit — le bouton « Démarrer » ne doit JAMAIS
+   chevaucher le groupe d'images, quelle que soit la taille d'écran ;
+   il y a TOUJOURS un espace net entre eux. */
+const CIRCLE = { x: 50, y: 73, rx: 23, ry: 14.5 };
 const CENTER_REST = { w: 9.5, h: 15.5 };
 
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
@@ -266,16 +270,17 @@ export default function Collage() {
                 className="startcard-actions collage-dest-kid"
                 style={{ opacity: kids.cta, transform: rise(kids.cta) }}
               >
-                {/* Retour 30/12 : fond BLANC, texte NOIR, cercle de la
-                    flèche ORANGE (flèche blanche) — plus de bouton orange
-                    perdu sur le fond orangé de la carte. */}
+                {/* Retour 30/12 (7ᵉ revue) : fond BLANC, texte NOIR —
+                    et le fond circulaire de la flèche est NOIR (plus
+                    orange : TOUS les boutons blancs portent un cercle
+                    noir, la flèche reste blanche). */}
                 <ArrowFillButton
                   btnText="Démarrer"
                   href="/contact"
                   tabIndex={destO > 0.6 ? 0 : -1}
                   bgColor="#ffffff"
                   textColor="#16110d"
-                  fillBgColor="#ff5a1f"
+                  fillBgColor="#16110d"
                   fillTextColor="#ffffff"
                   arrowColor="#ffffff"
                   hoverArrowColor="#ffffff"

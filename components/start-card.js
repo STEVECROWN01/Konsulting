@@ -29,7 +29,7 @@ export default function StartCard() {
           </p>
           <div className="startcard-actions">
             <a className="btn btn-solid" href="#contact">
-              Démarrer <span className="arrow">→</span>
+              Démarrer <span className="arrow">↗</span>
             </a>
           </div>
 

@@ -1,31 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
-import { BRAND, EMAIL, FOUNDER } from '../lib/brand';
+import { EMAIL } from '../lib/brand';
 
 /**
  * Icône de chat d'aide — épinglée dans l'angle inférieur droit de
- * l'écran (retour 29/12, 5ᵉ revue), désormais AU-DESSUS du trait de
- * séparation du pied du hero (retour 30/12, 6ᵉ revue).
+ * l'écran, AU-DESSUS du trait de séparation du pied du hero (retours
+ * 29/12 et 30/12).
  *
- * Retour 30/12 (6ᵉ revue) : quand l'icône flotte au-dessus d'une zone
- * ORANGE (le fond orangé du hero, la carte « Notre exigence », tout
- * état orangé du site), elle S'INVERSE automatiquement — fond BLANC,
- * symbole ORANGE — pour rester visible en toutes circonstances. La
- * détection lit, sous le centre de l'icône, la couleur de fond réelle
- * (fond plat OU dégradé) de l'élément qu'elle recouvre.
+ * Retour 30/12 (7ᵉ revue) :
+ * — le bouton DESCEND : il s'approche du trait horizontal du pied du
+ *   hero sans le toucher ;
+ * — la détection des zones orange couvre aussi LE HERO : le fond de la
+ *   carte hero est porté par une couche « pointer-events: none »
+ *   (.hero-card-bg) que elementsFromPoint ignore — on l'interroge
+ *   DIRECTEMENT (géométrie du dégradé radial) ;
+ * — le panneau est PLUS GRAND et SANS barre de défilement visible ;
+ * — la phrase légale RGPD est SUPPRIMÉE du formulaire.
  *
- * Au clic : un chat d'assistant S'OUVRE — un formulaire de message :
- * titre + sous-titre, champ nom complet, champ adresse e-mail, zone de
- * message façon assistant IA avec bouton d'envoi à droite, et la petite
- * phrase légale en dessous. L'envoi compose un e-mail (site statique :
- * transmission fiable à 100 %).
+ * Au clic : un chat d'assistant S'OUVRE — formulaire de message (nom,
+ * e-mail, message façon assistant IA). L'envoi compose un e-mail (site
+ * statique : transmission fiable à 100 %).
  */
-
-const LEGAL_NOTE =
-  'Les informations saisies dans ce formulaire sont transmises par e-mail à ' +
-  `${FOUNDER} (${BRAND}), responsable du traitement, uniquement pour répondre à votre ` +
-  'demande et le cas échéant vous faire une proposition de formation. Base légale : ' +
-  'mesure précontractuelle prise à votre demande. Les messages sont conservés au plus ' +
-  'trois ans après le dernier échange, sauf si une relation commerciale s’engage.';
 
 export default function ChatWidget() {
   const [open, setOpen] = useState(false);
@@ -41,13 +35,56 @@ export default function ChatWidget() {
      sous l'icône), on vérifie GÉOMÉTRIQUEMENT que le point de l'icône
      tombe dans la zone chaude du dégradé : seule une vraie zone orange
      fait basculer l'icône en « on-orange » (fond blanc, symbole
-     orange). */
+     orange).
+     Retour 30/12 (7ᵉ revue) : LE HERO restait orange car son halo
+     orange vit sur une couche « pointer-events: none » que
+     elementsFromPoint N'EXCLUT de la pile — on interroge donc AUSSI
+     directement les couches décoratives .hero-card-bg (même test
+     géométrique du dégradé). */
   useEffect(() => {
     const fab = fabRef.current;
     if (!fab || typeof document.elementsFromPoint !== 'function') return undefined;
 
     const isOrange = (rr, gg, bb) =>
       rr >= 200 && gg >= 40 && gg <= 165 && bb < 115 && rr - bb > 95;
+
+    /* Test géométrique d'un dégradé radial « chaud » : le point (fx, fy)
+       tombe-t-il dans la zone orange franc du dégradé de l'élément ? */
+    const radialHotAt = (el, cs, fx, fy) => {
+      if (!cs.backgroundImage || cs.backgroundImage === 'none') return false;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return false;
+      const layers = cs.backgroundImage.split(
+        /,\s*(?=(?:radial|linear)-gradient\()/
+      );
+      for (const layer of layers) {
+        const pm = layer.match(
+          /^radial-gradient\(\s*([\d.]+)%\s+([\d.]+)%\s+at\s+([\d.]+)%\s+([\d.]+)%\s*,/
+        );
+        if (!pm) continue;
+        const ex = (parseFloat(pm[1]) / 100) * r.width;
+        const ey = (parseFloat(pm[2]) / 100) * r.height;
+        const cx = r.left + (parseFloat(pm[3]) / 100) * r.width;
+        const cy = r.top + (parseFloat(pm[4]) / 100) * r.height;
+        let hot = false;
+        const stopRe =
+          /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)(?:\s+(-?[\d.]+)(?:px|%)?)?/g;
+        let s;
+        while ((s = stopRe.exec(layer)) !== null) {
+          const sa = s[4] === undefined ? 1 : parseFloat(s[4]);
+          const pct = s[5] === undefined ? 0 : parseFloat(s[5]);
+          if (pct <= 35 && sa >= 0.8 && isOrange(+s[1], +s[2], +s[3])) {
+            hot = true;
+          }
+        }
+        if (!hot) continue;
+        const nr = Math.sqrt(
+          ((fx - cx) / ex) ** 2 + ((fy - cy) / ey) ** 2
+        );
+        if (nr < 0.45) return true;
+      }
+      return false;
+    };
 
     const check = () => {
       const box = fab.getBoundingClientRect();
@@ -71,49 +108,7 @@ export default function ChatWidget() {
 
         // 1. Dégradé radial porteur d'orange franc : la position de
         //    l'icône doit tomber DANS la zone chaude du dégradé.
-        if (cs.backgroundImage && cs.backgroundImage !== 'none') {
-          const r = el.getBoundingClientRect();
-          if (r.width > 0 && r.height > 0) {
-            // Une couche par dégradé (les virgules internes aux
-            // couleurs ne coupent pas : on ne sépare que sur un
-            // nom de fonction).
-            const layers = cs.backgroundImage.split(
-              /,\s*(?=(?:radial|linear)-gradient\()/
-            );
-            for (const layer of layers) {
-              const pm = layer.match(
-                /^radial-gradient\(\s*([\d.]+)%\s+([\d.]+)%\s+at\s+([\d.]+)%\s+([\d.]+)%\s*,/
-              );
-              if (!pm) continue;
-              const ex = (parseFloat(pm[1]) / 100) * r.width;
-              const ey = (parseFloat(pm[2]) / 100) * r.height;
-              const cx = r.left + (parseFloat(pm[3]) / 100) * r.width;
-              const cy = r.top + (parseFloat(pm[4]) / 100) * r.height;
-              // un arrêt orange franc dans les premiers 35 % du
-              // dégradé ? (« 0% » peut être reformulé « 0px »)
-              let hot = false;
-              const stopRe =
-                /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)(?:\s+(-?[\d.]+)(?:px|%)?)?/g;
-              let s;
-              while ((s = stopRe.exec(layer)) !== null) {
-                const sa = s[4] === undefined ? 1 : parseFloat(s[4]);
-                const pct = s[5] === undefined ? 0 : parseFloat(s[5]);
-                if (pct <= 35 && sa >= 0.8 && isOrange(+s[1], +s[2], +s[3])) {
-                  hot = true;
-                }
-              }
-              if (!hot) continue;
-              const nr = Math.sqrt(
-                ((fx - cx) / ex) ** 2 + ((fy - cy) / ey) ** 2
-              );
-              // 45 % du rayon : la zone encore franchement chaude
-              if (nr < 0.45) {
-                verdict = 'orange';
-                break;
-              }
-            }
-          }
-        }
+        if (radialHotAt(el, cs, fx, fy)) verdict = 'orange';
 
         // 2. Couleur de fond plate : opaque → cette couche décide.
         if (verdict === null) {
@@ -135,6 +130,23 @@ export default function ChatWidget() {
           break;
         }
         if (verdict === 'plain') break; // opaque : rien dessous n'est visible
+      }
+
+      // 3. LE HERO : le halo orange de la carte vit sur une couche
+      //    « pointer-events: none » (.hero-card-bg) ABSENTE de la pile
+      //    elementsFromPoint — on la teste DIRECTEMENT (retour 30/12,
+      //    7ᵉ revue : le bouton doit être blanc dans le hero).
+      if (!onOrange) {
+        for (const glow of document.querySelectorAll('.hero-card-bg')) {
+          const r = glow.getBoundingClientRect();
+          if (
+            fx >= r.left && fx <= r.right && fy >= r.top && fy <= r.bottom &&
+            radialHotAt(glow, getComputedStyle(glow), fx, fy)
+          ) {
+            onOrange = true;
+            break;
+          }
+        }
       }
       fab.classList.toggle('on-orange', onOrange);
     };
@@ -174,6 +186,14 @@ export default function ChatWidget() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  /* Retour 30/12 (7ᵉ revue) : le modal d'une formation propose
+     « Discutons de votre projet » — le chat s'ouvre PAR L'ÉVÉNEMENT. */
+  useEffect(() => {
+    const openChat = () => setOpen(true);
+    window.addEventListener('open-chat', openChat);
+    return () => window.removeEventListener('open-chat', openChat);
   }, []);
 
   useEffect(() => {
@@ -294,8 +314,6 @@ export default function ChatWidget() {
               </button>
             </div>
           </label>
-
-          <p className="chat-legal">{LEGAL_NOTE}</p>
 
           {sent && (
             <p className="chat-sent" role="status">

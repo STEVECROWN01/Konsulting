@@ -156,9 +156,11 @@ export default function About() {
       const rect = el.getBoundingClientRect();
       /* Entrée : la carte n'entre QUE quand la section est AFFICHÉE À
          MOITIÉ (retour 30/12, 6ᵉ revue — rétablissement du comportement
-         antérieur) : fenêtre d'entrée = la deuxième moitié de l'arrivée
-         de la section (rect.top : vh/2 → 0). */
-      const entry = clamp01(1 - rect.top / (vh * 0.5));
+         antérieur) : la fenêtre d'entrée démarre donc à rect.top = vh/2.
+         Retour 30/12 (7ᵉ revue) : la vitesse d'entrée est RÉDUITE DE
+         MOITIÉ — la fenêtre est DOUBLÉE (de vh/2 de scroll à vh COMPLET) :
+         le même déplacement s'étale sur deux fois plus de défilement. */
+      const entry = clamp01((vh * 0.5 - rect.top) / vh);
       const scrollable = rect.height - vh;
       const pin = scrollable <= 0 ? 1 : clamp01(-rect.top / scrollable);
       const key = `${entry.toFixed(4)}|${pin.toFixed(4)}`;

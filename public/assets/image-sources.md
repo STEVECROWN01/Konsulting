@@ -59,7 +59,7 @@ moment de la mise au réel.
 |---|---|
 | Marque blanche — Intervention | mb-intervention.webp |
 | Marque blanche — Cadre & objectifs | mb-cadre.webp |
-| Marque blanche — Modalités pédagogiques | mb-modalites.webp |
+| Marque blanche — Modalités pédagogiques | mb-modalites.webp | (remplacée 30/12, 7ᵉ revue — Pexels : formation professionnelle avec écran de projection) |
 | Marque blanche — Ingénierie pédagogique | mb-conception.webp |
 | FAQ — Où intervenez-vous ? | faq-localisation.webp |
 | FAQ — Entreprises | faq-entreprises.webp |

@@ -6,17 +6,19 @@ import { BRAND, CALENDLY_URL } from '../lib/brand';
 /**
  * En-tête flottant — pastille pilule du template.
  *
- * Retours du 29/12 (5ᵉ revue) :
- * — les options portent de VRAIES adresses sans dièse : « Expertises »
- *   (/formations), « Entreprise » (/entreprises), « Organismes »
- *   (/organismes) et la nouvelle option « Écoles » (/ecoles) — chacune
- *   mène PAR LE SCROLL, de façon smooth et rapide, à sa page précise
- *   de la section « Publics accompagnés » ;
- * — au PREMIER scroll, quand le hero décolle, la pilule RÉDUIT
- *   d'un quart (75 % de sa taille) et tout son contenu s'adapte ;
- * — le logo RECHARGE la page (on se retrouve en haut) ;
- * — le CTA « Réserver un appel gratuit » ouvre Calendly, au design
- *   « Arrow Fill Button ».
+ * Retour 30/12 (7ᵉ revue) — DEUX états nettement dessinés :
+ * — état NORMAL (tout en haut, dans le hero) : la pilule est à FOND
+ *   GRIS, le logo est NOIR (taille exactement alignée sur la hauteur
+ *   du nom « Konsulting »), les menus portent une couleur adaptée au
+ *   fond clair, et le CTA « Réserver un appel gratuit » est à fond
+ *   NOIR avec le fond circulaire de sa flèche ORANGE ;
+ * — état RÉDUIT (au premier scroll, quand le hero décolle et que la
+ *   carte se transforme) : la pilule retrouve SON ÉTAT ACTUEL exact —
+ *   fond sombre translucide, logo étoile orange, menus clairs, CTA
+ *   orange — tout le contenu reprend son rendu d'avant.
+ *
+ * Les options portent de VRAIES adresses sans dièse (retour 29/12) et
+ * mènent en scroll smooth à leur section ; le logo RECHARGE la page.
  */
 
 const NAV = [
@@ -113,7 +115,10 @@ export default function Header() {
     <header className={`site-header ${shrunk ? 'is-scrolled is-shrunk' : ''} ${open ? 'is-open' : ''}`}>
       <div className="header-pill">
         {/* Le logo RECHARGE la page : on se retrouve au top après
-            chaque rechargement (retour 29/12). */}
+            chaque rechargement (retour 29/12).
+            Retour 30/12 (7ᵉ revue) : l'étoile est réduite — sa hauteur
+            s'aligne EXACTEMENT sur celle du nom « Konsulting » (elle
+            dépassait avant celle des menus et du nom). */}
         <a
           href="/"
           className="brand"
@@ -123,7 +128,7 @@ export default function Header() {
             window.location.href = '/';
           }}
         >
-          <StarLogo className="brand-logo" size={30} title={`${BRAND} — logo étoile`} />
+          <StarLogo className="brand-logo" size={24} title={`${BRAND} — logo étoile`} />
           <span className="brand-name">{BRAND}</span>
         </a>
 
@@ -143,13 +148,27 @@ export default function Header() {
           </ul>
         </nav>
 
-        {/* CTA de la pilule — Calendly, au design « Arrow Fill Button ». */}
+        {/* CTA de la pilule — Calendly, au design « Arrow Fill Button ».
+            Retour 30/12 (7ᵉ revue) : en état NORMAL (pilule grise) le
+            bouton est à fond NOIR avec le cercle de flèche ORANGE ;
+            dès que la pilule réduit au scroll, il retrouve SON ÉTAT
+            ACTUEL — le bouton orange d'origine. */}
         <ArrowFillButton
           className="btn-nav"
           btnText="Réserver un appel gratuit"
           href={CALENDLY_URL}
           target="_blank"
           rel="noopener noreferrer"
+          {...(shrunk
+            ? {}
+            : {
+                bgColor: '#16110d',
+                textColor: '#ffffff',
+                fillBgColor: '#ff5a1f',
+                fillTextColor: '#16110d',
+                arrowColor: '#16110d',
+                hoverArrowColor: '#16110d',
+              })}
         />
 
         <button
