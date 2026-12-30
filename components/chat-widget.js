@@ -211,6 +211,33 @@ export default function ChatWidget() {
     return () => document.body.classList.remove('chat-is-open');
   }, [open]);
 
+  /* Retour 31/12 (9ᵉ revue) : un clic N'IMPORTE OÙ en DEHORS du chat
+     (pas seulement le bouton de fermeture) referme le panneau. Le
+     bouton d'ouverture garde sa logique de bascule : un clic sur le
+     bouton ou dans le panneau ne referme rien. */
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => {
+      const panel = document.getElementById('chat-panel');
+      const fab = fabRef.current;
+      if (!panel || !fab) return;
+      if (e.target instanceof Node) {
+        if (panel.contains(e.target) || fab.contains(e.target)) return;
+      }
+      setOpen(false);
+    };
+    /* Armé AU-DELÀ du geste qui ouvre : le pointerdown de l'ouverture
+       est déjà passé quand cet effet s'installe — le délai évite tout
+       accident avec un double événement. */
+    const arm = window.setTimeout(() => {
+      document.addEventListener('pointerdown', onDown);
+    }, 60);
+    return () => {
+      window.clearTimeout(arm);
+      document.removeEventListener('pointerdown', onDown);
+    };
+  }, [open]);
+
   const valid =
     form.name.trim().length > 1 &&
     EMAIL_RE.test(form.email) &&

@@ -2635,7 +2635,12 @@ html:not(.js) .faq-body-inner .faq-a {
   animation-play-state: paused;
 }
 .method-media img {
-  animation: media-in 0.7s var(--ease) both;
+  /* « backwards » (et non « both ») : une fois l'entrée terminée,
+     l'animation ne VERROUILLE plus transform — le ZOOM AU SURVOL
+     (VAGUE 9) peut reprendre la main sur l'image. L'état final de
+     l'animation (scale 1, opacité 1) est l'état naturel : aucun
+     saut visuel. */
+  animation: media-in 0.7s var(--ease) backwards;
 }
 @keyframes media-in {
   0% {
@@ -8309,64 +8314,67 @@ html:not(.js) .faq-visual-img:first-child {
    VAGUE 7 — RETOURS DU 30/12 (7ᵉ revue)
    ═════════════════════════════════════════════════════════════════════ */
 
-/* ── HEADER — état NORMAL : pilule GRIS, contenu adapté ────────────────
-   Au repos (tout en haut, dans le hero) : fond GRIS, logo NOIR, menus
-   en encre sombre, CTA noir (cercle orange — piloté en JS). Dès le
-   premier scroll (état .is-shrunk) : la pilule retrouve SON ÉTAT
-   ACTUEL exact — fond sombre translucide, logo orange, menus clairs. */
-.site-header:not(.is-shrunk) .header-pill {
+/* ── HEADER — état GRIS, contenu adapté ────────────────────────
+   Retour 31/12 (9ᵉ revue) : l'état gris ne dépend PLUS du scroll
+   mais de la SECTION SOUS LA PILULE (adaptation automatique, comme
+   le bouton de chat) — section SOMBRE/NOIRE dessous : pilule GRIS,
+   logo NOIR, menus en encre, CTA noir (cercle orange — piloté en
+   JS). Section CLAIRE dessous (ou page légale) : la pilule
+   retrouve SON ÉTAT ACTUEL exact — fond sombre translucide, logo
+   orange, menus clairs — quel que soit le scroll. */
+.site-header:not(.on-light) .header-pill {
   background: #e3dfd9;
   border-color: rgba(22, 17, 13, 0.08);
   box-shadow: 0 16px 40px -22px rgba(20, 15, 10, 0.4);
 }
-.site-header:not(.is-shrunk) .brand {
+.site-header:not(.on-light) .brand {
   color: #16110d;
 }
-.site-header:not(.is-shrunk) .brand-logo path,
-.site-header:not(.is-shrunk) .brand-logo circle {
+.site-header:not(.on-light) .brand-logo path,
+.site-header:not(.on-light) .brand-logo circle {
   fill: #16110d;
 }
-.site-header:not(.is-shrunk) .nav-list a {
+.site-header:not(.on-light) .nav-list a {
   color: #4d463f;
 }
-.site-header:not(.is-shrunk) .nav-list a:hover {
+.site-header:not(.on-light) .nav-list a:hover {
   color: #16110d;
 }
-.site-header:not(.is-shrunk) .nav-list a.is-active {
+.site-header:not(.on-light) .nav-list a.is-active {
   color: var(--accent-deep);
 }
-.site-header:not(.is-shrunk) .nav-toggle {
+.site-header:not(.on-light) .nav-toggle {
   border-color: rgba(22, 17, 13, 0.18);
   background: rgba(22, 17, 13, 0.05);
 }
-.site-header:not(.is-shrunk) .nav-toggle-bar,
-.site-header:not(.is-shrunk) .nav-toggle-bar:before,
-.site-header:not(.is-shrunk) .nav-toggle-bar:after {
+.site-header:not(.on-light) .nav-toggle-bar,
+.site-header:not(.on-light) .nav-toggle-bar:before,
+.site-header:not(.on-light) .nav-toggle-bar:after {
   background: #16110d;
 }
 /* Menu mobile ouvert depuis l'état gris : le volet reste sombre
    (lisible), la pilule reprend son fond sombre pour porter la croix. */
-.site-header.is-open:not(.is-shrunk) .header-pill {
+.site-header.is-open:not(.on-light) .header-pill {
   background: rgba(14, 10, 7, 0.96);
   border-color: rgba(255, 255, 255, 0.1);
 }
-.site-header.is-open:not(.is-shrunk) .brand {
+.site-header.is-open:not(.on-light) .brand {
   color: #fff;
 }
-.site-header.is-open:not(.is-shrunk) .brand-logo path,
-.site-header.is-open:not(.is-shrunk) .brand-logo circle {
+.site-header.is-open:not(.on-light) .brand-logo path,
+.site-header.is-open:not(.on-light) .brand-logo circle {
   fill: url(#star-logo-grad);
 }
-.site-header.is-open:not(.is-shrunk) .nav-list a {
+.site-header.is-open:not(.on-light) .nav-list a {
   color: #b5aca6;
 }
-.site-header.is-open:not(.is-shrunk) .nav-toggle {
+.site-header.is-open:not(.on-light) .nav-toggle {
   border-color: rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.08);
 }
-.site-header.is-open:not(.is-shrunk) .nav-toggle-bar,
-.site-header.is-open:not(.is-shrunk) .nav-toggle-bar:before,
-.site-header.is-open:not(.is-shrunk) .nav-toggle-bar:after {
+.site-header.is-open:not(.on-light) .nav-toggle-bar,
+.site-header.is-open:not(.on-light) .nav-toggle-bar:before,
+.site-header.is-open:not(.on-light) .nav-toggle-bar:after {
   background: #fff;
 }
 
@@ -8745,5 +8753,159 @@ html:not(.js) .faq-visual-img:first-child {
   }
   .formation-star {
     display: none;
+  }
+}
+
+
+/* ═════════════════════════════════════════════════════════════════════
+   VAGUE 9 — RETOURS DU 31/12 (9ᵉ revue)
+   ═════════════════════════════════════════════════════════════════════
+   1. HEADER — CTA AGRANDI : il occupe la hauteur de la pilule
+      (l'espace libre se répartit MOITIÉ-MOITIÉ au-dessus et
+      en-dessous du bouton) et l'espace à sa DROITE est réduit.
+   2. ZOOM AU SURVOL des images : méthode (comme le portrait du
+      hero), publics (franc, pas léger), visuel FAQ.
+   3. DEVIS — placeholders des dropdowns + message de succès avec
+      feu d'artifice depuis le bouton d'envoi. */
+
+/* ── 1. HEADER — CTA de la pilule AGRANDI ─────────────────────────── */
+/* La pilule resserre son remplissage vertical/haut-droit : le CTA
+   remplit la hauteur (≈ 50 px réels dans une pilule de 64 px), les
+   espaces au-dessus et en-dessous deviennent ÉGAUX et réduits, et
+   l'espace à droite du bouton diminue nettement. */
+.header-pill {
+  padding: 6px 6px 6px 16px;
+}
+.afb.btn-nav {
+  --afb-h: 50px;
+  --afb-fs: 14px;
+  --afb-px: 26px;
+  --afb-circle: 30px;
+}
+
+/* ── 2. ZOOM AU SURVOL DES IMAGES ────────────────────────────────────
+   Même feel que le portrait du hero (transition 0,9 s, courbe
+   douce) : l'image grandit EN DOUCEUR depuis son cadre (overflow
+   caché), sans jamais le débordement. */
+
+/* Méthode — l'image de l'étape à gauche de la carte. */
+.method-media img {
+  transition: transform 0.9s var(--ease);
+  will-change: transform;
+}
+.method-media:hover img,
+.method-media:focus-within img {
+  transform: scale(1.05);
+}
+
+/* Publics — les images des trois parties : zoom FRANC au survol
+   (pas léger), sur les pages plein écran ET les cartes posées. */
+.pub-media-half img {
+  transition: transform 0.9s var(--ease);
+  will-change: transform;
+}
+.pub-media-half:hover img {
+  transform: scale(1.08);
+}
+.public-media img {
+  transition: transform 0.9s var(--ease);
+  will-change: transform;
+}
+.public-card:hover .public-media img {
+  transform: scale(1.08);
+}
+
+/* FAQ — le visuel qui répond à la question ouverte. */
+.faq-visual-frame .faq-visual-img {
+  transition:
+    opacity 0.65s var(--ease),
+    transform 0.9s var(--ease);
+}
+.faq-visual-frame:hover .faq-visual-img.is-on,
+.faq-visual-frame:focus-within .faq-visual-img.is-on {
+  transform: scale(1.06);
+}
+
+/* ── 3. DEVIS — dropdowns avec PLACEHOLDER ─────────────────────────── */
+.devis-field select.is-placeholder {
+  color: #9a938c;
+}
+/* Le placeholder ne doit jamais partir dans l'e-mail. */
+.devis-field select option[value=""] {
+  color: #9a938c;
+}
+
+/* ── DEVIS — VUE SUCCÈS + FEU D'ARTIFICE (9ᵉ revue) ──────────────────
+   À l'envoi : le formulaire se transforme en MESSAGE DE SUCCÈS
+   (icône VERTE qui surgit), le FEU D'ARTIFICE explose depuis le
+   clic du bouton d'envoi et CONTINUE de pleuvoir dans le modal ;
+   fermeture manuelle possible à tout instant, sinon auto après
+   ~3 s. */
+.devis-modal-body {
+  position: relative;
+}
+.devis-success {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: clamp(30px, 6vh, 52px) 22px clamp(24px, 5vh, 42px);
+  text-align: center;
+}
+.devis-success-icon {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: #23b573;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 18px 40px -14px rgba(35, 181, 115, 0.55);
+  animation: devis-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.devis-success-title {
+  margin: 0;
+  font-size: clamp(22px, 3.2vw, 28px);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.devis-success-txt {
+  margin: 0;
+  max-width: 30ch;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+@keyframes devis-pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+/* Le feu d'artifice vit DANS le panneau du modal (au-dessus du
+   contenu, jamais au-dessus de la croix de fermeture). */
+.fireworks-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+/* Reduced motion : pas d'artifice, juste le message. */
+@media (prefers-reduced-motion: reduce) {
+  .fireworks-canvas {
+    display: none;
+  }
+  .devis-success-icon {
+    animation: none;
   }
 }
