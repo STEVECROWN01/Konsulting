@@ -32,6 +32,22 @@ import { BRAND, FOUNDER, ROLE } from '../lib/brand';
 
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
+/* ── Ouverture AUTOMATIQUE de la carte (retour 30/12, 8ᵉ revue) ──────
+   Quand on arrive à la section « À propos » par le LIEN du footer
+   (ou par son adresse directe), la carte ne doit PAS attendre le
+   scroll : elle entre D'ELLE-MÊME depuis l'angle inférieur droit,
+   à vitesse NORMALE, se positionne au centre, puis S'OUVRE jusqu'à
+   ce que TOUT son contenu soit visible — sans aucun geste de
+   l'utilisateur. Dès que l'utilisateur scrolle (molette, doigt,
+   clavier), la main lui est rendue : la position de scroll est
+   ALIGNÉE sur l'état visuel atteint, puis le pilotage par scroll
+   reprend exactement où la carte en était — aucun saut. */
+const AUTO = {
+  entryDur: 1.35, // entrée depuis l'angle inférieur droit → centre
+  openPin: 0.42, // progression d'ouverture : panneau ouvert, contenu ENTIER visible
+  openDur: 1.55, // croissance du panneau + révélation du contenu
+};
+
 const STATS = [
   { strong: '+20 ans', span: 'de management hôtelier' },
   { strong: 'Depuis 2018', span: 'formateur indépendant' },
@@ -143,6 +159,72 @@ export default function About() {
      pin : progression de la scène épinglée (blocage). */
   const [phase, setPhase] = useState({ entry: 0, pin: 0, stageTop: 0 });
 
+  /* Ouverture automatique (8ᵉ revue) : « play » = l'animation
+     s'exécute, « hold » = l'état final est maintenu tant que
+     l'utilisateur ne scrolle pas, « off » = pilotage par le scroll. */
+  const [auto, setAuto] = useState({ mode: 'off', e: 0 });
+  const autoRef = useRef(auto);
+  useEffect(() => {
+    autoRef.current = auto;
+  }, [auto]);
+
+  useEffect(() => {
+    let raf = 0;
+    let t0 = 0;
+
+    const autoPinOf = (e) =>
+      e > AUTO.entryDur
+        ? easeInOut(Math.min(1, Math.max(0, (e - AUTO.entryDur) / AUTO.openDur))) * AUTO.openPin
+        : 0;
+
+    const loop = (now) => {
+      const e = (now - t0) / 1000;
+      if (e >= AUTO.entryDur + AUTO.openDur) {
+        setAuto({ mode: 'hold', e: AUTO.entryDur + AUTO.openDur });
+        return;
+      }
+      setAuto({ mode: 'play', e });
+      raf = requestAnimationFrame(loop);
+    };
+
+    const play = () => {
+      if (autoRef.current.mode === 'play') return; // déjà en cours
+      cancelAnimationFrame(raf);
+      t0 = performance.now();
+      raf = requestAnimationFrame(loop);
+    };
+
+    /* L'utilisateur reprend la main : on aligne la position de scroll
+       sur l'état visuel atteint (aucun saut), puis le scroll pilote. */
+    const handOver = () => {
+      const st = autoRef.current;
+      if (st.mode === 'off') return;
+      cancelAnimationFrame(raf);
+      const curPin = st.mode === 'hold' ? AUTO.openPin : autoPinOf(st.e);
+      const el = sceneRef.current;
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        const scrollable = rect.height - window.innerHeight;
+        if (scrollable > 0) {
+          window.scrollTo(0, window.scrollY + rect.top + curPin * scrollable);
+        }
+      }
+      setAuto({ mode: 'off', e: 0 });
+    };
+
+    window.addEventListener('open-about', play);
+    window.addEventListener('wheel', handOver, { passive: true });
+    window.addEventListener('touchstart', handOver, { passive: true });
+    window.addEventListener('keydown', handOver);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('open-about', play);
+      window.removeEventListener('wheel', handOver);
+      window.removeEventListener('touchstart', handOver);
+      window.removeEventListener('keydown', handOver);
+    };
+  }, []);
+
   useEffect(() => {
     const el = sceneRef.current;
     if (!el) return undefined;
@@ -209,9 +291,26 @@ export default function About() {
   const mR = 48;
   const mB = 48;
 
+  /* Ouverture AUTOMATIQUE (8ᵉ revue) : pendant « play »/« hold », la
+     progression vient de l'animation — pas du scroll. stageTop reste
+     TOUJOURS celui du scroll (il place la carte dans le repère réel
+     de la scène pendant le défilement d'arrivée). */
+  const autoEntry =
+    auto.mode === 'play' ? Math.min(1, Math.max(0, auto.e / AUTO.entryDur)) : null;
+  const autoPin =
+    auto.mode === 'play'
+      ? auto.e > AUTO.entryDur
+        ? easeInOut(Math.min(1, Math.max(0, (auto.e - AUTO.entryDur) / AUTO.openDur))) * AUTO.openPin
+        : 0
+      : null;
+  const effEntry =
+    auto.mode === 'hold' ? 1 : autoEntry !== null ? autoEntry : phase.entry;
+  const effPin =
+    auto.mode === 'hold' ? AUTO.openPin : autoPin !== null ? autoPin : phase.pin;
+
   /* ── 1. L'entrée : la carte sort de l'ANGLE INFÉRIEUR DROIT et
      glisse en diagonale jusqu'au centre — DEUX FOIS PLUS LENTEMENT. */
-  const enterE = easeInOut(phase.entry);
+  const enterE = easeInOut(effEntry);
   const startVX = stage.w + card0.w * 0.28;
   const startVY = stage.h + card0.h * 0.28;
   const cardVX = lerp(startVX, stage.w / 2, enterE);
@@ -222,16 +321,16 @@ export default function About() {
 
   /* ── 2. La croissance (une fois la section bloquée) : la carte
      devient le panneau pleine. */
-  const growP = easeInOut(mapRange(phase.pin, 0.04, 0.26, 0, 1));
+  const growP = easeInOut(mapRange(effPin, 0.04, 0.26, 0, 1));
   const fullW = stage.w - 2 * Math.max(24, mR - 24);
   const fullH = stage.h - 2 * Math.max(24, mB - 24);
 
   /* ── 3. Le contenu se révèle, puis la section RESTE BLOQUÉE (tout
      est entièrement affiché — un vrai moment de pose). */
-  const labelO = mapRange(phase.pin, 0.27, 0.34, 0, 1);
-  const headO = mapRange(phase.pin, 0.29, 0.36, 0, 1);
-  const bodyO = mapRange(phase.pin, 0.32, 0.39, 0, 1);
-  const statsO = mapRange(phase.pin, 0.35, 0.42, 0, 1);
+  const labelO = mapRange(effPin, 0.27, 0.34, 0, 1);
+  const headO = mapRange(effPin, 0.29, 0.36, 0, 1);
+  const bodyO = mapRange(effPin, 0.32, 0.39, 0, 1);
+  const statsO = mapRange(effPin, 0.35, 0.42, 0, 1);
 
   /* ── 5. LE PARCOURS : la carte photo DEVIENT LE PREMIER JALON de la
      piste (retour 30/12, 6ᵉ revue). Elle se réduit de la taille repliée
@@ -240,9 +339,9 @@ export default function About() {
      la piste se met à défiler de la droite vers la gauche — ELLE
      CIRCULE AVEC ELLE : plus aucune carte fixe, elle part avec le
      graphique, comme le départ du parcours qu'elle incarne. */
-  const tlIn = mapRange(phase.pin, 0.64, 0.73, 0, 1);
+  const tlIn = mapRange(effPin, 0.64, 0.73, 0, 1);
   const tlInE = easeInOut(tlIn);
-  const slideP = easeInOut(mapRange(phase.pin, 0.73, 0.985, 0, 1));
+  const slideP = easeInOut(mapRange(effPin, 0.73, 0.985, 0, 1));
   /* La piste défile ; le DERNIER jalon doit finir visible à droite. */
   const trackW = ITEM_X[ITEM_X.length - 1] + 240 + TRACK_PAD;
   const maxSlide = Math.max(0, trackW - (stage.w - 60));
@@ -255,7 +354,7 @@ export default function About() {
      section suivante, la section SE REREFERME comme elle était venue.
      Le panneau se replie en carte, qui se positionne à l'intérieur et
      se déplace LÉGÈREMENT À GAUCHE — puis rejoint la piste (phase 5). */
-  const foldP = easeInOut(mapRange(phase.pin, 0.5, 0.64, 0, 1));
+  const foldP = easeInOut(mapRange(effPin, 0.5, 0.64, 0, 1));
   const foldW = lerp(fullW, card0.w, foldP);
   const foldH = lerp(fullH, card0.h, foldP);
   /* Taille : croissance → repli → TAILLE JALON sur la piste. */

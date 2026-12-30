@@ -1,7 +1,10 @@
 import { useEffect, useRef } from 'react';
+import { useRouter } from 'next/router';
 import Reveal from './reveal';
 import StarLogo from './star-logo';
 import ArrowFillButton from './ui/arrow-fill-button';
+import { queueIntent } from './route-provider';
+import { SECTION_ROUTES, ROUTE_ALIASES } from '../lib/routes';
 import { BRAND, FOUNDER, ROLE, EMAIL, PHONE, BASE, CALENDLY_URL } from '../lib/brand';
 
 /**
@@ -555,6 +558,34 @@ function GiantName() {
 }
 
 export default function Footer() {
+  const router = useRouter();
+
+  /* Retour 30/12 (8ᵉ revue) : depuis une page LÉGALE (mentions,
+     confidentialité, cookies, CGV), chaque lien du footer doit ramener
+     À LA PAGE qu'il désigne — navigation CLIENT-SIDE, sans
+     rechargement, et atterrissage PRÉCIS là où il doit mener. */
+  const onHome = () => {
+    const p = window.location.pathname;
+    return (
+      p === '/' ||
+      SECTION_ROUTES.some((r) => r.path === p) ||
+      Object.keys(ROUTE_ALIASES).includes(p)
+    );
+  };
+
+  /* Lien « Konsulting » de la première colonne : depuis une page
+     légale, il ramène à LA PREMIÈRE PAGE (accueil) — plus jamais un
+     simple retour en haut de la page courante ; sur l'accueil, il
+     remonte en douceur au sommet. */
+  const onBrandClick = (e) => {
+    e.preventDefault();
+    if (onHome()) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      router.push('/');
+    }
+  };
+
   return (
     <footer className="site-footer">
       {/* Nom du site en GRAND, en arrière-plan, tout en bas — d'après
@@ -637,11 +668,8 @@ export default function Footer() {
           <a
             href="/"
             className="footer-logo"
-            aria-label={`${BRAND} — revenir en haut de la page`}
-            onClick={(e) => {
-              e.preventDefault();
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+            aria-label={`${BRAND} — retour à l’accueil`}
+            onClick={onBrandClick}
           >
             <StarLogo size={28} title={`${BRAND} — logo étoile`} />
             {BRAND}
@@ -674,13 +702,22 @@ export default function Footer() {
               <li key={e.label}>
                 {/* Lien PROFOND : la section Formations s'ouvre
                     PRÉCISÉMENT sur CETTE carte (la carte correspondante
-                    se retrouve de face, ouverte, dans la pile). */}
+                    se retrouve de face, ouverte, dans la pile).
+                    Retour 30/12 (8ᵉ revue) : depuis une page LÉGALE, le
+                    clic navigue en CLIENT-SIDE vers l'accueil (sans
+                    rechargement) — l'intention est mémorisée puis la
+                    pile s'ouvre à la carte demandée. */}
                 <a
                   href={e.href}
                   data-folio-card={e.card}
                   onClick={(ev) => {
                     ev.preventDefault();
                     ev.stopPropagation();
+                    if (!onHome()) {
+                      queueIntent({ formationCard: e.card });
+                      router.push(e.href);
+                      return;
+                    }
                     if (window.location.pathname !== e.href) {
                       window.history.pushState({ section: 'expertises' }, '', e.href);
                     }
@@ -699,9 +736,56 @@ export default function Footer() {
         <nav aria-label="Navigation de pied de page">
           <p className="footer-label">Navigation</p>
           <ul className="footer-list">
-            {NAV.map((n) => (
-              <li key={n.href}><a href={n.href}>{n.label}</a></li>
-            ))}
+            {NAV.map((n) => {
+              /* Retour 30/12 (8ᵉ revue) : « À propos » ne se CONTENTE PLUS
+                 d'amener à la section — la carte s'ouvre D'ELLE-MÊME :
+                 la section arrive à l'écran, la carte glisse depuis
+                 l'angle inférieur droit jusqu'au centre, puis s'ouvre
+                 à vitesse normale jusqu'à montrer TOUT son contenu —
+                 sans qu'on ait besoin de scroller. Depuis une page
+                 légale : navigation CLIENT-SIDE, puis même scénario. */
+              const isApropos = n.href === '/apropos';
+              return (
+                <li key={n.href}>
+                  <a
+                    href={n.href}
+                    onClick={
+                      isApropos
+                        ? (ev) => {
+                            ev.preventDefault();
+                            ev.stopPropagation();
+                            if (!onHome()) {
+                              queueIntent({ openAbout: true });
+                              router.push('/apropos');
+                              return;
+                            }
+                            if (window.location.pathname !== '/apropos') {
+                              window.history.pushState({ section: 'apropos' }, '', '/apropos');
+                            }
+                            const scene = document.querySelector('.about-scene');
+                            if (scene) {
+                              const rect = scene.getBoundingClientRect();
+                              const vh = window.innerHeight;
+                              const scrollable = rect.height - vh;
+                              const y =
+                                scrollable > 0
+                                  ? window.scrollY + rect.top
+                                  : window.scrollY + rect.top - 80;
+                              window.scrollTo({ top: Math.max(0, Math.round(y)), behavior: 'smooth' });
+                            }
+                            window.setTimeout(
+                              () => window.dispatchEvent(new CustomEvent('open-about')),
+                              520
+                            );
+                          }
+                        : undefined
+                    }
+                  >
+                    {n.label}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </nav>
 

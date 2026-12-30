@@ -3260,17 +3260,23 @@ html:not(.js) .faq-body-inner .faq-a {
 .js .hero-ring-wrap {
   display: grid;
 }
-/* Retour 30/12 (7ᵉ revue) : vue circulaire COMPLÈTE — plus aucune
-   perspective 3D : les cartes se posent sur une ELLIPSE PLATE, toutes
-   tournées vers le lecteur, tailles et extinction ajustées à leur
-   position sur le cercle (comme le template). */
+/* Retour 30/12 (8ᵉ revue) : VRAI CARROUSEL CIRCULAIRE 3D, comme le
+   template — les cartes s'enroulent autour d'un cylindre (la scène
+   porte la perspective en JS) : la carte de face est À PLAT, lisible ;
+   les voisines s'inclinent en pivotant autour de l'axe vertical, et
+   celles d'arrière montrent leur DOS (texte en miroir), estompées
+   par la profondeur — la superposition est résolue par le navigateur
+   en 3D réel (aucun z-index manuel). */
 .hero-ring {
   position: relative;
   width: 100%;
   height: 100%;
+  transform-style: preserve-3d;
 }
 .ring-card {
   position: absolute;
+  left: 50%;
+  top: 50%;
   width: var(--ring-w);
   height: var(--ring-h);
   display: flex;
@@ -3281,6 +3287,7 @@ html:not(.js) .faq-body-inner .faq-a {
   color: #fff;
   box-shadow: 0 34px 80px -30px rgba(0, 0, 0, 0.5);
   will-change: transform, opacity;
+  backface-visibility: visible;
 }
 .ring-media {
   position: relative;
@@ -7415,41 +7422,41 @@ a.hero-trust:focus-visible {
    zoom lent, contenu qui n'apparaît qu'une fois la colonne presque en
    place. Rien ne claque, tout glisse.
    ═════════════════════════════════════════════════════════════════════ */
-.practice {
-  transition: flex-grow 1.25s cubic-bezier(0.62, 0.02, 0.18, 1);
-  transform: translateZ(0);
-  backface-visibility: hidden;
-}
-/* Retour 30/12 (6ᵉ revue) — LA vraie cause de « l'ouverture brusque »
-   répétée quatre fois : les cartes sont aussi des éléments .reveal, et
-   la règle `.js .reveal { transition: opacity, transform, filter }`
-   (spécificité 0-2-0) ÉCRASAIT la transition flex-grow de .practice
-   (0-1-0) : l'élargissement sautait instantanément, sans aucune
-   interpolation. On re déclare ici, avec la même spécificité ET plus
-   bas dans la feuille, la transition COMPLÈTE (révélation + flex-grow)
-   — l'ouverture est enfin réellement animée. */
+/* Retour 30/12 (8ᵉ revue) — « lorsqu'on survole, ça tarde avant de
+   s'ouvrir » : la vitesse d'ouverture était bonne mais le DÉMARRAGE
+   était lent — la courbe ease-in-out démarrait mollement et le
+   contenu n'arrivait qu'après 0,42 s. La courbe passe en démarrage
+   FRANC (expo-out : le mouvement démarre immédiatement, il se pose en
+   douceur) et le contenu se dévoille dès 0,1 s : l'ouverture répond
+   À L'INSTANT où le curseur se pose, sans rien perdre de sa douceur. */
 .js .practice,
 .js .reveal.practice {
   transition:
     opacity 0.75s var(--ease),
     transform 0.75s var(--ease),
     filter 0.75s var(--ease),
-    flex-grow 1.15s cubic-bezier(0.65, 0, 0.35, 1);
+    flex-grow 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.practice {
+  transition: flex-grow 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 .practice.is-open {
   flex-grow: 3.4;
 }
 .practice-media img {
   transform: scale(1.1);
-  /* 7ᵉ revue : zoom un peu plus vif lui aussi (1,35 s → 1 s). */
-  transition: transform 1s cubic-bezier(0.62, 0.02, 0.18, 1);
+  /* 8ᵉ revue : démarrage FRANC (expo-out) — le zoom répond dès la
+     première frame, la pose reste douce. */
+  transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 .practice.is-open .practice-media img {
   transform: scale(1);
 }
 .practice-veil {
-  transition: background 1.1s cubic-bezier(0.62, 0.02, 0.18, 1);
+  transition: background 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .practice-name-h {
   transition:
@@ -7479,8 +7486,8 @@ a.hero-trust:focus-visible {
   transform: none;
   visibility: visible;
   transition:
-    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.42s,
-    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.42s,
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.1s,
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.1s,
     visibility 0s linear 0s;
 }
 .practice-num {
@@ -7856,6 +7863,23 @@ html:not(.js) .faq-visual-img:first-child {
   resize: vertical;
   min-height: 88px;
 }
+/* Message d'erreur ROUGE sous l'e-mail (8ᵉ revue) : l'utilisateur sait
+   POURQUOI l'envoi reste bloqué — le format doit être valide. */
+.chat-error {
+  display: block;
+  margin: 7px 1px 0;
+  font-style: normal;
+  font-size: 11.5px;
+  line-height: 1.5;
+  font-weight: 550;
+  color: #d92626;
+}
+.chat-field.is-error input {
+  border-color: #d92626;
+}
+.chat-field.is-error input:focus {
+  border-color: #b81d1d;
+}
 .chat-input-row {
   display: flex;
   align-items: stretch;
@@ -8012,38 +8036,55 @@ html:not(.js) .faq-visual-img:first-child {
     opacity: 1;
   }
 }
+/* Fermeture : la surface se REPLIE vers son centre ET RÉTRÉCIT
+   progressivement (échelle décroissante — retour 8ᵉ revue : le modal
+   « se ferme de lui-même en réduisant sa taille de façon décroissante,
+   rapidement »), pour enchaîner sans délai sur le modal de devis. */
 @keyframes cmm-fold {
   from {
     clip-path: inset(0% 0% 0% 0% round 30px);
+    transform: scale(1);
     opacity: 1;
   }
   to {
     clip-path: inset(48% 48% 48% 48% round 30px);
-    opacity: 0.98;
+    transform: scale(0.58);
+    opacity: 0;
   }
 }
 .cmm-close {
+  /* Retour 30/12 (8ᵉ revue) : fond circulaire BLANC — la croix vit
+     sur la couverture photo du modal formation, elle doit rester
+     VISIBLE ; pastille PAS TROP GROSSE, avec un vrai effet au survol. */
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: 14px;
+  right: 14px;
   z-index: 5;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border: none;
   border-radius: 999px;
-  background: rgba(22, 17, 13, 0.06);
-  color: var(--ink-soft);
+  background: #ffffff;
+  color: #16110d;
   cursor: pointer;
+  box-shadow: 0 6px 18px -4px rgba(5, 3, 2, 0.45);
   animation: cmm-close-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) 0.16s backwards;
   transition:
     background 0.2s var(--ease),
-    color 0.2s var(--ease);
+    color 0.2s var(--ease),
+    transform 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
 }
 .cmm-close:hover {
-  background: rgba(22, 17, 13, 0.1);
-  color: var(--ink);
+  background: var(--accent);
+  color: #ffffff;
+  transform: scale(1.1);
+  box-shadow: 0 10px 26px -6px rgba(5, 3, 2, 0.55);
+}
+.cmm-close:active {
+  transform: scale(0.94);
 }
 .cmm-close:focus-visible {
   outline: 2px solid var(--accent);
@@ -8216,9 +8257,13 @@ html:not(.js) .faq-visual-img:first-child {
 }
 
 /* AU PREMIER SCROLL, quand le hero décolle, la pilule du header RÉDUIT
-   D'UN QUART (75 % de sa taille) et tout son contenu s'adapte. */
+   D'UN QUART (75 % de sa taille) et tout son contenu s'adapte.
+   Retour 30/12 (8ᵉ revue) : à l'état NORMAL (sans scroll, desktop),
+   la pilule est RÉDUITE LÉGÈREMENT (86 % — logo et menus compris) —
+   elle était trop grosse à côté du gabarit compact du template. */
 .header-pill {
   transform-origin: top center;
+  transform: scale(0.86);
   transition:
     transform 0.45s var(--ease),
     background 0.3s var(--ease),
@@ -8624,6 +8669,30 @@ html:not(.js) .faq-visual-img:first-child {
   font-size: 11px;
   line-height: 1.5;
   color: var(--ink-soft);
+}
+/* Retour 30/12 (8ᵉ revue) : le contenu des trois colonnes est
+   présenté en PUCEs — petites listes à points, une idée par ligne. */
+.formation-col-list {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.formation-col-list li {
+  position: relative;
+  padding-left: 13px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.formation-col-list li:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5.5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 .formation-cta {
   display: inline-flex;

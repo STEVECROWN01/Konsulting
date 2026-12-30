@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 
 /**
  * « Center Morph Modal » — d'après le composant de beui.dev
@@ -12,16 +12,22 @@ import { useEffect, useRef, useState } from 'react';
  *   0 round 30px), 0,43 s, courbe (0.2, 0, 0.2, 1) — le rayon reste
  *   constant pour que toute la durée se lise comme un dépliage de
  *   surface (et non un arrondissement prématuré) ;
- * — le rayon de 30 px porte les QUATRE coins (haut gauche + bas gauche
- *   comme avant, mais AUSSI haut droit et bas droit) ;
- * — fond : bouton plein écran, assombri à 10 % + flou (backdrop-blur),
- *   fondu 0,28 s, clic = fermer ;
- * — croix de fermeture dans l'angle supérieur droit : pastille ronde,
- *   elle apparaît par échelle 0,8 → 1 après un léger délai (0,16 s) ;
- * — Échap ferme, piège de focus (Tab boucle dans le modal), le body
- *   est verrouillé pendant l'ouverture, le focus revient au déclencheur ;
- * — AUCUNE barre de défilement verticale : le panneau s'ajuste et
- *   défile sans jamais montrer de barre (scrollbar masquée) ;
+ * — le rayon de 30 px porte les QUATRE coins ;
+ * — fond : bouton plein écran, assombri + flou, clic = fermer ;
+ * — croix de fermeture dans l'angle supérieur droit : pastille ronde
+ *   BLANCHE (8ᵉ revue — visible sur la couverture photo du modal
+ *   formation), effet au survol, elle apparaît par échelle 0,8 → 1
+ *   après un léger délai (0,16 s) ;
+ * — à l'OUVERTURE, le panneau se présente TOUJOURS depuis le HAUT :
+ *   la vue est remise à zéro AVANT la prise de focus (le focus ne
+ *   saute plus vers le bas — retour 8ᵉ revue : « c'est le haut qu'on
+ *   doit voir, le bas se voit au scroll ») ;
+ * — fermeture : la surface se REPLIE vers son centre ET RÉTRÉCIT
+ *   progressivement (échelle décroissante) — rapide (~0,24 s), pour
+ *   enchaîner sans délai sur un autre modal (devis) ;
+ * — Échap ferme, piège de focus, le body est verrouillé pendant
+ *   l'ouverture, le focus revient au déclencheur ;
+ * — AUCUNE barre de défilement verticale (scrollbar masquée) ;
  * — prefers-reduced-motion : simple fondu, pas de dépliage.
  */
 
@@ -34,20 +40,19 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(',');
 
-export default function CenterMorphModal({
-  open,
-  onClose,
-  ariaLabel,
-  className = '',
-  backdropClassName = '',
-  children,
-  maxWidth = '30rem',
-}) {
+const CenterMorphModal = (
+  { open, onClose, ariaLabel, className = '', backdropClassName = '', children, maxWidth = '30rem' },
+  ref
+) => {
   const [closing, setClosing] = useState(false);
   const panelRef = useRef(null);
+  const viewportRef = useRef(null);
 
-  /* Fermeture en douceur : le panneau se REPLIE vers son centre
-     pendant ~0,24 s avant le démontage. */
+  /* Fermeture en douceur : le panneau se REPLIE vers son centre en
+     RÉTRÉCISSANT progressivement (clip-path + échelle décroissante)
+     pendant ~0,24 s avant le démontage. Exposée aussi EN IMPÉRATIF
+     (retour 8ᵉ revue) : le CTA du modal formation peut la déclencher
+     pour enchaîner immédiatement sur le modal de devis. */
   const requestClose = () => {
     if (closing) return;
     setClosing(true);
@@ -57,20 +62,28 @@ export default function CenterMorphModal({
     }, 230);
   };
 
-  /* Échap = fermer ; piège de focus ; verrou du body. */
+  useImperativeHandle(ref, () => ({ requestClose }), [closing]);
+
+  /* Échap = fermer ; piège de focus ; verrou du body ; À L'OUVERTURE,
+     la vue démarre TOUJOURS DU HAUT (retour 8ᵉ revue). */
   useEffect(() => {
     if (!open) return undefined;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    const focusFrame = requestAnimationFrame(() => {
+    /* La vue remonte au SOMMET du panneau AVANT toute prise de focus :
+       le focus (sur le premier champ ou bouton) ne doit JAMAIS tirer
+       le défilement vers le bas — c'est le HAUT qui se présente
+       d'abord, le bas se découvre au scroll. */
+    const topFrame = requestAnimationFrame(() => {
+      if (viewportRef.current) viewportRef.current.scrollTop = 0;
       const panel = panelRef.current;
       if (!panel) return;
       const focusable = Array.from(
         panel.querySelectorAll(FOCUSABLE_SELECTOR)
       ).filter((el) => el.tabIndex >= 0);
-      (focusable[0] ?? panel).focus();
+      (focusable[0] ?? panel).focus({ preventScroll: true });
     });
 
     const onKeyDown = (event) => {
@@ -103,7 +116,7 @@ export default function CenterMorphModal({
 
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      cancelAnimationFrame(focusFrame);
+      cancelAnimationFrame(topFrame);
       window.removeEventListener('keydown', onKeyDown);
       document.body.style.overflow = previousOverflow;
     };
@@ -124,7 +137,7 @@ export default function CenterMorphModal({
 
       {/* Couche d'accueil : centrée, AUCUNE barre de défilement
           visible (on défile sans barre si l'écran est très court). */}
-      <div className="cmm-viewport">
+      <div className="cmm-viewport" ref={viewportRef}>
         <div className="cmm-stack">
           <div
             ref={panelRef}
@@ -152,4 +165,6 @@ export default function CenterMorphModal({
       </div>
     </div>
   );
-}
+};
+
+export default CenterMorphModal;

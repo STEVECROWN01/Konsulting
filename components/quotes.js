@@ -161,7 +161,16 @@ export default function Quotes() {
           Votre équipe est la prochaine ?
         </Reveal>
         <Reveal className="quotes-cta-actions" delay={90}>
-          <ArrowFillButton btnText="Démarrer votre projet de formation" href="/contact" />
+          {/* Retour 30/12 (8ᵉ revue) : le CTA ouvre LE MODAL DE DEVIS,
+              exactement comme « Demander un devis ». */}
+          <ArrowFillButton
+            btnText="Démarrer votre projet de formation"
+            href="/contact"
+            onClick={(e) => {
+              e.preventDefault();
+              window.dispatchEvent(new CustomEvent('open-devis'));
+            }}
+          />
         </Reveal>
       </div>
     </section>

@@ -172,7 +172,17 @@ export default function Collage() {
               Des formations ancrées dans les réalités du terrain.
             </Reveal>
             <Reveal className="collage-actions" delay={140}>
-              <ArrowFillButton btnText="Démarrer" href="/contact" className="btn-collage" />
+              {/* Retour 30/12 (8ᵉ revue) : le bouton « Démarrer » ouvre
+                  LE MODAL DE DEVIS. */}
+              <ArrowFillButton
+                btnText="Démarrer"
+                href="/contact"
+                className="btn-collage"
+                onClick={(e) => {
+                  e.preventDefault();
+                  window.dispatchEvent(new CustomEvent('open-devis'));
+                }}
+              />
             </Reveal>
           </header>
 
@@ -273,11 +283,16 @@ export default function Collage() {
                 {/* Retour 30/12 (7ᵉ revue) : fond BLANC, texte NOIR —
                     et le fond circulaire de la flèche est NOIR (plus
                     orange : TOUS les boutons blancs portent un cercle
-                    noir, la flèche reste blanche). */}
+                    noir, la flèche reste blanche).
+                    8ᵉ revue : le clic ouvre LE MODAL DE DEVIS. */}
                 <ArrowFillButton
                   btnText="Démarrer"
                   href="/contact"
                   tabIndex={destO > 0.6 ? 0 : -1}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    window.dispatchEvent(new CustomEvent('open-devis'));
+                  }}
                   bgColor="#ffffff"
                   textColor="#16110d"
                   fillBgColor="#16110d"

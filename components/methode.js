@@ -135,7 +135,16 @@ export default function Methode() {
                         </div>
                       ))}
                     </div>
-                    <ArrowFillButton btnText="Discutons de votre projet" href="/contact" />
+                    {/* Retour 30/12 (8ᵉ revue) : le CTA de la méthode
+                        ouvre LE MODAL DE DEVIS. */}
+                    <ArrowFillButton
+                      btnText="Discutons de votre projet"
+                      href="/contact"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        window.dispatchEvent(new CustomEvent('open-devis'));
+                      }}
+                    />
                   </div>
                 </div>
 

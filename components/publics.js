@@ -29,8 +29,12 @@ const PUBLICS = [
     imgSide: 'left',
     kicker: 'Pour les entreprises',
     question: 'Vous dirigez une entreprise ?',
+    /* Retour 30/12 (8ᵉ revue) : chaque description parle À SON
+       public — comment ça se passe, ce que l'entreprise y gagne,
+       pourquoi y venir — détaillé mais sans longueur inutile. */
     body: [
-      'Développez les compétences de vos collaborateurs, accompagnez vos managers et faites évoluer les pratiques au plus près de vos réalités opérationnelles.',
+      'Vos managers gagnent en clarté, vos équipes en efficacité : chaque parcours démarre par un diagnostic réel de vos besoins — contexte, métiers, contraintes, objectifs — pour construire un programme directement branché sur vos priorités opérationnelles.',
+      'Le contenu s’appuie sur des situations vécues dans votre secteur. En intra-entreprise, en présentiel ou hybride, vos collaborateurs repartent avec des outils mobilisables dès le lendemain — et un bilan mesure les progrès.',
     ],
     strong: 'Parlons de vos besoins en formation.',
     link: 'Construire votre projet de formation',
@@ -42,8 +46,8 @@ const PUBLICS = [
     kicker: 'Pour les organismes de formation',
     question: 'Vous représentez un organisme de formation ?',
     body: [
-      'Renforcez votre capacité d’intervention avec un formateur indépendant expérimenté, qui s’intègre à vos dispositifs et respecte votre cadre.',
-      'J’interviens régulièrement en sous-traitance et en marque blanche, en respectant les méthodes et l’identité de votre structure.',
+      'Vous cherchez un formateur fiable pour honorer un marché, renforcer une thématique ou absorber un pic d’activité ? Je m’intègre à vos dispositifs : programme validé avec vous avant le démarrage, respect de vos méthodes, de votre cadre contractuel et de vos exigences de reporting.',
+      'Régulièrement mobilisé en sous-traitance et en marque blanche, je m’adapte à votre identité et à vos modalités pédagogiques — présentiel, distanciel ou hybride.',
     ],
     strong: 'Vous conservez la relation avec votre client. Je contribue à la qualité de la prestation.',
     link: 'Étudier une collaboration',
@@ -55,8 +59,8 @@ const PUBLICS = [
     kicker: 'Pour les écoles & l’enseignement supérieur',
     question: 'Vous dirigez une école ou un établissement d’enseignement supérieur ?',
     body: [
-      'Apportez à vos apprenants une expérience pédagogique reliée aux réalités professionnelles.',
-      'Mon expérience du secteur hôtelier, de l’enseignement et de la formation professionnelle nourrit des interventions adaptées aux enjeux de vos programmes.',
+      'Vos apprenants gagnent une vision concrète des métiers : les interventions s’appuient sur plus de vingt ans de terrain hôtelier et de management, relayés par l’expérience de l’enseignement et de la formation professionnelle.',
+      'Chaque séquence est calée sur vos programmes et vos objectifs pédagogiques : cas réels, mises en situation, préparation aux titres professionnels — des étudiants mieux préparés aux attentes des recruteurs.',
     ],
     strong: null,
     link: 'Échanger sur une intervention pédagogique',
@@ -91,7 +95,18 @@ function PublicCard({ pub }) {
           <p key={j}>{t}</p>
         ))}
         {pub.strong ? <p className="public-strong">{pub.strong}</p> : null}
-        <a className="arrow-link" href="#contact">{pub.link}</a>
+        {/* Retour 30/12 (8ᵉ revue) : le CTA de CHAQUE public ouvre LE
+            MODAL DE DEVIS — exactement comme « Demander un devis ». */}
+        <a
+          className="arrow-link"
+          href="/contact"
+          onClick={(e) => {
+            e.preventDefault();
+            window.dispatchEvent(new CustomEvent('open-devis'));
+          }}
+        >
+          {pub.link}
+        </a>
       </div>
     </Reveal>
   );
@@ -164,6 +179,11 @@ export default function Publics() {
                   key={pub.id}
                   id={`publics-${pub.id}`}
                   aria-label={pub.kicker}
+                  /* Retour 30/12 (8ᵉ revue) : les pages hors écran (les
+                     moitiés sont translatées, mais le CONTENEUR plein
+                     écran reste en place) ne doivent plus INTERCEPTER
+                     les clics — le CTA de la page posée répond. */
+                  style={{ pointerEvents: Math.abs(off.left) < 50 ? 'auto' : 'none' }}
                 >
                   {/* Moitié image — entre par le bas, sort par le bas */}
                   <div
@@ -189,7 +209,18 @@ export default function Publics() {
                         <p key={j} className="pub-txt">{t}</p>
                       ))}
                       {pub.strong ? <p className="pub-strong">{pub.strong}</p> : null}
-                      <ArrowFillButton btnText={pub.link} href="/contact" tabIndex={-1} className="btn-pub-cta" />
+                      {/* Retour 30/12 (8ᵉ revue) : le CTA de CHAQUE page
+                          public ouvre LE MODAL DE DEVIS. */}
+                      <ArrowFillButton
+                        btnText={pub.link}
+                        href="/contact"
+                        tabIndex={-1}
+                        className="btn-pub-cta"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          window.dispatchEvent(new CustomEvent('open-devis'));
+                        }}
+                      />
                     </div>
                   </div>
                 </div>

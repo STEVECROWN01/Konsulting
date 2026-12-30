@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
 import StarLogo from './star-logo';
 import ArrowFillButton from './ui/arrow-fill-button';
+import { REAL_PAGES } from '../lib/routes';
 import { BRAND, CALENDLY_URL } from '../lib/brand';
 
 /**
@@ -40,14 +42,21 @@ function RollLabel({ label }) {
 }
 
 export default function Header() {
-  const [shrunk, setShrunk] = useState(false);
+  const router = useRouter();
+  /* Retour 30/12 (8ᵉ revue) : sur les pages LÉGALES (mentions,
+     confidentialité, cookies, CGV), l'en-tête reste TOUJOURS à son
+     état normal — fond sombre, logo orange, menus clairs — avec ou
+     sans scroll : JAMAIS l'état gris du hero. */
+  const isLegalPage = REAL_PAGES.includes(router.pathname);
+  const [scrollShrunk, setScrollShrunk] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(null);
+  const shrunk = scrollShrunk || isLegalPage;
 
   /* Dès le PREMIER scroll (le hero décolle), la pilule réduit d'un
      quart : 75 % de sa taille, tout le contenu s'adapte. */
   useEffect(() => {
-    const onScroll = () => setShrunk(window.scrollY > 4);
+    const onScroll = () => setScrollShrunk(window.scrollY > 4);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -149,10 +158,10 @@ export default function Header() {
         </nav>
 
         {/* CTA de la pilule — Calendly, au design « Arrow Fill Button ».
-            Retour 30/12 (7ᵉ revue) : en état NORMAL (pilule grise) le
-            bouton est à fond NOIR avec le cercle de flèche ORANGE ;
-            dès que la pilule réduit au scroll, il retrouve SON ÉTAT
-            ACTUEL — le bouton orange d'origine. */}
+            Retour 30/12 (8ᵉ revue) : en état NORMAL (pilule grise), au
+            SURVOL le remplissage ORANGE apparaît (c'est bien) et le TEXTE
+            comme la FLÈCHE passent au BLANC. Dès que la pilule réduit au
+            scroll, le bouton retrouve SON ÉTAT ACTUEL — l'orange d'origine. */}
         <ArrowFillButton
           className="btn-nav"
           btnText="Réserver un appel gratuit"
@@ -165,9 +174,9 @@ export default function Header() {
                 bgColor: '#16110d',
                 textColor: '#ffffff',
                 fillBgColor: '#ff5a1f',
-                fillTextColor: '#16110d',
+                fillTextColor: '#ffffff',
                 arrowColor: '#16110d',
-                hoverArrowColor: '#16110d',
+                hoverArrowColor: '#ffffff',
               })}
         />
 

@@ -25,7 +25,17 @@ export default function ChatWidget() {
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', message: '' });
+  /* Retour 30/12 (8ᵉ revue) : quand l'adresse e-mail ne respecte pas
+     un format VALIDE, l'envoi reste bloqué — mais l'utilisateur doit
+     savoir POURQUOI : un message ROUGE explicite vit sous le champ,
+     dès que l'adresse saisie ne peut pas fonctionner ou qu'un envoi a
+     été tenté. */
+  const [tried, setTried] = useState(false);
   const fabRef = useRef(null);
+
+  const EMAIL_RE = /\S+@\S+\.\S+/;
+  const emailBad = form.email.length > 0 && !EMAIL_RE.test(form.email);
+  const emailError = emailBad || (tried && !EMAIL_RE.test(form.email));
 
   /* ── Détection des zones ORANGE sous l'icône ─────────────────────
      Au scroll, on interroge la pile d'éléments sous le centre de
@@ -203,11 +213,12 @@ export default function ChatWidget() {
 
   const valid =
     form.name.trim().length > 1 &&
-    /\S+@\S+\.\S+/.test(form.email) &&
+    EMAIL_RE.test(form.email) &&
     form.message.trim().length > 3;
 
   const submit = (e) => {
     e.preventDefault();
+    setTried(true);
     if (!valid) return;
     const subject = encodeURIComponent(`Message depuis le site — ${form.name.trim()}`);
     const body = encodeURIComponent(
@@ -215,6 +226,7 @@ export default function ChatWidget() {
     );
     window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
     setSent(true);
+    setTried(false);
     window.setTimeout(() => {
       setSent(false);
       setOpen(false);
@@ -275,7 +287,7 @@ export default function ChatWidget() {
               required
             />
           </label>
-          <label className="chat-field">
+          <label className={`chat-field${emailError ? ' is-error' : ''}`}>
             <span>Adresse e-mail</span>
             <input
               type="email"
@@ -286,6 +298,14 @@ export default function ChatWidget() {
               onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
               required
             />
+            {/* Message ROUGE explicite (8ᵉ revue) : l'utilisateur sait
+                POURQUOI l'envoi ne part pas — le format doit être valide. */}
+            {emailError && (
+              <em className="chat-error" role="alert">
+                Veuillez saisir une adresse e-mail valide — le format attendu
+                est prenom@domaine.fr.
+              </em>
+            )}
           </label>
 
           {/* La zone de message, comme un chat d'assistant IA : champ

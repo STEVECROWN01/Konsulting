@@ -106,8 +106,15 @@ export default function Pratiques() {
                     href="/contact"
                     tabIndex={isOpen ? 0 : -1}
                     aria-hidden={!isOpen}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      window.dispatchEvent(new CustomEvent('open-devis'));
+                    }}
                   >
-                    Discutons d’une collaboration <span className="arrow">↗</span>
+                    {/* Retour 30/12 (8ᵉ revue) : la flèche est HORIZONTALE
+                        (→, de la gauche vers la droite) — PAS oblique
+                        ascendante — et le clic ouvre LE MODAL DE DEVIS. */}
+                    Discutons d’une collaboration <span className="arrow">→</span>
                   </a>
                 </div>
               </Reveal>

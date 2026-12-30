@@ -3,7 +3,7 @@ import Marquee from './marquee';
 import StarLogo from './star-logo';
 import ArrowFillButton from './ui/arrow-fill-button';
 import { useSceneProgress, mapRange, lerp } from './scene';
-import { BRAND, FOUNDER, ROLE, CALENDLY_URL } from '../lib/brand';
+import { BRAND, FOUNDER, ROLE } from '../lib/brand';
 
 /**
  * Hero épinglé — chorégraphie mesurée sur le template Varrow.
@@ -162,30 +162,29 @@ function RotWord() {
 
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
-/* ── L'ANNEAU DES DOMAINES — vue circulaire COMPLÈTE (retour 30/12,
-   7ᵉ revue) ────────────────────────────────────────────────────────
-   Le template montre le cercle ENTIER, vu de face : les six cartes se
-   répartissent sur une ELLIPSE PLATE (large et peu haute), toutes
-   tournées vers le lecteur — aucune carte n'est repliée par une
-   perspective 3D. La profondeur est simulée comme dans le template :
-   TAILLE (la carte de devant est la plus grande, celles de derrière
-   plus petites, exactement ajustées à leur position), ordre de
-   superposition et légère extinction des cartes arrière.
-   Au scroll, l'anneau tourne PAR CRANS (rotation échélonnée conservée) :
-   chaque carte vient se poser BIEN DE FACE à l'avant du cercle. */
+/* ── L'ANNEAU DES DOMAINES — VRAI carrousel circulaire 3D comme le
+   template (retour 30/12, 8ᵉ revue) ──────────────────────────────
+   Vérifié EN DIRECT sur le template Varrow (varrow / jiro.build) : la
+   2ᵉ section présente un CARROUSEL 3D complet, vu de face — les cartes
+   s'enroulent autour d'un cylindre : celle de DEVANT est à plat,
+   parfaitement lisible ; les voisines sont INCLINÉES en perspective
+   (pivotement autour de l'axe vertical) et celles d'arrière montrent
+   leur DOS — texte en MIROIR, estompées, plus petites. Le géant
+   bandeau passe derrière, la pilule vit sous les cartes.
+   Au scroll, l'anneau TOURNE PAR CRANS : chaque carte vient se poser
+   BIEN DE FACE à l'avant du cercle (la dernière reste posée avant le
+   fondu de transition — 7ᵉ revue). */
 const RING_STEPS = 5; // 5 crans de 60° : 01 → 06
 
-/* Ellipse : rayons horizontaux/verticaux (bornés pour rester à l'écran)
-   — la carte AVANT se pose au CENTRE exact (point de relève de la
-   carte hero), les autres s'alignent derrière elle sur le cercle.
-   Sur PETIT écran (< 900 px), l'ellipse se resserre : les cartes
-   voisines restent VISIBLES de part et d'autre de la carte de face
-   (effet carrousel) au lieu de sortir de l'écran. */
-const ringRx = (w) =>
+/* Perspective de la scène et rayon du cylindre (bornés pour rester à
+   l'écran) : desktop — rayon généreux, les voisines s'inclinent
+   franchement ; petit écran (< 900 px) — cylindre resserré, effet
+   « bande de cartes » du template mobile. */
+const RING_PERSP = 1800;
+const ringRadius = (w) =>
   w >= 900
-    ? Math.max(400, Math.min(w * 0.36, 560))
-    : Math.max(150, Math.min(w * 0.42, 240));
-const ringRy = (h) => Math.max(118, Math.min(h * 0.17, 168));
+    ? Math.max(400, Math.min(w * 0.3, 470))
+    : Math.max(140, Math.min(w * 0.34, 250));
 
 export default function Hero() {
   const sceneRef = useRef(null);
@@ -280,10 +279,13 @@ export default function Hero() {
    * la transformation soit bien visible. */
   const mT = mapRange(p, 0.01, 0.2, 0, 1); // progression de la métamorphose
   const mE = easeInOut(mT);
-  // Échelle apparente de la carte AVANT de l'ellipse : la relève
-  // (.hero-card-01) porte le même gabarit à la même taille — la
-  // relève se fait sans saut.
-  const f = 1.2676;
+  /* Échelle apparente de la carte de DEVANT du cylindre : à la
+     profondeur z = +R sous la perspective P, une carte de gabarit
+     « ringBase » paraît ringBase × P/(P−R) — c'est exactement la
+     taille vers laquelle la carte hero rétrécit (la relève .hero-card-01
+     porte la même échelle : elle se fait sans saut). */
+  const R = ringRadius(ringStage.w);
+  const f = RING_PERSP / (RING_PERSP - R);
   const ringW = Math.round(ringBase.w * f);
   const ringH = Math.round(ringBase.h * f);
   const cardW = rest ? Math.round(lerp(rest.w, ringW, mE)) : null;
@@ -335,26 +337,20 @@ export default function Hero() {
   const tiltZ = -2.96 * (1 - settle);
   const ringScale = 0.9 + 0.1 * settle;
 
-  /* Géométrie de l'ellipse (px, dans la scène plein écran) : centre
-     remonté d'un Ry pour que la carte AVANT se pose au CENTRE EXACT
-     (relève de la carte hero) ; l'arrière est visible en haut, le
-     cercle entier tient à l'écran. Profondeur simulée par la TAILLE,
-     l'ordre z et une légère extinction arrière — comme le template. */
-  const rx = ringRx(ringStage.w);
-  const ry = ringRy(ringStage.h);
-  const cx = ringStage.w / 2;
-  const cy = ringStage.h / 2 - ry;
-  const ringCardsPos = RING_CARDS.map((_, i) => {
-    const a =
-      ((90 - (i * 360) / RING_CARDS.length + ringTurn) * Math.PI) / 180;
-    const depth = Math.sin(a); // 1 avant → −1 arrière
-    const k = (depth + 1) / 2; // 0 arrière → 1 avant
+  /* Géométrie du CARROUSEL 3D (comme le template) : les six cartes
+     s'enroulent autour d'un cylindre de rayon R, chaque cran de
+     rotation amène la carte suivante À PLAT devant le lecteur —
+     les voisines s'inclinent, celles de derrière montrent leur dos.
+     L'extinction suit la profondeur : la carte de face reste pleine,
+     les arrières s'estompent (jamais floutées — comme le template). */
+  const ringCardsPose = RING_CARDS.map((_, i) => {
+    const a = ((i * 360) / RING_CARDS.length - ringTurn) * (Math.PI / 180);
+    const z = R * Math.cos(a); // +R devant → −R derrière
+    const depth = (z + R) / (2 * R); // 0 derrière → 1 devant
     return {
-      x: cx + rx * Math.cos(a),
-      y: cy + ry * depth,
-      scale: f * (0.62 + 0.38 * k),
-      opacity: 0.52 + 0.48 * k,
-      z: Math.round(10 + k * 40),
+      angle: (i * 360) / RING_CARDS.length - ringTurn,
+      translateZ: R,
+      opacity: (0.42 + 0.58 * depth).toFixed(3),
     };
   });
 
@@ -404,7 +400,10 @@ export default function Hero() {
             <Marquee items={MOTTOS} />
           </div>
 
-          <div className="hero-ring-wrap" style={{ opacity: ringO }}>
+          <div
+            className="hero-ring-wrap"
+            style={{ opacity: ringO, perspective: `${RING_PERSP}px` }}
+          >
             <div
               className="hero-ring"
               style={{
@@ -412,17 +411,14 @@ export default function Hero() {
               }}
             >
               {RING_CARDS.map((card, i) => {
-                const q = ringCardsPos[i];
+                const q = ringCardsPose[i];
                 return (
                   <article
                     className="ring-card"
                     key={card.num}
                     style={{
-                      left: `${q.x.toFixed(1)}px`,
-                      top: `${q.y.toFixed(1)}px`,
-                      transform: `translate(-50%, -50%) scale(${q.scale.toFixed(4)})`,
-                      opacity: q.opacity.toFixed(3),
-                      zIndex: q.z,
+                      transform: `translate(-50%, -50%) rotateY(${q.angle.toFixed(2)}deg) translateZ(${q.translateZ}px)`,
+                      opacity: q.opacity,
                     }}
                   >
                     <div className="ring-media">
@@ -490,15 +486,19 @@ export default function Hero() {
                       droite (retour 30/12, 6ᵉ revue). */}
                   <div className="hero-actions" ref={actionsRef}>
                     <a className="btn btn-ghost" href="/expertises">Voir les expertises</a>
-                    {/* Retour 30/12 : fond BLANC, texte NOIR, cercle NOIR,
-                        flèche BLANCHE — l'ancien bouton orange devenait
-                        invisible sur la zone orangée de la carte. */}
+                    {/* Retour 30/12 (8ᵉ revue) : le CTA principal du hero
+                        devient une demande de devis — « Demander un devis
+                        gratuit » — et ouvre LE MODAL de devis (plus de
+                        réservation d'appel ici) ; couleurs conservées :
+                        fond blanc, texte noir, cercle noir, flèche blanche. */}
                     <ArrowFillButton
-                      btnText="Réserver un appel gratuit"
-                      href={CALENDLY_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      btnText="Demander un devis gratuit"
+                      href="/contact"
                       className="btn-hero-solid"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        window.dispatchEvent(new CustomEvent('open-devis'));
+                      }}
                       bgColor="#ffffff"
                       textColor="#16110d"
                       fillBgColor="#16110d"
@@ -625,15 +625,19 @@ export default function Hero() {
             </p>
             <div className="hero-final-side">
               <p className="hero-final-kicker">Formation &amp; accompagnement professionnel</p>
-              {/* Retour 30/12 : mêmes couleurs que le CTA d'ouverture —
-                  fond blanc / texte noir / cercle noir / flèche blanche. */}
+              {/* Retour 30/12 (8ᵉ revue) : même CTA que l'ouverture —
+                  « Demander un devis gratuit », qui ouvre LE MODAL de
+                  devis ; mêmes couleurs (fond blanc / texte noir /
+                  cercle noir / flèche blanche). */}
               <ArrowFillButton
-                btnText="Réserver un appel gratuit"
-                href={CALENDLY_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+                btnText="Demander un devis gratuit"
+                href="/contact"
                 tabIndex={eIn > 0.6 ? 0 : -1}
                 className="btn-hero-solid"
+                onClick={(e) => {
+                  e.preventDefault();
+                  window.dispatchEvent(new CustomEvent('open-devis'));
+                }}
                 bgColor="#ffffff"
                 textColor="#16110d"
                 fillBgColor="#16110d"

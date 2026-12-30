@@ -14,8 +14,6 @@ import Quotes from '../components/quotes';
 import Publics from '../components/publics';
 import Faq from '../components/faq';
 import Footer from '../components/footer';
-import ChatWidget from '../components/chat-widget';
-import DevisModal from '../components/devis-modal';
 
 const SITE_URL = 'https://lkonsulting.vercel.app/';
 
@@ -84,8 +82,6 @@ export default function Home() {
       </main>
 
       <Footer />
-      <ChatWidget />
-      <DevisModal />
     </>
   );
 }
