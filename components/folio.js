@@ -119,7 +119,7 @@ const DOMAINS = [
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 
-const pose = (p, i) => {
+const pose = (p, i, tiltFactor = 1) => {
   const enter = i === 0 ? 1 : clamp(p - (i - 1), 0, 1);
   const depth = clamp(p - i, 0, 3);
   const e = easeOut(enter);
@@ -127,7 +127,7 @@ const pose = (p, i) => {
     y: (1 - e) * 130 - depth * 3.2,
     scale: (1 - depth * 0.07) * (0.9 + 0.1 * e),
     rx: (1 - e) * 22 - depth * 9,
-    rz: (1 - e) * (i % 2 ? 5 : -5),
+    rz: (1 - e) * (i % 2 ? 5 : -5) * tiltFactor,
     shade: Math.min(depth, 2) * 0.34,
     opacity: depth > 2.6 ? clamp((3 - depth) / 0.4, 0, 1) : 1,
   };
@@ -166,6 +166,14 @@ export default function Folio() {
   const n = DOMAINS.length;
   const p = clamp01(progress) * Math.max(n - 1, 0);
   const index = Math.min(n - 1, Math.round(p));
+  /* Téléphones : la carte de la pile est HAUTE — l'inclinaison rotateZ de
+     5° faisait sortir ses coins inférieurs de l'écran (±50 px sur une
+     carte de ~600 px). L'inclinaison est réduite de moitié sur écran
+     étroit, le posé reste reconnaissable. */
+  const tiltFactor =
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 560px)').matches
+      ? 0.5
+      : 1;
 
   return (
     <section className="folio" id="expertises" aria-label="Domaines d’expertise">
@@ -191,7 +199,7 @@ export default function Folio() {
 
             <div className="folio-deck">
               {DOMAINS.map((d, i) => {
-                const q = pose(p, i);
+                const q = pose(p, i, tiltFactor);
                 return (
                   <article
                     key={d.num}

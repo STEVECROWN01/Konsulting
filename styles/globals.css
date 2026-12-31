@@ -8909,3 +8909,144 @@ html:not(.js) .faq-visual-img:first-child {
     animation: none;
   }
 }
+
+/* ── 17. Audit tablettes & mobiles (31/12) ──────────────────────────────
+   Passage complet 320–1080 px. Le desktop (>1080 px) reste intact :
+   chaque correctif vit dans un media query, et la comparaison pixel
+   1280/1440 px reste à 0 % de différence. */
+
+/* 1. Panneau « À propos » sur téléphones : le partage 62/38 en largeur
+   laissait ~180 px au texte (une à deux mots par ligne). Sur écran
+   étroit, la carte s'ouvre en COLONNE : photo au-dessus, texte dessous
+   (les proportions pilotent des hauteurs — voir about.js). */
+@media (max-width: 560px) {
+  .about-anim .about-card.is-narrow {
+    flex-direction: column-reverse;
+  }
+  .about-anim .about-card.is-narrow .about-photo {
+    border-radius: 14px;
+  }
+  /* Le panneau ouvert est étroit mais TALL : le grand padding haut du
+     gabarit desktop (76–110 px) est réduit, les textes compactés pour
+     que titre + paragraphe + repères tiennent dans la colonne. */
+  .about-anim .about-card.is-narrow .about-copy {
+    padding: 18px 20px 10px;
+  }
+  .about-anim .about-card.is-narrow .about-title {
+    font-size: 18px;
+  }
+  .about-anim .about-card.is-narrow .about-body {
+    font-size: 12.5px;
+    line-height: 1.55;
+    padding-top: 10px;
+  }
+  .about-anim .about-card.is-narrow .about-stats {
+    grid-template-columns: 1fr;
+    gap: 7px;
+    padding: 12px 20px 16px;
+  }
+  .about-anim .about-card.is-narrow .about-stats li {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .about-anim .about-card.is-narrow .about-stats strong {
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+  .about-anim .about-card.is-narrow .about-stats span {
+    font-size: 11.5px;
+  }
+  .about-anim .about-card.is-narrow .about-pill {
+    font-size: 11px;
+  }
+}
+
+/* 2. Formations : les cartes profondes de la pile remontaient SUR le
+   titre de section en tablette — le titre passe devant, lisible en
+   permanence. */
+@media (max-width: 960px) {
+  .folio-head {
+    position: relative;
+    z-index: 30;
+  }
+}
+
+/* 3. Formations sur téléphone : la carte active inclinée (rotateZ)
+   frôlait les bords de l'écran au posé — marges latérales élargies,
+   pastille de certification resserrée. */
+@media (max-width: 560px) {
+  /* La carte de la pile encaussait un double padding (scène 20 px +
+     conteneur 28 px) PLUS les marges internes : à 390 px, elle ne
+     faisait plus que ~190 px de large — le bouton « Découvrir cette
+     formation » (une seule ligne) débordait de 80 px. Gouttières
+     resserrées, carte pleine largeur utile. */
+  .folio-stage {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .folio-inner {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .folio-tcard {
+    left: 8px;
+    right: 8px;
+  }
+  .folio-tbody {
+    padding: 16px;
+  }
+  .folio-tkick {
+    max-width: 54%;
+    font-size: 10px;
+    padding: 8px 10px;
+  }
+  .folio-tname {
+    font-size: clamp(24px, 7vw, 34px);
+  }
+  .folio-tcta {
+    font-size: 12.5px;
+    padding: 12px 14px;
+  }
+}
+
+/* 4. FAQ sur téléphone : le bouton de chat flottant (54 px à droite)
+   pouvait recouvrir le « + » d'une question alignée en bas d'écran.
+   La cible tactile du « + » reste dégagée en permanence. */
+@media (max-width: 760px) {
+  .faq-q {
+    padding-right: 66px;
+  }
+}
+
+/* 5. Très petits écrans (≤380px) : les libellés de mois du tableau de
+   bord (Jan … Déc, sans retour à la ligne) débordaient de la carte —
+   la page gagnait un scroll horizontal de 9 px à 320 px. Un mois sur
+   quatre suffit à cette largeur. */
+@media (max-width: 380px) {
+  /* display:none (et non visibility:hidden) : les libellés cachés
+     continuaient d'occuper leur largeur minimale dans le flux flex. */
+  .dash-months li {
+    display: none;
+  }
+  .dash-months li:nth-child(4n + 1) {
+    display: block;
+  }
+  .dash-months li {
+    font-size: 8px;
+  }
+  /* La carte du tableau de bord (245 px à 320 px) serrait ses contenus
+     minimaux (KPI + badge, barres, libellés) de quelques pixels — le
+     document gagnait un débordement horizontal. Gouttières réduites. */
+  #resultats .container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .dash-card {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .dash-top {
+    gap: 10px;
+  }
+}

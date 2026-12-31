@@ -272,6 +272,17 @@ export default function About() {
   // Mesures du cadre pour placer la carte.
   const [stage, setStage] = useState({ w: 1280, h: 800 });
   const [card0, setCard0] = useState({ w: 360, h: 462 });
+  /* Panneau étroit (téléphones) : le partage 62/38 blanc + photo se fait
+     en COLONNE (photo dessus, texte dessous) — sur 360 px de large, la
+     partie blanche ne faisait que ~180 px (une à deux mots par ligne). */
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 560px)');
+    const sync = () => setNarrow(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
   useEffect(() => {
     const measure = () => {
       const el = sceneRef.current;
@@ -342,9 +353,17 @@ export default function About() {
   const tlIn = mapRange(effPin, 0.64, 0.73, 0, 1);
   const tlInE = easeInOut(tlIn);
   const slideP = easeInOut(mapRange(effPin, 0.73, 0.985, 0, 1));
-  /* La piste défile ; le DERNIER jalon doit finir visible à droite. */
+  /* La piste défile ; le DERNIER jalon doit finir visible à droite.
+     Sur cadre étroit (< 540 px), la formule « trackW − (stage.w − 60) »
+     poussait le dernier jalon HORS ÉCRAN à gauche : on plafonne
+     également le glissement pour que ce jalon s'arrête vers le quart
+     gauche du cadre — sur desktop, le plafond ne mord jamais (valeur
+     d'origine conservée). */
   const trackW = ITEM_X[ITEM_X.length - 1] + 240 + TRACK_PAD;
-  const maxSlide = Math.max(0, trackW - (stage.w - 60));
+  const maxSlide = Math.max(
+    0,
+    Math.min(trackW - (stage.w - 60), ITEM_X[ITEM_X.length - 1] - stage.w * 0.1)
+  );
   const slideX = slideP * maxSlide;
   /* La carte vit DANS le repère de la piste : son centre suit la
      même translation que les jalons. */
@@ -378,6 +397,19 @@ export default function About() {
   const cardY = cardY0;
   const whiteW = lerp(0, 62, growP) * (1 - foldP); // portion grise à gauche
   const photoW = 100 - whiteW;
+  /* Étroit : les mêmes proportions pilotent des HAUTEURS (photo dessus,
+     texte dessous) au lieu des largeurs — la carte repliée reste
+     entièrement la photo, le panneau ouvert devient une colonne.
+     Sur téléphone le texte est long : la part ouverte du panneau passe
+     de 62 % à 76 % pour qu'il tienne dans la hauteur. */
+  const narrowSplit = narrow ? 76 : 62;
+  const whiteH = lerp(0, narrowSplit, growP) * (1 - foldP);
+  const whiteStyle = narrow
+    ? { width: '100%', height: `${whiteH.toFixed(2)}%` }
+    : { width: `${whiteW.toFixed(2)}%` };
+  const photoStyle = narrow
+    ? { width: '100%', height: `${(100 - whiteH).toFixed(2)}%` }
+    : { width: `${photoW.toFixed(2)}%` };
   /* Le contenu s'estompe pendant le repli. */
   const outO = 1 - mapRange(phase.pin, 0.5, 0.58, 0, 1);
 
@@ -449,8 +481,8 @@ export default function About() {
               <p className="kicker">Parcours</p>
             </div>
 
-            <div className="about-card" style={cardStyle}>
-              <div className="about-white" style={{ width: `${whiteW.toFixed(2)}%` }}>
+            <div className={`about-card${narrow ? ' is-narrow' : ''}`} style={cardStyle}>
+              <div className="about-white" style={whiteStyle}>
                 <Panel
                   label={`À propos de ${FOUNDER}`}
                   labelStyle={{ opacity: labelO * outO, transform: `translateY(${(1 - labelO) * 8}px)` }}
@@ -460,7 +492,7 @@ export default function About() {
                 />
               </div>
 
-              <figure className="about-photo" style={{ width: `${photoW.toFixed(2)}%` }}>
+              <figure className="about-photo" style={photoStyle}>
                 <img src="/assets/images/apropos-mentorat.webp" alt="" loading="lazy" decoding="async" />
                 <figcaption className="about-pill" style={{ opacity: outO }}>
                   {FOUNDER} · {ROLE}
